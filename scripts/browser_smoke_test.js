@@ -414,11 +414,11 @@ async function installMockRoutes(page) {
         });
         assert.deepEqual(await getVisibleLigandBasedQsarAppIds(), [
             "assayer-qsprpred", "chemprop", "datawarrior", "ochem",
-            "pharmit", "qsartuna", "swisssimilarity", "vega"
-        ], "Ligand-Based and QSAR should show only the eight curated applications.");
+            "pharmit", "qsartuna", "swisssimilarity", "vega", "ranqsar"
+        ], "Ligand-Based and QSAR should show only the nine curated applications.");
         await page.locator('#ligand-based-qsar-subcategory-filters [data-subcategory="qsar-model-development-prediction"]').click();
         assert.deepEqual(await getVisibleLigandBasedQsarAppIds(),
-            ["assayer-qsprpred", "chemprop", "ochem", "qsartuna", "vega"],
+            ["assayer-qsprpred", "chemprop", "ochem", "qsartuna", "vega", "ranqsar"],
             "The QSAR model-development filter should return exactly its five applications.");
         assert.equal(new URL(page.url()).searchParams.get("subcategory"),
             "qsar-model-development-prediction",
@@ -427,6 +427,36 @@ async function installMockRoutes(page) {
         const ligandBasedResourceIds = await getVisibleResourceIds();
         assert.ok(ligandBasedResourceIds.includes("datasail") && ligandBasedResourceIds.includes("qsardb"),
             "DataSAIL and QsarDB should remain visible as supporting resources.");
+
+        await page.locator('#category-filters [data-domain="admet-prediction"]').click();
+        assert.ok(await page.locator("#admet-prediction-subcategory-section").isVisible(),
+            "ADMET Prediction should display its workflow subcategory chips.");
+        assert.equal(await page.locator("#admet-prediction-subcategory-filters [data-subcategory]").count(), 5,
+            "ADMET should show All subcategories plus four workflow filters.");
+        const getVisibleAdmetAppIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
+        });
+        assert.deepEqual(await getVisibleAdmetAppIds(), [
+            "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "assayer-opera",
+            "assayer-open-systems-pharmacology-pk-sim-mobi", "biotransformer", "deep-pk",
+            "pkcsm", "protox-3-0", "swissadme"
+        ], "ADMET Prediction should show only the eleven curated applications.");
+        await page.locator('#admet-prediction-subcategory-filters [data-subcategory="multi-endpoint-adme-profiling"]').click();
+        assert.deepEqual(await getVisibleAdmetAppIds(), [
+            "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "deep-pk", "pkcsm", "swissadme"
+        ], "The multi-endpoint ADME filter should return exactly its seven applications.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"),
+            "multi-endpoint-adme-profiling",
+            "The ADMET subcategory should be shareable through the URL.");
+        await page.locator('#admet-prediction-subcategory-filters [data-subcategory=""]').click();
+        const admetResourceIds = await getVisibleResourceIds();
+        for (const id of ["b3db", "dilirank", "herg-central", "openadmet-models", "tox21", "vnn-admet"]) {
+            assert.ok(admetResourceIds.includes(id),
+                "ADMET supporting resource should remain visible: " + id);
+        }
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
