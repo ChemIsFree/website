@@ -44,6 +44,14 @@
     const CHEMINFORMATICS_SUBCATEGORY_BY_ID = new Map(
         CHEMINFORMATICS_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const DE_NOVO_DESIGN_SUBCATEGORIES = [
+        { id: "goal-directed-multiobjective-generation", label: "A. Goal-directed and multi-objective generation" },
+        { id: "pharmacophore-fragment-guided-design", label: "B. Pharmacophore- and fragment-guided design" },
+        { id: "synthesis-aware-generation", label: "C. Synthesis-aware molecular generation" }
+    ];
+    const DE_NOVO_DESIGN_SUBCATEGORY_BY_ID = new Map(
+        DE_NOVO_DESIGN_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -437,7 +445,9 @@
                     ? tool.molecular_dynamics_subcategory === state.subcategory
                     : state.domain === "cheminformatics"
                         ? tool.cheminformatics_subcategory === state.subcategory
-                        : tool.structure_subcategory === state.subcategory))
+                        : state.domain === "de-novo-design"
+                            ? tool.de_novo_design_subcategory === state.subcategory
+                            : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -608,6 +618,37 @@
         }).join("");
     }
 
+    function populateDeNovoDesignSubcategoryFilters() {
+        const section = $("#de-novo-design-subcategory-section");
+        const container = $("#de-novo-design-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "de-novo-design";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("de-novo-design"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...DE_NOVO_DESIGN_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.de_novo_design_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -672,7 +713,8 @@
             if (state.subcategory) {
                 const subcategory = STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
-                    CHEMINFORMATICS_SUBCATEGORY_BY_ID.get(state.subcategory);
+                    CHEMINFORMATICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.get(state.subcategory);
                 parts.push(subcategory?.label.toUpperCase() || "");
             }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
@@ -689,6 +731,7 @@
         populateStructureSubcategoryFilters();
         populateMolecularDynamicsSubcategoryFilters();
         populateCheminformaticsSubcategoryFilters();
+        populateDeNovoDesignSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -711,7 +754,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics"].includes(nextDomain)) state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -733,6 +776,12 @@
             renderAll();
         });
         $("#cheminformatics-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
+        $("#de-novo-design-subcategory-filters")?.addEventListener("click", event => {
             const button = event.target.closest("[data-subcategory]");
             if (!button) return;
             state.subcategory = button.getAttribute("data-subcategory") || "";
@@ -771,7 +820,10 @@
             state.domain === "molecular-dynamics" && MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validCheminformaticsSubcategory =
             state.domain === "cheminformatics" && CHEMINFORMATICS_SUBCATEGORY_BY_ID.has(state.subcategory);
-        if (!validStructureSubcategory && !validMolecularDynamicsSubcategory && !validCheminformaticsSubcategory) {
+        const validDeNovoDesignSubcategory =
+            state.domain === "de-novo-design" && DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.has(state.subcategory);
+        if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
+            !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
