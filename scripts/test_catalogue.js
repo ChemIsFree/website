@@ -352,4 +352,59 @@ const poseCheck = tools.find(tool => tool.id === "assayer-posecheck");
 assert.equal(poseBusters.catalogue, "app", "PoseBusters is software, not a dataset.");
 assert.equal(poseCheck.catalogue, "app", "PoseCheck is software, not a dataset.");
 
+
+const molecularDynamicsApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("molecular-dynamics")
+);
+assert.equal(molecularDynamicsApps.length, 22,
+    "Molecular Dynamics should contain exactly 22 curated applications.");
+const molecularDynamicsSubcategoryCounts = {
+    "simulation-engines-workflow-automation": 7,
+    "system-preparation-ligand-parameterisation": 7,
+    "trajectory-analysis-visualization": 4,
+    "enhanced-sampling-free-energy": 4
+};
+for (const [subcategory, expectedCount] of Object.entries(molecularDynamicsSubcategoryCounts)) {
+    const count = molecularDynamicsApps.filter(tool => tool.molecular_dynamics_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Molecular Dynamics subcategory count for " + subcategory + ".");
+}
+assert.ok(molecularDynamicsApps.every(tool => tool.molecular_dynamics_subcategory),
+    "Every curated Molecular Dynamics application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="molecular-dynamics-subcategory-section"') &&
+    html.includes('id="molecular-dynamics-subcategory-filters"'),
+    "The Molecular Dynamics subcategory chip group must be present in the catalogue page.");
+assert.ok(script.includes("MOLECULAR_DYNAMICS_SUBCATEGORIES") &&
+    script.includes("populateMolecularDynamicsSubcategoryFilters") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Molecular Dynamics subcategory filters must be interactive and shareable through URL state.");
+const molecularDynamicsResources = tools.filter(tool =>
+    tool.catalogue === "resource" &&
+    (tool.domain || []).includes("molecular-dynamics")
+);
+for (const name of ["MDAnalysis", "Open Force Field (Sage)", "PyMBAR", "deeptime"]) {
+    assert.ok(molecularDynamicsResources.some(tool => tool.name === name),
+        "Missing supporting Molecular Dynamics library: " + name);
+}
+for (const id of ["mdweb", "pyemma", "dynamut2", "fpocket", "mdpocket", "povme"]) {
+    const record = tools.find(tool => tool.id === id);
+    if (record) assert.ok(!(record.domain || []).includes("molecular-dynamics"),
+        id + " should not be listed as a primary Molecular Dynamics tool.");
+}
+const openmm = tools.find(tool => tool.id === "openmm");
+assert.equal(openmm.catalogue, "app", "OpenMM should be categorized as a primary simulation application.");
+assert.deepEqual(openmm.domain, ["molecular-dynamics"],
+    "OpenMM should not be duplicated in the supporting libraries category.");
+const charmmGui = tools.find(tool => tool.id === "charmm-gui");
+assert.equal(charmmGui.catalogue, "app", "CHARMM-GUI is a system-preparation web application.");
+const mdFeatured = featuredCatalogue.domains["molecular-dynamics"].tools;
+assert.equal(mdFeatured.length, 22, "The Molecular Dynamics Featured shortlist should contain 22 entries.");
+for (const tool of molecularDynamicsApps) {
+    assert.ok(mdFeatured.includes(tool.id),
+        "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
+}
+assert.ok(html.includes('js/catalogue.js?v=11'),
+    "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
+
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
