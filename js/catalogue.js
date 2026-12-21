@@ -60,6 +60,15 @@
     const LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID = new Map(
         LIGAND_BASED_QSAR_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const ADMET_PREDICTION_SUBCATEGORIES = [
+        { id: "multi-endpoint-adme-profiling", label: "A. Multi-endpoint ADME and physicochemical profiling" },
+        { id: "toxicity-safety-prediction", label: "B. Toxicity and safety prediction" },
+        { id: "metabolism-metabolite-prediction", label: "C. Metabolism and metabolite prediction" },
+        { id: "mechanistic-pk-pbpk-modelling", label: "D. Mechanistic PK and PBPK modelling" }
+    ];
+    const ADMET_PREDICTION_SUBCATEGORY_BY_ID = new Map(
+        ADMET_PREDICTION_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -462,7 +471,9 @@
                             ? tool.de_novo_design_subcategory === state.subcategory
                             : state.domain === "ligand-based-qsar"
                                 ? tool.ligand_based_qsar_subcategory === state.subcategory
-                                : tool.structure_subcategory === state.subcategory))
+                                : state.domain === "admet-prediction"
+                                    ? tool.admet_prediction_subcategory === state.subcategory
+                                    : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -695,6 +706,37 @@
         }).join("");
     }
 
+    function populateAdmetPredictionSubcategoryFilters() {
+        const section = $("#admet-prediction-subcategory-section");
+        const container = $("#admet-prediction-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "admet-prediction";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("admet-prediction"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...ADMET_PREDICTION_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.admet_prediction_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -780,6 +822,7 @@
         populateCheminformaticsSubcategoryFilters();
         populateDeNovoDesignSubcategoryFilters();
         populateLigandBasedQsarSubcategoryFilters();
+        populateAdmetPredictionSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -802,7 +845,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar"].includes(nextDomain)) state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -878,9 +921,11 @@
             state.domain === "de-novo-design" && DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validLigandBasedQsarSubcategory =
             state.domain === "ligand-based-qsar" && LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validAdmetPredictionSubcategory =
+            state.domain === "admet-prediction" && ADMET_PREDICTION_SUBCATEGORY_BY_ID.has(state.subcategory);
         if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
             !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
-            !validLigandBasedQsarSubcategory) {
+            !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
