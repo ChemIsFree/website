@@ -286,7 +286,7 @@ RECORD_OVERRIDE_FIELDS = {
     "source_available", "license", "platforms", "interface", "languages", "gpu",
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
-    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory", "ligand_based_qsar_subcategory",
+    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory", "ligand_based_qsar_subcategory", "admet_prediction_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -467,6 +467,34 @@ def normalize_tool_domains(tool, category_curation):
     else:
         domains = [domain for domain in domains if domain != "ligand-based-qsar"]
         tool.pop("ligand_based_qsar_subcategory", None)
+
+    # ADMET Prediction is an explicit shortlist across practical modelling workflows.
+    admet_rule = curation.get("admet-prediction") or {}
+    admet_keep = admet_rule.get("keep") or []
+    admet_resources = admet_rule.get("resources") or []
+
+    if is_supporting_resource(tool):
+        if name_matches(tool, admet_resources):
+            domains.append("admet-prediction")
+        else:
+            domains = [domain for domain in domains if domain != "admet-prediction"]
+        tool.pop("admet_prediction_subcategory", None)
+    elif name_matches(tool, admet_keep):
+        domains.append("admet-prediction")
+        matched_subcategory = None
+        for subcategory_id, aliases in (admet_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted ADMET Prediction application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["admet_prediction_subcategory"] = matched_subcategory
+    else:
+        domains = [domain for domain in domains if domain != "admet-prediction"]
+        tool.pop("admet_prediction_subcategory", None)
 
     # Structure-Based is an explicit shortlist, not a pass-through for every broad docking tag.
     structure_rule = curation.get("structure-based") or {}
