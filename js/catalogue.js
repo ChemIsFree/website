@@ -931,6 +931,12 @@
             state.subcategory = button.getAttribute("data-subcategory") || "";
             renderAll();
         });
+        $("#retrosynthesis-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
         const reset = () => {
             state.domain = "";
             state.subcategory = "";
