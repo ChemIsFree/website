@@ -69,6 +69,13 @@
     const ADMET_PREDICTION_SUBCATEGORY_BY_ID = new Map(
         ADMET_PREDICTION_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const RETROSYNTHESIS_SUBCATEGORIES = [
+        { id: "multi-step-retrosynthetic-route-planning", label: "A. Multi-step chemical retrosynthetic planning" },
+        { id: "biocatalytic-pathway-planning", label: "B. Biocatalytic pathway planning" }
+    ];
+    const RETROSYNTHESIS_SUBCATEGORY_BY_ID = new Map(
+        RETROSYNTHESIS_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -473,7 +480,9 @@
                                 ? tool.ligand_based_qsar_subcategory === state.subcategory
                                 : state.domain === "admet-prediction"
                                     ? tool.admet_prediction_subcategory === state.subcategory
-                                    : tool.structure_subcategory === state.subcategory))
+                                    : state.domain === "retrosynthesis"
+                                        ? tool.retrosynthesis_subcategory === state.subcategory
+                                        : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -737,6 +746,37 @@
         }).join("");
     }
 
+    function populateRetrosynthesisSubcategoryFilters() {
+        const section = $("#retrosynthesis-subcategory-section");
+        const container = $("#retrosynthesis-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "retrosynthesis";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("retrosynthesis"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...RETROSYNTHESIS_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.retrosynthesis_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -823,6 +863,7 @@
         populateDeNovoDesignSubcategoryFilters();
         populateLigandBasedQsarSubcategoryFilters();
         populateAdmetPredictionSubcategoryFilters();
+        populateRetrosynthesisSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -845,7 +886,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction"].includes(nextDomain)) state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction", "retrosynthesis"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -929,9 +970,12 @@
             state.domain === "ligand-based-qsar" && LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validAdmetPredictionSubcategory =
             state.domain === "admet-prediction" && ADMET_PREDICTION_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validRetrosynthesisSubcategory =
+            state.domain === "retrosynthesis" && RETROSYNTHESIS_SUBCATEGORY_BY_ID.has(state.subcategory);
         if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
             !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
-            !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory) {
+            !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory &&
+            !validRetrosynthesisSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
