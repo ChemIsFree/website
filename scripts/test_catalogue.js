@@ -291,7 +291,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=12'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=13'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
     "Tools must be displayed before the supporting library/dataset section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
@@ -404,7 +404,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=12'),
+assert.ok(html.includes('js/catalogue.js?v=13'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
@@ -463,5 +463,66 @@ assert.equal(cheminformaticsFeatured.length, 8,
     "The Cheminformatics Featured selection should contain eight applications.");
 assert.deepEqual(cheminformaticsFeatured.slice().sort(), expectedCheminformaticsIds,
     "The Cheminformatics Featured selection must match the curated application shortlist.");
+
+
+const deNovoDesignApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("de-novo-design")
+);
+assert.equal(deNovoDesignApps.length, 6,
+    "De Novo Design should contain exactly six curated applications.");
+const expectedDeNovoIds = [
+    "reinvent4", "drugex", "crem-pharm", "fragmenstein", "synthemol", "rxnflow"
+].sort();
+assert.deepEqual(deNovoDesignApps.map(tool => tool.id).sort(), expectedDeNovoIds,
+    "De Novo Design must contain only the agreed six medicinal-chemistry tools.");
+const deNovoSubcategoryCounts = {
+    "goal-directed-multiobjective-generation": 2,
+    "pharmacophore-fragment-guided-design": 2,
+    "synthesis-aware-generation": 2
+};
+for (const [subcategory, expectedCount] of Object.entries(deNovoSubcategoryCounts)) {
+    const count = deNovoDesignApps.filter(tool => tool.de_novo_design_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect De Novo Design subcategory count for " + subcategory + ".");
+}
+assert.ok(deNovoDesignApps.every(tool => tool.de_novo_design_subcategory),
+    "Every curated De Novo Design application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="de-novo-design-subcategory-section"') &&
+    html.includes('id="de-novo-design-subcategory-filters"'),
+    "The De Novo Design subcategory chip group must be present in the catalogue page.");
+assert.ok(script.includes("DE_NOVO_DESIGN_SUBCATEGORIES") &&
+    script.includes("populateDeNovoDesignSubcategoryFilters") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "De Novo Design subcategory filters must be interactive and shareable through URL state.");
+const deNovoResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("de-novo-design")
+);
+for (const name of ["GenBench3D", "GuacaMol", "MOSES"]) {
+    assert.ok(deNovoResources.some(tool => tool.name === name),
+        "Missing selected De Novo Design evaluation resource: " + name);
+}
+for (const name of [
+    "AutoGrow4", "DiffSBDD", "Pocket2Mol", "MolCRAFT", "MolSnapper",
+    "DeLinker", "LigBuilder V3", "MolGPT", "GraphINVENT", "SynFormer",
+    "SynNet", "STONED-SELFIES", "PocketFlow"
+]) {
+    const record = tools.find(tool => tool.name === name);
+    if (record) assert.ok(!(record.domain || []).includes("de-novo-design"),
+        name + " should not be included in the tightly curated De Novo Design category.");
+}
+const drugEx = tools.find(tool => tool.id === "drugex");
+assert.equal(drugEx.license, "MIT", "DrugEx should reflect the current upstream MIT licence.");
+assert.ok((drugEx.access || []).includes("open-source"));
+const rxnFlow = tools.find(tool => tool.id === "rxnflow");
+assert.equal(rxnFlow.license, "MIT", "RxnFlow should reflect the current upstream MIT licence.");
+const genBench3D = tools.find(tool => tool.name === "GenBench3D");
+assert.equal(genBench3D.catalogue, "resource",
+    "GenBench3D should be separated as an evaluation resource rather than a molecule generator.");
+const deNovoFeatured = featuredCatalogue.domains["de-novo-design"].tools;
+assert.equal(deNovoFeatured.length, 6,
+    "The De Novo Design Featured selection should contain six applications.");
+assert.deepEqual(deNovoFeatured.slice().sort(), expectedDeNovoIds,
+    "The De Novo Design Featured selection must match the curated application shortlist.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
