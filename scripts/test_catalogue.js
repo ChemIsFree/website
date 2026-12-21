@@ -71,11 +71,14 @@ assert.ok(tools.some(tool => tool.catalogue === "resource"), "The catalogue need
 const requiredNewRecords = [
     ["pdv", "visualization", "app"],
     ["flexaid", "structure-based", "app"],
-    ["br-sascore", "retrosynthesis", "app"],
+    ["br-sascore", "retrosynthesis", "resource"],
     ["bigbind", "libraries-datasets", "resource"],
     ["lbs-comparison", "binding-pockets", "resource"],
     ["dubs", "libraries-datasets", "app"],
     ["uspto-reaction-dataset", "retrosynthesis", "resource"],
+    ["rxn-sandbox", "retrosynthesis", "app"],
+    ["retrobiocat", "retrosynthesis", "app"],
+    ["linchemin", "retrosynthesis", "resource"],
     ["awesome-chemistry-datasets", "libraries-datasets", "resource"],
     ["awesome-cheminformatics", "libraries-datasets", "resource"],
     ["jupyterlab", "organization", "app"],
@@ -285,7 +288,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=15'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=16'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
     "Tools must be displayed before the supporting library/dataset section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
@@ -398,7 +401,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=15'),
+assert.ok(html.includes('js/catalogue.js?v=16'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
@@ -652,5 +655,83 @@ for (const name of [
     if (record) assert.ok(!(record.domain || []).includes("ligand-based-qsar"),
         name + " should not be included in the practical Ligand-Based and QSAR shortlist.");
 }
+
+
+
+const retrosynthesisApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("retrosynthesis")
+);
+assert.equal(retrosynthesisApps.length, 6,
+    "Retrosynthesis should contain exactly six curated applications.");
+const expectedRetrosynthesisIds = [
+    "aizynthfinder", "assayer-askcos", "assayer-synplanner",
+    "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat"
+].sort();
+assert.deepEqual(retrosynthesisApps.map(tool => tool.id).sort(), expectedRetrosynthesisIds,
+    "Retrosynthesis must contain only the selected route-planning applications.");
+const retrosynthesisSubcategoryCounts = {
+    "multi-step-retrosynthetic-route-planning": 5,
+    "biocatalytic-pathway-planning": 1
+};
+for (const [subcategory, expectedCount] of Object.entries(retrosynthesisSubcategoryCounts)) {
+    const count = retrosynthesisApps.filter(tool => tool.retrosynthesis_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Retrosynthesis subcategory count for " + subcategory + ".");
+}
+assert.ok(retrosynthesisApps.every(tool => tool.retrosynthesis_subcategory),
+    "Every selected Retrosynthesis application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="retrosynthesis-subcategory-section"') &&
+    html.includes('id="retrosynthesis-subcategory-filters"'),
+    "Retrosynthesis workflow filter controls must be present in the catalogue page.");
+assert.ok(script.includes("RETROSYNTHESIS_SUBCATEGORIES") &&
+    script.includes("populateRetrosynthesisSubcategoryFilters") &&
+    script.includes("retrosynthesis_subcategory") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Retrosynthesis workflow filters must be interactive and shareable through URL state.");
+
+const retrosynthesisResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("retrosynthesis")
+);
+for (const name of [
+    "AiZynthModels", "Syntheseus", "LinChemIn", "PaRoutes", "RetroRules",
+    "RAscore", "BR-SAScore", "SCScore", "SYBA", "USPTO Patent Reaction Dataset"
+]) {
+    assert.ok(retrosynthesisResources.some(tool => tool.name === name),
+        "Missing selected Retrosynthesis supporting resource: " + name);
+}
+const brSAScore = tools.find(tool => tool.id === "br-sascore");
+assert.equal(brSAScore.catalogue, "resource",
+    "BR-SAScore estimates accessibility; it is not a retrosynthetic route planner.");
+const synplanner = tools.find(tool => tool.id === "assayer-synplanner");
+assert.equal(synplanner.license, "MIT", "SynPlanner should reflect its upstream MIT licence.");
+assert.equal(synplanner.retrosynthesis_subcategory, "multi-step-retrosynthetic-route-planning");
+const rxnSandbox = tools.find(tool => tool.id === "rxn-sandbox");
+assert.match(rxnSandbox.license || "", /OpenMDW-1\.1/i,
+    "RXN-Sandbox must preserve its distinct model-materials licence.");
+assert.match(rxnSandbox.license || "", /code licence not specified/i,
+    "RXN-Sandbox must not be assigned an unverified software licence.");
+const rxnWeb = tools.find(tool => tool.id === "assayer-ibm-rxn-for-chemistry");
+assert.equal(rxnWeb.name, "RXN for Chemistry",
+    "The discontinued IBM endpoint must be relabelled to the current hosted RXN for Chemistry service.");
+assert.match(rxnWeb.website || "", /rxn\.app\.accelerate\.science/i);
+assert.ok((rxnWeb.access || []).includes("free-web"),
+    "RXN for Chemistry's no-cost UI tier should be identified as free web access.");
+assert.match(rxnWeb.notes || "", /28 October 2026/,
+    "The retired IBM-hosted endpoint should be distinguished from the current service.");
+const askcos = tools.find(tool => tool.id === "assayer-askcos");
+assert.match(askcos.license || "", /MPL-2\.0.*CC BY-NC-SA/i,
+    "ASKCOS code and model/data licensing must be distinguished.");
+for (const name of [
+    "Chemical.AI", "Spaya", "SYNTHIA", "Graph2Edits", "LocalRetro",
+    "MEGAN", "SynNet", "LillyMol", "Molecular Transformer", "Chemformer", "Retro*"
+]) {
+    const record = tools.find(tool => tool.name === name);
+    if (record) assert.ok(!(record.domain || []).includes("retrosynthesis"),
+        name + " should not be included in the practical retrosynthesis shortlist.");
+}
+assert.deepEqual(featuredCatalogue.domains["synthesis-reaction-design"].tools,
+    expectedRetrosynthesisIds,
+    "The Synthesis Planning Featured selection must match the six curated applications.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
