@@ -479,7 +479,14 @@ def normalize_tool_domains(tool, category_curation):
 
     domains = [domain for domain in CATEGORY_ORDER if domain in set(domains)]
     if not domains:
-        domains = ["libraries-datasets"] if is_supporting_resource(tool) else ["cheminformatics"]
+        if is_supporting_resource(tool):
+            domains = ["libraries-datasets"]
+        elif (curation.get("cheminformatics") or {}).get("keep"):
+            # Cheminformatics is now an explicit shortlist; do not re-add every otherwise
+            # unclassified application after it has failed the whitelist.
+            domains = ["organization"]
+        else:
+            domains = ["cheminformatics"]
     tool["domain"] = domains
 
 def main():
