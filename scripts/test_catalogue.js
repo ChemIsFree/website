@@ -285,7 +285,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=14'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=15'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
     "Tools must be displayed before the supporting library/dataset section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
@@ -398,7 +398,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=14'),
+assert.ok(html.includes('js/catalogue.js?v=15'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
