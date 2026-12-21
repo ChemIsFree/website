@@ -36,6 +36,14 @@
     const MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID = new Map(
         MOLECULAR_DYNAMICS_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const CHEMINFORMATICS_SUBCATEGORIES = [
+        { id: "structure-drawing-conversion-name-resolution", label: "A. Structure drawing, conversion and name-to-structure" },
+        { id: "structure-standardization-protonation", label: "B. Structure standardisation and protonation" },
+        { id: "sar-compound-analysis-workflows", label: "C. SAR, compound data and workflow analysis" }
+    ];
+    const CHEMINFORMATICS_SUBCATEGORY_BY_ID = new Map(
+        CHEMINFORMATICS_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -427,7 +435,9 @@
             .filter(tool => !state.subcategory || isResourceInCurrentView(tool) ||
                 (state.domain === "molecular-dynamics"
                     ? tool.molecular_dynamics_subcategory === state.subcategory
-                    : tool.structure_subcategory === state.subcategory))
+                    : state.domain === "cheminformatics"
+                        ? tool.cheminformatics_subcategory === state.subcategory
+                        : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -567,6 +577,37 @@
         }).join("");
     }
 
+    function populateCheminformaticsSubcategoryFilters() {
+        const section = $("#cheminformatics-subcategory-section");
+        const container = $("#cheminformatics-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "cheminformatics";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("cheminformatics"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...CHEMINFORMATICS_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.cheminformatics_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -630,7 +671,8 @@
             if (state.domain) parts.push(CATEGORY_BY_ID.get(state.domain)?.label.toUpperCase() || "");
             if (state.subcategory) {
                 const subcategory = STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory) ||
-                    MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory);
+                    MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    CHEMINFORMATICS_SUBCATEGORY_BY_ID.get(state.subcategory);
                 parts.push(subcategory?.label.toUpperCase() || "");
             }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
@@ -646,6 +688,7 @@
         populateAccessFilters();
         populateStructureSubcategoryFilters();
         populateMolecularDynamicsSubcategoryFilters();
+        populateCheminformaticsSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -668,7 +711,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (nextDomain !== "structure-based" && nextDomain !== "molecular-dynamics") state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -684,6 +727,12 @@
             renderAll();
         });
         $("#molecular-dynamics-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
+        $("#cheminformatics-subcategory-filters")?.addEventListener("click", event => {
             const button = event.target.closest("[data-subcategory]");
             if (!button) return;
             state.subcategory = button.getAttribute("data-subcategory") || "";
@@ -720,7 +769,11 @@
             state.domain === "structure-based" && STRUCTURE_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validMolecularDynamicsSubcategory =
             state.domain === "molecular-dynamics" && MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.has(state.subcategory);
-        if (!validStructureSubcategory && !validMolecularDynamicsSubcategory) state.subcategory = "";
+        const validCheminformaticsSubcategory =
+            state.domain === "cheminformatics" && CHEMINFORMATICS_SUBCATEGORY_BY_ID.has(state.subcategory);
+        if (!validStructureSubcategory && !validMolecularDynamicsSubcategory && !validCheminformaticsSubcategory) {
+            state.subcategory = "";
+        }
         state.access = params.get("access") || "";
         state.search = params.get("search") || "";
         state.task = params.get("task") || "";
