@@ -377,6 +377,30 @@ async function installMockRoutes(page) {
             "The Cheminformatics subcategory should be shareable through the URL.");
         await page.locator('#cheminformatics-subcategory-filters [data-subcategory=""]').click();
 
+
+        await page.locator('#category-filters [data-domain="de-novo-design"]').click();
+        assert.ok(await page.locator("#de-novo-design-subcategory-section").isVisible(),
+            "De Novo Design should display its workflow subcategory chips.");
+        assert.equal(await page.locator("#de-novo-design-subcategory-filters [data-subcategory]").count(), 4,
+            "De Novo Design should show All subcategories plus three workflow filters.");
+        const getVisibleDeNovoAppIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
+        });
+        assert.deepEqual(await getVisibleDeNovoAppIds(), [
+            "crem-pharm", "drugex", "fragmenstein", "reinvent4", "rxnflow", "synthemol"
+        ], "De Novo Design should show only the six curated applications.");
+        await page.locator('#de-novo-design-subcategory-filters [data-subcategory="goal-directed-multiobjective-generation"]').click();
+        assert.deepEqual(await getVisibleDeNovoAppIds(),
+            ["drugex", "reinvent4"],
+            "The goal-directed generation filter should return exactly its two tools.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"),
+            "goal-directed-multiobjective-generation",
+            "The De Novo Design subcategory should be shareable through the URL.");
+        await page.locator('#de-novo-design-subcategory-filters [data-subcategory=""]').click();
+
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
