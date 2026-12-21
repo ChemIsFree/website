@@ -414,11 +414,11 @@ async function installMockRoutes(page) {
         });
         assert.deepEqual(await getVisibleLigandBasedQsarAppIds(), [
             "assayer-qsprpred", "chemprop", "datawarrior", "ochem",
-            "pharmit", "qsartuna", "swisssimilarity", "vega", "ranqsar"
+            "pharmit", "qsartuna", "ranqsar", "swisssimilarity", "vega"
         ], "Ligand-Based and QSAR should show only the nine curated applications.");
         await page.locator('#ligand-based-qsar-subcategory-filters [data-subcategory="qsar-model-development-prediction"]').click();
         assert.deepEqual(await getVisibleLigandBasedQsarAppIds(),
-            ["assayer-qsprpred", "chemprop", "ochem", "qsartuna", "vega", "ranqsar"],
+            ["assayer-qsprpred", "chemprop", "ochem", "qsartuna", "ranqsar", "vega"],
             "The QSAR model-development filter should return exactly its five applications.");
         assert.equal(new URL(page.url()).searchParams.get("subcategory"),
             "qsar-model-development-prediction",
