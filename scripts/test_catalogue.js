@@ -402,7 +402,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=13'),
+assert.ok(html.includes('js/catalogue.js?v=14'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
