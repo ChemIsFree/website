@@ -457,6 +457,45 @@ async function installMockRoutes(page) {
             assert.ok(admetResourceIds.includes(id),
                 "ADMET supporting resource should remain visible: " + id);
         }
+
+        await page.locator('#category-filters [data-domain="retrosynthesis"]').click();
+        assert.ok(await page.locator("#retrosynthesis-subcategory-section").isVisible(),
+            "Retrosynthesis should display its workflow subcategory chips.");
+        assert.equal(await page.locator("#retrosynthesis-subcategory-filters [data-subcategory]").count(), 3,
+            "Retrosynthesis should show All subcategories plus two workflow filters.");
+        const getVisibleRetrosynthesisAppIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
+        });
+        assert.deepEqual(await getVisibleRetrosynthesisAppIds(), [
+            "aizynthfinder", "assayer-askcos", "assayer-ibm-rxn-for-chemistry",
+            "assayer-synplanner", "retrobiocat", "rxn-sandbox"
+        ], "Retrosynthesis should show only the six curated applications.");
+        await page.locator('#retrosynthesis-subcategory-filters [data-subcategory="multi-step-retrosynthetic-route-planning"]').click();
+        assert.deepEqual(await getVisibleRetrosynthesisAppIds(), [
+            "aizynthfinder", "assayer-askcos", "assayer-ibm-rxn-for-chemistry",
+            "assayer-synplanner", "rxn-sandbox"
+        ], "The multi-step route-planning filter should return exactly its five applications.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"),
+            "multi-step-retrosynthetic-route-planning",
+            "The retrosynthesis workflow filter should be shareable through the URL.");
+        await page.locator('#retrosynthesis-subcategory-filters [data-subcategory=""]').click();
+        await page.locator('#retrosynthesis-subcategory-filters [data-subcategory="biocatalytic-pathway-planning"]').click();
+        assert.deepEqual(await getVisibleRetrosynthesisAppIds(), ["retrobiocat"],
+            "The biocatalytic planning filter should return only RetroBioCat.");
+        await page.locator('#retrosynthesis-subcategory-filters [data-subcategory=""]').click();
+        const retrosynthesisResourceIds = await getVisibleResourceIds();
+        for (const id of [
+            "assayer-aizynthmodels", "assayer-syntheseus", "linchemin",
+            "assayer-paroutes", "assayer-retrorules", "rascore", "br-sascore",
+            "scscore", "syba", "uspto-reaction-dataset"
+        ]) {
+            assert.ok(retrosynthesisResourceIds.includes(id),
+                "Retrosynthesis supporting resource should remain visible: " + id);
+        }
+
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
