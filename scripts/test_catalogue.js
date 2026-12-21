@@ -79,6 +79,9 @@ const requiredNewRecords = [
     ["rxn-sandbox", "retrosynthesis", "app"],
     ["retrobiocat", "retrosynthesis", "app"],
     ["linchemin", "retrosynthesis", "resource"],
+    ["rxn-sandbox", "retrosynthesis", "app"],
+    ["retrobiocat", "retrosynthesis", "app"],
+    ["linchemin", "retrosynthesis", "resource"],
     ["awesome-chemistry-datasets", "libraries-datasets", "resource"],
     ["awesome-cheminformatics", "libraries-datasets", "resource"],
     ["jupyterlab", "organization", "app"],
@@ -730,8 +733,9 @@ for (const name of [
     if (record) assert.ok(!(record.domain || []).includes("retrosynthesis"),
         name + " should not be included in the practical retrosynthesis shortlist.");
 }
-assert.deepEqual(featuredCatalogue.domains["synthesis-reaction-design"].tools,
-    expectedRetrosynthesisIds,
-    "The Synthesis Planning Featured selection must match the six curated applications.");
+assert.deepEqual(featuredCatalogue.domains["synthesis-reaction-design"].tools, [
+    "aizynthfinder", "assayer-askcos", "assayer-synplanner",
+    "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat"
+], "The Synthesis Planning Featured selection must match the six curated applications.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
