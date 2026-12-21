@@ -238,7 +238,7 @@ for (const [label, aliases] of requiredTargetDatabases) {
 const opera = tools.find(tool => normalizedName(tool.name) === "opera" || normalizedName(tool.id) === "opera");
 if (opera) {
     assert.ok(opera.domain.includes("admet-prediction"), "OPERA belongs in ADMET Prediction.");
-    assert.ok(opera.domain.includes("ligand-based-qsar"), "OPERA belongs in Ligand-Based and QSAR.");
+    assert.ok(!opera.domain.includes("ligand-based-qsar"), "OPERA is an endpoint-focused ADMET predictor, not part of the curated Ligand-Based and QSAR shortlist.");
     assert.ok(!opera.domain.includes("target-identification"), "OPERA must not remain in Target Identification.");
 }
 const breeze = tools.find(tool => matchesAlias(tool, ["breeze"]));
