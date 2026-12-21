@@ -286,7 +286,7 @@ RECORD_OVERRIDE_FIELDS = {
     "source_available", "license", "platforms", "interface", "languages", "gpu",
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
-    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory",
+    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -383,6 +383,34 @@ def normalize_tool_domains(tool, category_curation):
         domains.append("protein-structures")
     else:
         domains = [domain for domain in domains if domain != "protein-structures"]
+
+    # De Novo Design is an explicit shortlist, not every record tagged with generative chemistry.
+    de_novo_rule = curation.get("de-novo-design") or {}
+    de_novo_keep = de_novo_rule.get("keep") or []
+    de_novo_resources = de_novo_rule.get("resources") or []
+
+    if is_supporting_resource(tool):
+        if name_matches(tool, de_novo_resources):
+            domains.append("de-novo-design")
+        else:
+            domains = [domain for domain in domains if domain != "de-novo-design"]
+        tool.pop("de_novo_design_subcategory", None)
+    elif name_matches(tool, de_novo_keep):
+        domains.append("de-novo-design")
+        matched_subcategory = None
+        for subcategory_id, aliases in (de_novo_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted De Novo Design application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["de_novo_design_subcategory"] = matched_subcategory
+    else:
+        domains = [domain for domain in domains if domain != "de-novo-design"]
+        tool.pop("de_novo_design_subcategory", None)
 
     # Cheminformatics is a curated medicinal-chemistry shortlist, not a pass-through for general chemistry tags.
     cheminformatics_rule = curation.get("cheminformatics") or {}
