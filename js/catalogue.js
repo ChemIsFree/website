@@ -52,6 +52,14 @@
     const DE_NOVO_DESIGN_SUBCATEGORY_BY_ID = new Map(
         DE_NOVO_DESIGN_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const LIGAND_BASED_QSAR_SUBCATEGORIES = [
+        { id: "qsar-model-development-prediction", label: "A. QSAR model development and prediction" },
+        { id: "ligand-similarity-virtual-screening", label: "B. Ligand similarity and virtual screening" },
+        { id: "sar-activity-exploration", label: "C. SAR and activity exploration" }
+    ];
+    const LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID = new Map(
+        LIGAND_BASED_QSAR_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -447,7 +455,9 @@
                         ? tool.cheminformatics_subcategory === state.subcategory
                         : state.domain === "de-novo-design"
                             ? tool.de_novo_design_subcategory === state.subcategory
-                            : tool.structure_subcategory === state.subcategory))
+                            : state.domain === "ligand-based-qsar"
+                                ? tool.ligand_based_qsar_subcategory === state.subcategory
+                                : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -649,6 +659,37 @@
         }).join("");
     }
 
+    function populateLigandBasedQsarSubcategoryFilters() {
+        const section = $("#ligand-based-qsar-subcategory-section");
+        const container = $("#ligand-based-qsar-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "ligand-based-qsar";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("ligand-based-qsar"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...LIGAND_BASED_QSAR_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.ligand_based_qsar_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -714,7 +755,8 @@
                 const subcategory = STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     CHEMINFORMATICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
-                    DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.get(state.subcategory);
+                    DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.get(state.subcategory);
                 parts.push(subcategory?.label.toUpperCase() || "");
             }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
@@ -732,6 +774,7 @@
         populateMolecularDynamicsSubcategoryFilters();
         populateCheminformaticsSubcategoryFilters();
         populateDeNovoDesignSubcategoryFilters();
+        populateLigandBasedQsarSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -754,7 +797,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design"].includes(nextDomain)) state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -782,6 +825,12 @@
             renderAll();
         });
         $("#de-novo-design-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
+        $("#ligand-based-qsar-subcategory-filters")?.addEventListener("click", event => {
             const button = event.target.closest("[data-subcategory]");
             if (!button) return;
             state.subcategory = button.getAttribute("data-subcategory") || "";
@@ -822,8 +871,11 @@
             state.domain === "cheminformatics" && CHEMINFORMATICS_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validDeNovoDesignSubcategory =
             state.domain === "de-novo-design" && DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validLigandBasedQsarSubcategory =
+            state.domain === "ligand-based-qsar" && LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.has(state.subcategory);
         if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
-            !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory) {
+            !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
+            !validLigandBasedQsarSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
