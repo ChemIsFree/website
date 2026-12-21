@@ -71,8 +71,6 @@ assert.ok(tools.some(tool => tool.catalogue === "resource"), "The catalogue need
 const requiredNewRecords = [
     ["pdv", "visualization", "app"],
     ["flexaid", "structure-based", "app"],
-    ["shafts", "ligand-based-qsar", "app"],
-    ["open3dqsar", "ligand-based-qsar", "app"],
     ["plethem", "admet-prediction", "app"],
     ["merlin-expo", "admet-prediction", "app"],
     ["br-sascore", "retrosynthesis", "app"],
@@ -524,5 +522,77 @@ assert.equal(deNovoFeatured.length, 6,
     "The De Novo Design Featured selection should contain six applications.");
 assert.deepEqual(deNovoFeatured.slice().sort(), expectedDeNovoIds,
     "The De Novo Design Featured selection must match the curated application shortlist.");
+
+const ligandBasedQsarApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("ligand-based-qsar")
+);
+assert.equal(ligandBasedQsarApps.length, 8,
+    "Ligand-Based and QSAR should contain exactly eight curated applications.");
+const expectedLigandBasedQsarIds = [
+    "qsartuna", "chemprop", "assayer-qsprpred", "ochem",
+    "vega", "pharmit", "swisssimilarity", "datawarrior"
+].sort();
+assert.deepEqual(ligandBasedQsarApps.map(tool => tool.id).sort(), expectedLigandBasedQsarIds,
+    "Ligand-Based and QSAR must contain only the eight selected medicinal-chemistry applications.");
+const ligandBasedQsarSubcategoryCounts = {
+    "qsar-model-development-prediction": 5,
+    "ligand-similarity-virtual-screening": 2,
+    "sar-activity-exploration": 1
+};
+for (const [subcategory, expectedCount] of Object.entries(ligandBasedQsarSubcategoryCounts)) {
+    const count = ligandBasedQsarApps.filter(tool => tool.ligand_based_qsar_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Ligand-Based and QSAR subcategory count for " + subcategory + ".");
+}
+assert.ok(ligandBasedQsarApps.every(tool => tool.ligand_based_qsar_subcategory),
+    "Every selected Ligand-Based and QSAR application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="ligand-based-qsar-subcategory-section"') &&
+    html.includes('id="ligand-based-qsar-subcategory-filters"'),
+    "The Ligand-Based and QSAR subcategory chip group must be present in the catalogue page.");
+assert.ok(script.includes("LIGAND_BASED_QSAR_SUBCATEGORIES") &&
+    script.includes("populateLigandBasedQsarSubcategoryFilters") &&
+    script.includes("ligand_based_qsar_subcategory") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Ligand-Based and QSAR subcategory filters must be interactive and shareable through URL state.");
+
+const ligandBasedQsarResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("ligand-based-qsar")
+);
+for (const name of [
+    "DataSAIL", "QsarDB", "ChEMBL", "PubChem", "MoleculeNet",
+    "Therapeutics Data Commons (TDC)", "DeepChem", "molfeat", "RDKit"
+]) {
+    assert.ok(ligandBasedQsarResources.some(tool => tool.name === name),
+        "Missing selected Ligand-Based and QSAR supporting resource: " + name);
+}
+const dataSail = tools.find(tool => tool.name === "DataSAIL");
+assert.equal(dataSail.catalogue, "resource", "DataSAIL is a validation/splitting library, not an end-user QSAR application.");
+assert.equal(dataSail.license, "MIT", "DataSAIL should reflect its upstream MIT licence.");
+const qsarDb = tools.find(tool => tool.name === "QsarDB");
+assert.equal(qsarDb.catalogue, "resource", "QsarDB is a model/data repository, not a QSAR predictor.");
+assert.match(qsarDb.license || "", /model-specific/i, "QsarDB should preserve model-specific reuse terms.");
+
+const qsarTuna = tools.find(tool => tool.id === "qsartuna");
+assert.equal(qsarTuna.license, "Apache-2.0", "QSARtuna should reflect its declared Apache-2.0 project metadata.");
+const chemprop = tools.find(tool => tool.id === "chemprop");
+assert.equal(chemprop.license, "MIT", "Chemprop should reflect its upstream MIT licence.");
+const qsprpred = tools.find(tool => tool.id === "assayer-qsprpred");
+assert.equal(qsprpred.license, "MIT", "QSPRpred should reflect its upstream MIT licence.");
+assert.ok((qsprpred.access || []).includes("open-source"));
+const ligandBasedFeatured = featuredCatalogue.domains["ligand-based-qsar"].tools;
+assert.equal(ligandBasedFeatured.length, 8,
+    "The Ligand-Based and QSAR Featured selection should contain eight applications.");
+assert.deepEqual(ligandBasedFeatured.slice().sort(), expectedLigandBasedQsarIds,
+    "The Ligand-Based and QSAR Featured selection must match the curated application shortlist.");
+for (const name of [
+    "AIMSim", "Align-it", "BR-SAScore", "LIGSIFT", "LS-align",
+    "Open3DQSAR", "OptiPharm", "PaDEL-Descriptor", "PharmaGist",
+    "SHAFTS", "Shape-it", "WEGA", "ZINCPharmer"
+]) {
+    const record = tools.find(tool => tool.name === name);
+    if (record) assert.ok(!(record.domain || []).includes("ligand-based-qsar"),
+        name + " should not be included in the practical Ligand-Based and QSAR shortlist.");
+}
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
