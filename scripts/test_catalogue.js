@@ -71,8 +71,6 @@ assert.ok(tools.some(tool => tool.catalogue === "resource"), "The catalogue need
 const requiredNewRecords = [
     ["pdv", "visualization", "app"],
     ["flexaid", "structure-based", "app"],
-    ["plethem", "admet-prediction", "app"],
-    ["merlin-expo", "admet-prediction", "app"],
     ["br-sascore", "retrosynthesis", "app"],
     ["bigbind", "libraries-datasets", "resource"],
     ["lbs-comparison", "binding-pockets", "resource"],
@@ -83,8 +81,6 @@ const requiredNewRecords = [
     ["jupyterlab", "organization", "app"],
     ["conda", "organization", "app"],
     ["docker-engine", "organization", "app"],
-    ["admetboost", "admet-prediction", "app"],
-    ["pred-herg", "admet-prediction", "app"],
     ["tdc-admet-benchmark-group", "libraries-datasets", "resource"]
 ];
 for (const [id, category, expectedType] of requiredNewRecords) {
@@ -526,16 +522,16 @@ assert.deepEqual(deNovoFeatured.slice().sort(), expectedDeNovoIds,
 const ligandBasedQsarApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("ligand-based-qsar")
 );
-assert.equal(ligandBasedQsarApps.length, 8,
-    "Ligand-Based and QSAR should contain exactly eight curated applications.");
+assert.equal(ligandBasedQsarApps.length, 9,
+    "Ligand-Based and QSAR should contain exactly nine curated applications.");
 const expectedLigandBasedQsarIds = [
     "qsartuna", "chemprop", "assayer-qsprpred", "ochem",
-    "vega", "pharmit", "swisssimilarity", "datawarrior"
+    "vega", "pharmit", "swisssimilarity", "datawarrior", "ranqsar"
 ].sort();
 assert.deepEqual(ligandBasedQsarApps.map(tool => tool.id).sort(), expectedLigandBasedQsarIds,
     "Ligand-Based and QSAR must contain only the eight selected medicinal-chemistry applications.");
 const ligandBasedQsarSubcategoryCounts = {
-    "qsar-model-development-prediction": 5,
+    "qsar-model-development-prediction": 6,
     "ligand-similarity-virtual-screening": 2,
     "sar-activity-exploration": 1
 };
@@ -546,6 +542,68 @@ for (const [subcategory, expectedCount] of Object.entries(ligandBasedQsarSubcate
 }
 assert.ok(ligandBasedQsarApps.every(tool => tool.ligand_based_qsar_subcategory),
     "Every selected Ligand-Based and QSAR application must have exactly one workflow subcategory.");
+
+const admetApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("admet-prediction")
+);
+assert.equal(admetApps.length, 11,
+    "ADMET Prediction should contain exactly eleven curated applications.");
+const expectedAdmetIds = [
+    "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "deep-pk",
+    "pkcsm", "swissadme", "protox-3-0", "assayer-opera", "biotransformer",
+    "assayer-open-systems-pharmacology-pk-sim-mobi"
+].sort();
+assert.deepEqual(admetApps.map(tool => tool.id).sort(), expectedAdmetIds,
+    "ADMET Prediction must contain only the selected applications.");
+const admetSubcategoryCounts = {
+    "multi-endpoint-adme-profiling": 7,
+    "toxicity-safety-prediction": 2,
+    "metabolism-metabolite-prediction": 1,
+    "mechanistic-pk-pbpk-modelling": 1
+};
+for (const [subcategory, expectedCount] of Object.entries(admetSubcategoryCounts)) {
+    const count = admetApps.filter(tool => tool.admet_prediction_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect ADMET subcategory count for " + subcategory + ".");
+}
+assert.ok(admetApps.every(tool => tool.admet_prediction_subcategory),
+    "Every selected ADMET application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="admet-prediction-subcategory-section"') &&
+    html.includes('id="admet-prediction-subcategory-filters"'),
+    "The ADMET workflow filter controls must be present in the catalogue page.");
+assert.ok(script.includes("ADMET_PREDICTION_SUBCATEGORIES") &&
+    script.includes("populateAdmetPredictionSubcategoryFilters") &&
+    script.includes("admet_prediction_subcategory") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "ADMET workflow filters must be interactive and shareable through URL state.");
+
+const admetResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("admet-prediction")
+);
+for (const name of [
+    "Therapeutics Data Commons (TDC)", "OpenADMET Models", "B3DB",
+    "DILIrank", "hERG Central", "Tox21", "vNN-ADMET"
+]) {
+    assert.ok(admetResources.some(tool => tool.name === name),
+        "Missing selected ADMET supporting resource: " + name);
+}
+const admetica = tools.find(tool => tool.id === "admetica");
+assert.equal(admetica.license, "MIT", "Admetica should reflect its upstream MIT licence.");
+assert.ok((admetica.access || []).includes("open-source"));
+const ranqsar = tools.find(tool => tool.id === "ranqsar");
+assert.ok(ranqsar && ranqsar.domain.includes("ligand-based-qsar"),
+    "RANQSAR must be in the curated Ligand-Based and QSAR shortlist.");
+assert.match(ranqsar.license || "", /licence not specified/i,
+    "RANQSAR must not be assigned an unverified SPDX licence.");
+assert.ok(!admetResources.some(tool => tool.name === "FAF-Drugs4"),
+    "Legacy library-filtering utilities should not enter the ADMET supporting shortlist.");
+for (const id of ["plethem", "merlin-expo", "admetboost", "pred-herg"]) {
+    const entry = tools.find(tool => tool.id === id);
+    if (entry) assert.ok(!(entry.domain || []).includes("admet-prediction"),
+        id + " is not part of the curated ADMET application shortlist.");
+}
+
 assert.ok(html.includes('id="ligand-based-qsar-subcategory-section"') &&
     html.includes('id="ligand-based-qsar-subcategory-filters"'),
     "The Ligand-Based and QSAR subcategory chip group must be present in the catalogue page.");
@@ -581,8 +639,8 @@ const qsprpred = tools.find(tool => tool.id === "assayer-qsprpred");
 assert.equal(qsprpred.license, "MIT", "QSPRpred should reflect its upstream MIT licence.");
 assert.ok((qsprpred.access || []).includes("open-source"));
 const ligandBasedFeatured = featuredCatalogue.domains["ligand-based-qsar"].tools;
-assert.equal(ligandBasedFeatured.length, 8,
-    "The Ligand-Based and QSAR Featured selection should contain eight applications.");
+assert.equal(ligandBasedFeatured.length, 9,
+    "The Ligand-Based and QSAR Featured selection should contain nine applications.");
 assert.deepEqual(ligandBasedFeatured.slice().sort(), expectedLigandBasedQsarIds,
     "The Ligand-Based and QSAR Featured selection must match the curated application shortlist.");
 for (const name of [
