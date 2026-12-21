@@ -297,8 +297,13 @@
             }
         });
 
+        // The build pipeline has already normalised authoritative category membership.
+        // Fall back to task inference only when a record has no recognised category at all;
+        // otherwise broad legacy task tags can silently repopulate curated shortlists.
         const tasks = Array.isArray(tool.tasks) ? tool.tasks : [];
-        tasks.forEach(task => (TASK_CATEGORY_MAP[slugify(task)] || []).forEach(add));
+        if (assigned.length === 0) {
+            tasks.forEach(task => (TASK_CATEGORY_MAP[slugify(task)] || []).forEach(add));
+        }
 
         if (assigned.length === 0) {
             const rawCategories = [];
