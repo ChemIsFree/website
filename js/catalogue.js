@@ -19,7 +19,15 @@
     ];
     const CATEGORY_IDS = CATEGORY_ORDER.map(item => item.id);
     const CATEGORY_BY_ID = new Map(CATEGORY_ORDER.map(item => [item.id, item]));
-    const state = { domain: "", access: "", search: "", task: "", view: "featured" };
+    const STRUCTURE_SUBCATEGORIES = [
+        { id: "protein-structure-preparation-target-modelling", label: "A. Protein structure preparation and target modelling" },
+        { id: "binding-site-pocket-identification", label: "B. Binding-site and pocket identification" },
+        { id: "molecular-docking-virtual-screening", label: "C. Molecular docking and virtual screening" },
+        { id: "fragment-based-generative-design", label: "D. Fragment-based and generative structure-based design" },
+        { id: "interaction-analysis-pose-validation", label: "E. Protein–ligand interaction analysis and pose validation" }
+    ];
+    const STRUCTURE_SUBCATEGORY_BY_ID = new Map(STRUCTURE_SUBCATEGORIES.map(item => [item.id, item]));
+    const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
 
@@ -407,6 +415,8 @@
     function getScopedTools() {
         return getViewTools()
             .filter(tool => !state.domain || getToolCategories(tool).includes(state.domain))
+            .filter(tool => !state.subcategory || isResourceInCurrentView(tool) ||
+                tool.structure_subcategory === state.subcategory)
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -484,6 +494,37 @@
         }).join("");
     }
 
+    function populateStructureSubcategoryFilters() {
+        const section = $("#structure-subcategory-section");
+        const container = $("#structure-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "structure-based";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("structure-based"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...STRUCTURE_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.structure_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -545,6 +586,7 @@
         if (summary) {
             const parts = [state.view === "featured" ? "FEATURED SELECTION" : "ALL LISTED TOOLS"];
             if (state.domain) parts.push(CATEGORY_BY_ID.get(state.domain)?.label.toUpperCase() || "");
+            if (state.subcategory) parts.push(STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory)?.label.toUpperCase() || "");
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
             if (state.search) parts.push("SEARCH: " + state.search.toUpperCase());
             if (state.task) parts.push("TASK: " + state.task.replace(/-/g, " ").toUpperCase());
@@ -556,6 +598,7 @@
         populateViewControls();
         populateCategoryFilters();
         populateAccessFilters();
+        populateStructureSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -576,7 +619,9 @@
         $("#category-filters")?.addEventListener("click", event => {
             const button = event.target.closest("[data-domain]");
             if (!button) return;
-            state.domain = button.getAttribute("data-domain") || "";
+            const nextDomain = button.getAttribute("data-domain") || "";
+            state.domain = nextDomain;
+            if (nextDomain !== "structure-based") state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -585,8 +630,15 @@
             state.access = button.getAttribute("data-access") || "";
             renderAll();
         });
+        $("#structure-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
         const reset = () => {
             state.domain = "";
+            state.subcategory = "";
             state.access = "";
             state.search = "";
             state.task = "";
@@ -610,6 +662,10 @@
         // Users can still switch to the shorter featured selection explicitly.
         state.view = params.get("view") || (state.domain ? "all" : "featured");
         if (!["featured", "all"].includes(state.view)) state.view = "featured";
+        state.subcategory = params.get("subcategory") || "";
+        if (state.domain !== "structure-based" || !STRUCTURE_SUBCATEGORY_BY_ID.has(state.subcategory)) {
+            state.subcategory = "";
+        }
         state.access = params.get("access") || "";
         state.search = params.get("search") || "";
         state.task = params.get("task") || "";
@@ -622,6 +678,7 @@
         const params = new URLSearchParams();
         if (state.domain) params.set("domain", state.domain);
         if (state.view !== "featured") params.set("view", state.view);
+        if (state.subcategory) params.set("subcategory", state.subcategory);
         if (state.access) params.set("access", state.access);
         if (state.search) params.set("search", state.search);
         if (state.task) params.set("task", state.task);
