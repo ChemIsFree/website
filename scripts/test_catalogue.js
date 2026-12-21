@@ -78,7 +78,7 @@ const requiredNewRecords = [
     ["br-sascore", "retrosynthesis", "app"],
     ["bigbind", "libraries-datasets", "resource"],
     ["lbs-comparison", "binding-pockets", "resource"],
-    ["dubs", "structure-based", "app"],
+    ["dubs", "libraries-datasets", "app"],
     ["uspto-reaction-dataset", "retrosynthesis", "resource"],
     ["awesome-chemistry-datasets", "libraries-datasets", "resource"],
     ["awesome-cheminformatics", "libraries-datasets", "resource"],
