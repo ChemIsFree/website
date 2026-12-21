@@ -291,7 +291,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=11'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=12'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
     "Tools must be displayed before the supporting library/dataset section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
@@ -404,7 +404,64 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=11'),
+assert.ok(html.includes('js/catalogue.js?v=12'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
+
+
+const cheminformaticsApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("cheminformatics")
+);
+assert.equal(cheminformaticsApps.length, 8,
+    "Cheminformatics should contain exactly eight curated applications.");
+const expectedCheminformaticsIds = [
+    "catalist", "datawarrior", "knime", "ketcher",
+    "open-babel", "dimorphite-dl", "chembl-beaker", "assayer-opsin"
+].sort();
+assert.deepEqual(cheminformaticsApps.map(tool => tool.id).sort(), expectedCheminformaticsIds,
+    "Cheminformatics must contain only the agreed medicinal-chemistry shortlist.");
+const cheminformaticsSubcategoryCounts = {
+    "structure-drawing-conversion-name-resolution": 3,
+    "structure-standardization-protonation": 2,
+    "sar-compound-analysis-workflows": 3
+};
+for (const [subcategory, expectedCount] of Object.entries(cheminformaticsSubcategoryCounts)) {
+    const count = cheminformaticsApps.filter(tool => tool.cheminformatics_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Cheminformatics subcategory count for " + subcategory + ".");
+}
+assert.ok(cheminformaticsApps.every(tool => tool.cheminformatics_subcategory),
+    "Every curated Cheminformatics application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="cheminformatics-subcategory-section"') &&
+    html.includes('id="cheminformatics-subcategory-filters"'),
+    "The Cheminformatics subcategory chip group must be present in the catalogue page.");
+assert.ok(script.includes("CHEMINFORMATICS_SUBCATEGORIES") &&
+    script.includes("populateCheminformaticsSubcategoryFilters") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Cheminformatics subcategory filters must be interactive and shareable through URL state.");
+const cheminformaticsResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("cheminformatics")
+);
+for (const name of ["RDKit", "Datamol", "ChEMBL", "PubChem"]) {
+    assert.ok(cheminformaticsResources.some(tool => tool.name === name),
+        "Missing supporting Cheminformatics toolkit/data source: " + name);
+}
+for (const id of ["lillymol", "chemfp", "tmap", "padel", "molscribe", "chemminetools", "mordred", "cdk"]) {
+    const record = tools.find(tool => tool.id === id);
+    if (record) assert.ok(!(record.domain || []).includes("cheminformatics"),
+        id + " should not be included in the tightly curated Cheminformatics category.");
+}
+const opsin = tools.find(tool => tool.id === "assayer-opsin");
+assert.equal(opsin.license, "MIT", "OPSIN should reflect its official MIT licence.");
+assert.equal(opsin.catalogue, "app", "OPSIN is a practical name-to-structure tool.");
+const beaker = tools.find(tool => tool.id === "chembl-beaker");
+assert.equal(beaker.catalogue, "app", "ChEMBL Beaker is an API application, not the ChEMBL database.");
+assert.ok((beaker.interface || []).includes("api"),
+    "ChEMBL Beaker should be classified as an API-facing service.");
+const cheminformaticsFeatured = featuredCatalogue.domains["cheminformatics"].tools;
+assert.equal(cheminformaticsFeatured.length, 8,
+    "The Cheminformatics Featured selection should contain eight applications.");
+assert.deepEqual(cheminformaticsFeatured.slice().sort(), expectedCheminformaticsIds,
+    "The Cheminformatics Featured selection must match the curated application shortlist.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
