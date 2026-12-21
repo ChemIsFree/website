@@ -286,7 +286,7 @@ RECORD_OVERRIDE_FIELDS = {
     "source_available", "license", "platforms", "interface", "languages", "gpu",
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
-    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory",
+    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -383,6 +383,34 @@ def normalize_tool_domains(tool, category_curation):
         domains.append("protein-structures")
     else:
         domains = [domain for domain in domains if domain != "protein-structures"]
+
+    # Cheminformatics is a curated medicinal-chemistry shortlist, not a pass-through for general chemistry tags.
+    cheminformatics_rule = curation.get("cheminformatics") or {}
+    cheminformatics_keep = cheminformatics_rule.get("keep") or []
+    cheminformatics_resources = cheminformatics_rule.get("resources") or []
+
+    if is_supporting_resource(tool):
+        if name_matches(tool, cheminformatics_resources):
+            domains.append("cheminformatics")
+        else:
+            domains = [domain for domain in domains if domain != "cheminformatics"]
+        tool.pop("cheminformatics_subcategory", None)
+    elif name_matches(tool, cheminformatics_keep):
+        domains.append("cheminformatics")
+        matched_subcategory = None
+        for subcategory_id, aliases in (cheminformatics_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted Cheminformatics application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["cheminformatics_subcategory"] = matched_subcategory
+    else:
+        domains = [domain for domain in domains if domain != "cheminformatics"]
+        tool.pop("cheminformatics_subcategory", None)
 
     # Structure-Based is an explicit shortlist, not a pass-through for every broad docking tag.
     structure_rule = curation.get("structure-based") or {}
