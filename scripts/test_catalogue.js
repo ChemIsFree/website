@@ -147,6 +147,8 @@ for (const id of expectedVisualizationFeatured) {
 const alphafoldDb = tools.find(tool => tool.id === "alphafold-protein-structure-database");
 assert.deepEqual(alphafoldDb.domain, ["protein-structures", "libraries-datasets"],
     "AlphaFold DB should be a protein-structure database, not a pocket-prediction tool.");
+assert.ok(!alphafoldDb.domain.includes("structure-based"),
+    "AlphaFold DB must not be cross-listed as a Structure-Based application or resource.");
 const inchi = tools.find(tool => tool.id === "inchi-software");
 assert.match(inchi.license || "", /IUPAC\/InChI Trust InChI Licence 1\.0/i);
 
