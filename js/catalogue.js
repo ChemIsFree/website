@@ -27,6 +27,15 @@
         { id: "interaction-analysis-pose-validation", label: "E. Protein–ligand interaction analysis and pose validation" }
     ];
     const STRUCTURE_SUBCATEGORY_BY_ID = new Map(STRUCTURE_SUBCATEGORIES.map(item => [item.id, item]));
+    const MOLECULAR_DYNAMICS_SUBCATEGORIES = [
+        { id: "simulation-engines-workflow-automation", label: "A. Simulation engines and workflow automation" },
+        { id: "system-preparation-ligand-parameterisation", label: "B. System preparation and ligand parameterization" },
+        { id: "trajectory-analysis-visualization", label: "C. Trajectory analysis and visualization" },
+        { id: "enhanced-sampling-free-energy", label: "D. Enhanced sampling and free-energy calculations" }
+    ];
+    const MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID = new Map(
+        MOLECULAR_DYNAMICS_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -416,7 +425,9 @@
         return getViewTools()
             .filter(tool => !state.domain || getToolCategories(tool).includes(state.domain))
             .filter(tool => !state.subcategory || isResourceInCurrentView(tool) ||
-                tool.structure_subcategory === state.subcategory)
+                (state.domain === "molecular-dynamics"
+                    ? tool.molecular_dynamics_subcategory === state.subcategory
+                    : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
@@ -525,6 +536,37 @@
         }).join("");
     }
 
+    function populateMolecularDynamicsSubcategoryFilters() {
+        const section = $("#molecular-dynamics-subcategory-section");
+        const container = $("#molecular-dynamics-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "molecular-dynamics";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("molecular-dynamics"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...MOLECULAR_DYNAMICS_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.molecular_dynamics_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -586,7 +628,11 @@
         if (summary) {
             const parts = [state.view === "featured" ? "FEATURED SELECTION" : "ALL LISTED TOOLS"];
             if (state.domain) parts.push(CATEGORY_BY_ID.get(state.domain)?.label.toUpperCase() || "");
-            if (state.subcategory) parts.push(STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory)?.label.toUpperCase() || "");
+            if (state.subcategory) {
+                const subcategory = STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory);
+                parts.push(subcategory?.label.toUpperCase() || "");
+            }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
             if (state.search) parts.push("SEARCH: " + state.search.toUpperCase());
             if (state.task) parts.push("TASK: " + state.task.replace(/-/g, " ").toUpperCase());
@@ -599,6 +645,7 @@
         populateCategoryFilters();
         populateAccessFilters();
         populateStructureSubcategoryFilters();
+        populateMolecularDynamicsSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -621,7 +668,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (nextDomain !== "structure-based") state.subcategory = "";
+            if (nextDomain !== "structure-based" && nextDomain !== "molecular-dynamics") state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -631,6 +678,12 @@
             renderAll();
         });
         $("#structure-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
+        $("#molecular-dynamics-subcategory-filters")?.addEventListener("click", event => {
             const button = event.target.closest("[data-subcategory]");
             if (!button) return;
             state.subcategory = button.getAttribute("data-subcategory") || "";
@@ -663,9 +716,11 @@
         state.view = params.get("view") || (state.domain ? "all" : "featured");
         if (!["featured", "all"].includes(state.view)) state.view = "featured";
         state.subcategory = params.get("subcategory") || "";
-        if (state.domain !== "structure-based" || !STRUCTURE_SUBCATEGORY_BY_ID.has(state.subcategory)) {
-            state.subcategory = "";
-        }
+        const validStructureSubcategory =
+            state.domain === "structure-based" && STRUCTURE_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validMolecularDynamicsSubcategory =
+            state.domain === "molecular-dynamics" && MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.has(state.subcategory);
+        if (!validStructureSubcategory && !validMolecularDynamicsSubcategory) state.subcategory = "";
         state.access = params.get("access") || "";
         state.search = params.get("search") || "";
         state.task = params.get("task") || "";
