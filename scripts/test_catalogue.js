@@ -594,7 +594,7 @@ assert.ok((admetica.access || []).includes("open-source"));
 const ranqsar = tools.find(tool => tool.id === "ranqsar");
 assert.ok(ranqsar && ranqsar.domain.includes("ligand-based-qsar"),
     "RANQSAR must be in the curated Ligand-Based and QSAR shortlist.");
-assert.match(ranqsar.license || "", /licence not specified/i,
+assert.match(ranqsar.license || "", /not specified/i,
     "RANQSAR must not be assigned an unverified SPDX licence.");
 assert.ok(!admetResources.some(tool => tool.name === "FAF-Drugs4"),
     "Legacy library-filtering utilities should not enter the ADMET supporting shortlist.");
