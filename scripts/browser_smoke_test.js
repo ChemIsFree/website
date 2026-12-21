@@ -401,6 +401,32 @@ async function installMockRoutes(page) {
             "The De Novo Design subcategory should be shareable through the URL.");
         await page.locator('#de-novo-design-subcategory-filters [data-subcategory=""]').click();
 
+        await page.locator('#category-filters [data-domain="ligand-based-qsar"]').click();
+        assert.ok(await page.locator("#ligand-based-qsar-subcategory-section").isVisible(),
+            "Ligand-Based and QSAR should display its workflow subcategory chips.");
+        assert.equal(await page.locator("#ligand-based-qsar-subcategory-filters [data-subcategory]").count(), 4,
+            "Ligand-Based and QSAR should show All subcategories plus three workflow filters.");
+        const getVisibleLigandBasedQsarAppIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
+        });
+        assert.deepEqual(await getVisibleLigandBasedQsarAppIds(), [
+            "assayer-qsprpred", "chemprop", "datawarrior", "ochem",
+            "pharmit", "qsartuna", "swisssimilarity", "vega"
+        ], "Ligand-Based and QSAR should show only the eight curated applications.");
+        await page.locator('#ligand-based-qsar-subcategory-filters [data-subcategory="qsar-model-development-prediction"]').click();
+        assert.deepEqual(await getVisibleLigandBasedQsarAppIds(),
+            ["assayer-qsprpred", "chemprop", "ochem", "qsartuna", "vega"],
+            "The QSAR model-development filter should return exactly its five applications.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"),
+            "qsar-model-development-prediction",
+            "The Ligand-Based and QSAR subcategory should be shareable through the URL.");
+        await page.locator('#ligand-based-qsar-subcategory-filters [data-subcategory=""]').click();
+        const ligandBasedResourceIds = await getVisibleResourceIds();
+        assert.ok(ligandBasedResourceIds.includes("datasail") && ligandBasedResourceIds.includes("qsardb"),
+            "DataSAIL and QsarDB should remain visible as supporting resources.");
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
