@@ -440,8 +440,8 @@ async function installMockRoutes(page) {
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
         });
         assert.deepEqual(await getVisibleAdmetAppIds(), [
-            "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "assayer-opera",
-            "assayer-open-systems-pharmacology-pk-sim-mobi", "biotransformer", "deep-pk",
+            "admet-ai", "admetica", "admetlab-3-0", "admetsar3",
+            "assayer-open-systems-pharmacology-pk-sim-mobi", "assayer-opera", "biotransformer", "deep-pk",
             "pkcsm", "protox-3-0", "swissadme"
         ], "ADMET Prediction should show only the eleven curated applications.");
         await page.locator('#admet-prediction-subcategory-filters [data-subcategory="multi-endpoint-adme-profiling"]').click();
