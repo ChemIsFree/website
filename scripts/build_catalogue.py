@@ -286,7 +286,7 @@ RECORD_OVERRIDE_FIELDS = {
     "source_available", "license", "platforms", "interface", "languages", "gpu",
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
-    "interface_classification", "structure_subcategory",
+    "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -413,6 +413,35 @@ def normalize_tool_domains(tool, category_curation):
     else:
         domains = [domain for domain in domains if domain != "structure-based"]
         tool.pop("structure_subcategory", None)
+
+    # Molecular Dynamics is a focused shortlist rather than a pass-through for every MD-related tag.
+    molecular_dynamics_rule = curation.get("molecular-dynamics") or {}
+    molecular_dynamics_keep = molecular_dynamics_rule.get("keep") or []
+    molecular_dynamics_resources = molecular_dynamics_rule.get("resources") or []
+
+    if is_supporting_resource(tool):
+        # Only selected simulation-support libraries remain in the lower MD resources section.
+        if name_matches(tool, molecular_dynamics_resources):
+            domains.append("molecular-dynamics")
+        else:
+            domains = [domain for domain in domains if domain != "molecular-dynamics"]
+        tool.pop("molecular_dynamics_subcategory", None)
+    elif name_matches(tool, molecular_dynamics_keep):
+        domains.append("molecular-dynamics")
+        matched_subcategory = None
+        for subcategory_id, aliases in (molecular_dynamics_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted Molecular Dynamics application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["molecular_dynamics_subcategory"] = matched_subcategory
+    else:
+        domains = [domain for domain in domains if domain != "molecular-dynamics"]
+        tool.pop("molecular_dynamics_subcategory", None)
 
     # Supporting libraries/databases/datasets remain in the lower resource section.
     if is_supporting_resource(tool) and str(tool.get("resource_type") or tool.get("type") or "").lower() in {
