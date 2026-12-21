@@ -353,6 +353,30 @@ async function installMockRoutes(page) {
         assert.match(await page.locator("#active-filter-summary").innerText(), /STRUCTURE-BASED/);
         const selectedTitles = await page.locator("#catalogue-grid .catalogue-card-section-heading h3").allInnerTexts();
         assert.equal(selectedTitles[0], "Tools", "Filtered tools should stay in the upper section.");
+        await page.locator('#category-filters [data-domain="cheminformatics"]').click();
+        assert.ok(await page.locator("#cheminformatics-subcategory-section").isVisible(),
+            "Cheminformatics should display its workflow subcategory chips.");
+        assert.equal(await page.locator("#cheminformatics-subcategory-filters [data-subcategory]").count(), 4,
+            "Cheminformatics should show All subcategories plus three workflow filters.");
+        const getVisibleCheminformaticsAppIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
+        });
+        assert.deepEqual(await getVisibleCheminformaticsAppIds(), [
+            "assayer-opsin", "catalist", "chembl-beaker", "datawarrior",
+            "dimorphite-dl", "ketcher", "knime", "open-babel"
+        ], "Cheminformatics should show only the eight curated applications.");
+        await page.locator('#cheminformatics-subcategory-filters [data-subcategory="structure-drawing-conversion-name-resolution"]').click();
+        assert.deepEqual(await getVisibleCheminformaticsAppIds(),
+            ["assayer-opsin", "ketcher", "open-babel"],
+            "The structure editing/conversion filter should return exactly its three tools.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"),
+            "structure-drawing-conversion-name-resolution",
+            "The Cheminformatics subcategory should be shareable through the URL.");
+        await page.locator('#cheminformatics-subcategory-filters [data-subcategory=""]').click();
+
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
