@@ -64,8 +64,13 @@ def normalized_url(value):
     return urlunsplit(("", host, path, "", ""))
 
 
-def merge_catalogue(primary, supplemental):
+def merge_catalogue(primary, supplemental, category_curation=None):
     """Keep curated records authoritative and avoid obvious duplicate imports."""
+    category_curation = category_curation or {}
+    excluded_names = {
+        normalized_name(value)
+        for value in (category_curation.get("exclude_registry") or [])
+    }
     primary_ids = {str(item.get("id", "")) for item in primary}
     primary_names = {normalized_name(item.get("name")) for item in primary}
     primary_urls = {
@@ -81,6 +86,9 @@ def merge_catalogue(primary, supplemental):
     for item in supplemental:
         item_id = str(item.get("id", ""))
         item_name = normalized_name(item.get("name"))
+        if item_name in excluded_names:
+            skipped += 1
+            continue
         item_urls = {
             normalized_url(item.get(key))
             for key in ("website", "repository", "documentation")
@@ -278,7 +286,7 @@ RECORD_OVERRIDE_FIELDS = {
     "source_available", "license", "platforms", "interface", "languages", "gpu",
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
-    "interface_classification",
+    "interface_classification", "structure_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -376,6 +384,36 @@ def normalize_tool_domains(tool, category_curation):
     else:
         domains = [domain for domain in domains if domain != "protein-structures"]
 
+    # Structure-Based is an explicit shortlist, not a pass-through for every broad docking tag.
+    structure_rule = curation.get("structure-based") or {}
+    structure_keep = structure_rule.get("keep") or []
+    structure_resources = structure_rule.get("resources") or []
+
+    if is_supporting_resource(tool):
+        # Curated databases and datasets may appear in the category's lower resource
+        # section, but they never receive an application subcategory.
+        if name_matches(tool, structure_resources):
+            domains.append("structure-based")
+        else:
+            domains = [domain for domain in domains if domain != "structure-based"]
+        tool.pop("structure_subcategory", None)
+    elif name_matches(tool, structure_keep):
+        domains.append("structure-based")
+        matched_subcategory = None
+        for subcategory_id, aliases in (structure_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted Structure-Based application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["structure_subcategory"] = matched_subcategory
+    else:
+        domains = [domain for domain in domains if domain != "structure-based"]
+        tool.pop("structure_subcategory", None)
+
     # Supporting libraries/databases/datasets remain in the lower resource section.
     if is_supporting_resource(tool) and str(tool.get("resource_type") or tool.get("type") or "").lower() in {
         "library", "database", "dataset"
@@ -390,10 +428,10 @@ def normalize_tool_domains(tool, category_curation):
 def main():
     primary = load_yaml(TOOLS_FILE).get("tools", [])
     supplemental = load_json(ASSAYER_FILE)
-    tools, imported_count, skipped_duplicates = merge_catalogue(primary, supplemental)
-
     curation_data = load_yaml(CURATION_FILE) if CURATION_FILE.exists() else {}
     category_curation = curation_data.get("category_curation", {})
+    tools, imported_count, skipped_duplicates = merge_catalogue(primary, supplemental, category_curation)
+
     for tool in tools:
         normalize_tool_domains(tool, category_curation)
 
