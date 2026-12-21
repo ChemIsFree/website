@@ -312,4 +312,42 @@ assert.ok(detailScript.includes("tool-detail-full-description"), "The complete d
 assert.ok(css.includes(".catalogue-card-section") && css.includes(".catalogue-card-grid"),
     "Both tool and resource sections need compact responsive card styling.");
 
+
+const structureBasedApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("structure-based")
+);
+assert.equal(structureBasedApps.length, 50,
+    "Structure-Based should contain exactly the 50 editorially shortlisted applications.");
+const structureSubcategoryCounts = {
+    "protein-structure-preparation-target-modelling": 8,
+    "binding-site-pocket-identification": 8,
+    "molecular-docking-virtual-screening": 19,
+    "fragment-based-generative-design": 8,
+    "interaction-analysis-pose-validation": 7
+};
+for (const [subcategory, expectedCount] of Object.entries(structureSubcategoryCounts)) {
+    const count = structureBasedApps.filter(tool => tool.structure_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Structure-Based subcategory count for " + subcategory + ".");
+}
+assert.ok(html.includes('id="structure-subcategory-section"') &&
+    html.includes('id="structure-subcategory-filters"'),
+    "The Structure-Based subcategory chip group must be present in the catalogue page.");
+assert.ok(script.includes("STRUCTURE_SUBCATEGORIES") &&
+    script.includes("populateStructureSubcategoryFilters") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Structure-Based subcategory filters must be interactive and shareable through URL state.");
+const structureDatabases = tools.filter(tool =>
+    tool.catalogue === "resource" &&
+    tool.resource_type === "database" &&
+    (tool.domain || []).includes("structure-based")
+);
+assert.ok(structureDatabases.length >= 15,
+    "Structure-Based structural databases should be classified as resources, not applications.");
+const poseBusters = tools.find(tool => tool.id === "assayer-posebusters");
+const poseCheck = tools.find(tool => tool.id === "assayer-posecheck");
+assert.equal(poseBusters.catalogue, "app", "PoseBusters is software, not a dataset.");
+assert.equal(poseCheck.catalogue, "app", "PoseCheck is software, not a dataset.");
+
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
