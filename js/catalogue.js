@@ -492,7 +492,9 @@
                                     ? tool.admet_prediction_subcategory === state.subcategory
                                     : state.domain === "retrosynthesis"
                                         ? tool.retrosynthesis_subcategory === state.subcategory
-                                        : tool.structure_subcategory === state.subcategory))
+                                        : state.domain === "nomenclature-format-conversion"
+                                            ? tool.nomenclature_format_conversion_subcategory === state.subcategory
+                                            : tool.structure_subcategory === state.subcategory))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
                 // Keep the primary structural archive first when browsing Protein Structures.
