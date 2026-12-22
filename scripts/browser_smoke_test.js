@@ -453,7 +453,7 @@ async function installMockRoutes(page) {
             "The ADMET subcategory should be shareable through the URL.");
         await page.locator('#admet-prediction-subcategory-filters [data-subcategory=""]').click();
         const admetResourceIds = await getVisibleResourceIds();
-        for (const id of ["assayer-b3db", "dilirank", "herg-central", "openadmet-models", "tox21", "vnn-admet"]) {
+        for (const id of ["b3db", "dilirank", "herg-central", "openadmet-models", "tox21", "vnn-admet"]) {
             assert.ok(admetResourceIds.includes(id),
                 "ADMET supporting resource should remain visible: " + id);
         }
