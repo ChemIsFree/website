@@ -526,7 +526,6 @@ async function installMockRoutes(page) {
             assert.equal(new URL(page.url()).searchParams.get("subcategory"), subcategory,
                 "The nomenclature/conversion workflow should be shareable through the URL.");
         }
-        await page.locator('#nomenclature-format-conversion-subcategory-filters [data-subcategory=""]').click();
         const nomenclatureResourceIds = await getVisibleResourceIds();
         for (const id of ["rdkit", "cdk", "inchi-software", "pubchem"]) {
             assert.ok(nomenclatureResourceIds.includes(id),
@@ -534,6 +533,8 @@ async function installMockRoutes(page) {
         }
 
         await page.locator('#category-filters [data-domain="libraries-datasets"]').click();
+        assert.equal(new URL(page.url()).searchParams.has("subcategory"), false,
+            "Changing from a selected nomenclature subcategory must reset the category-specific filter.");
         assert.ok(await page.locator("#libraries-datasets-subcategory-section").isVisible(),
             "Libraries and Datasets should display its resource subcategory filters.");
         assert.equal(await page.locator("#libraries-datasets-subcategory-filters [data-subcategory]").count(), 10,
