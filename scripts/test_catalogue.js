@@ -287,8 +287,11 @@ assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the cate
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
 assert.ok(html.includes('js/catalogue.js?v=21'), "The page should load the updated category-aware catalogue renderer.");
-assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
-    "Tools must be displayed before the supporting library/dataset section.");
+assert.ok(script.includes('renderCardSection("Tools"') &&
+    script.includes('renderCardSection(resourceSectionTitle') &&
+    script.includes('state.domain === "libraries-datasets"') &&
+    script.includes('state.domain === "organization"'),
+    "Tools must be displayed before the category-appropriate supporting resource section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
     "The front-end should support category membership during migration from older links/data.");
 assert.ok(builder.includes("normalize_tool_domains") && builder.includes("CATEGORY_PATTERNS"),
