@@ -661,7 +661,7 @@ async function installMockRoutes(page) {
         }
         const getVisibleVisualizationResourceIds = () => page.evaluate(() => {
             const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
-                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Supporting resources");
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Libraries & datasets");
             return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
         });
