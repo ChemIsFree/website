@@ -617,6 +617,7 @@ def normalize_tool_domains(tool, category_curation):
     # exactly one display subcategory and a stable priority based on its curation order.
     libraries_datasets_rule = curation.get("libraries-datasets") or {}
     libraries_datasets_resources = libraries_datasets_rule.get("resources") or []
+    libraries_datasets_tools = libraries_datasets_rule.get("tools") or []
     tool.pop("libraries_datasets_subcategory", None)
     tool.pop("libraries_datasets_priority", None)
     if is_supporting_resource(tool) and name_matches(tool, libraries_datasets_resources):
@@ -637,6 +638,10 @@ def normalize_tool_domains(tool, category_curation):
              if name_matches(tool, [name])),
             len(libraries_datasets_resources),
         )
+    elif name_matches(tool, libraries_datasets_tools):
+        # A narrowly relevant dataset-support application can sit above the resource
+        # sections without being mistaken for a library or receiving a resource filter.
+        domains.append("libraries-datasets")
     else:
         domains = [domain for domain in domains if domain != "libraries-datasets"]
 
