@@ -738,4 +738,74 @@ assert.deepEqual(featuredCatalogue.domains["synthesis-reaction-design"].tools, [
     "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat"
 ], "The Synthesis Planning Featured selection must match the six curated applications.");
 
+
+const nomenclatureApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("nomenclature-format-conversion")
+);
+assert.equal(nomenclatureApps.length, 8,
+    "Nomenclature and Format Conversion should contain exactly eight curated applications.");
+const expectedNomenclatureIds = [
+    "catalist", "assayer-opsin", "nci-chemical-identifier-resolver", "orthonym",
+    "openclatura", "iupac-name", "open-babel", "pubchem-identifier-exchange"
+].sort();
+assert.deepEqual(nomenclatureApps.map(tool => tool.id).sort(), expectedNomenclatureIds,
+    "Nomenclature and Format Conversion must contain only the selected applications.");
+const nomenclatureSubcategoryCounts = {
+    "integrated-identity-and-file-workflows": 1,
+    "name-to-structure-resolution": 2,
+    "structure-to-iupac-name-generation": 2,
+    "bidirectional-browser-nomenclature": 1,
+    "molecular-file-and-batch-identifier-conversion": 2
+};
+for (const [subcategory, expectedCount] of Object.entries(nomenclatureSubcategoryCounts)) {
+    const count = nomenclatureApps.filter(tool =>
+        tool.nomenclature_format_conversion_subcategory === subcategory
+    ).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Nomenclature and Format Conversion subcategory count for " + subcategory + ".");
+}
+assert.ok(nomenclatureApps.every(tool => tool.nomenclature_format_conversion_subcategory),
+    "Every selected nomenclature/conversion application must have exactly one workflow subcategory.");
+assert.ok(html.includes('id="nomenclature-format-conversion-subcategory-section"') &&
+    html.includes('id="nomenclature-format-conversion-subcategory-filters"'),
+    "Nomenclature and Format Conversion workflow filter controls must be present.");
+assert.ok(script.includes("NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORIES") &&
+    script.includes("populateNomenclatureFormatConversionSubcategoryFilters") &&
+    script.includes("nomenclature_format_conversion_subcategory") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Nomenclature and Format Conversion filters must be interactive and shareable through URL state.");
+const nomenclatureResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("nomenclature-format-conversion")
+);
+for (const name of ["RDKit", "Chemistry Development Kit", "InChI Software", "PubChem"]) {
+    assert.ok(nomenclatureResources.some(tool => tool.name === name),
+        "Missing selected nomenclature/identifier supporting resource: " + name);
+}
+const catalist = tools.find(tool => tool.id === "catalist");
+assert.ok((catalist.tasks || []).includes("name-to-structure") &&
+    (catalist.tasks || []).includes("chemical-file-conversion"),
+    "CataList should be indexed for name/identifier resolution and chemical file conversion.");
+assert.equal(catalist.nomenclature_format_conversion_subcategory,
+    "integrated-identity-and-file-workflows");
+const opsin = tools.find(tool => tool.id === "assayer-opsin");
+assert.equal(opsin.license, "MIT", "OPSIN should retain its official MIT licence.");
+const orthonym = tools.find(tool => tool.id === "orthonym");
+assert.equal(orthonym.license, "MIT", "Orthonym should use its upstream MIT licence.");
+assert.match(orthonym.notes || "", /OPSIN round-trip/i);
+const openclatura = tools.find(tool => tool.id === "openclatura");
+assert.equal(openclatura.license, "MIT", "OpenClatura should use its upstream MIT licence.");
+assert.match(openclatura.status || "", /beta/i, "OpenClatura should retain its beta status.");
+const openBabel = tools.find(tool => tool.id === "open-babel");
+assert.equal(openBabel.license, "GPL-2.0");
+const inchiSoftware = tools.find(tool => tool.id === "inchi-software");
+assert.equal(inchiSoftware.catalogue, "resource",
+    "InChI Software should be a supporting identifier resource, not a primary application.");
+assert.equal(inchiSoftware.resource_type, "library");
+assert.equal(featuredCatalogue.domains["nomenclature-format-conversion"].tools.length, 8,
+    "The Nomenclature and Format Conversion Featured group must contain all eight selected applications.");
+assert.deepEqual(featuredCatalogue.domains["nomenclature-format-conversion"].tools.slice().sort(),
+    expectedNomenclatureIds,
+    "The Nomenclature and Format Conversion Featured selection must match the curated application shortlist.");
+
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
