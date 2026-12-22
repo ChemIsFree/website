@@ -788,8 +788,8 @@ assert.ok((catalist.tasks || []).includes("name-to-structure") &&
     "CataList should be indexed for name/identifier resolution and chemical file conversion.");
 assert.equal(catalist.nomenclature_format_conversion_subcategory,
     "integrated-identity-and-file-workflows");
-const opsin = tools.find(tool => tool.id === "assayer-opsin");
-assert.equal(opsin.license, "MIT", "OPSIN should retain its official MIT licence.");
+const nomenclatureOpsin = tools.find(tool => tool.id === "assayer-opsin");
+assert.equal(nomenclatureOpsin.license, "MIT", "OPSIN should retain its official MIT licence.");
 const orthonym = tools.find(tool => tool.id === "orthonym");
 assert.equal(orthonym.license, "MIT", "Orthonym should use its upstream MIT licence.");
 assert.match(orthonym.notes || "", /OPSIN round-trip/i);
