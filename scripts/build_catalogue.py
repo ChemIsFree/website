@@ -282,12 +282,12 @@ def is_supporting_resource(tool):
     }
 
 RECORD_OVERRIDE_FIELDS = {
-    "name", "description", "catalogue", "resource_type", "type", "access",
+    "name", "description", "catalogue", "resource_type", "type", "tasks", "access",
     "source_available", "license", "platforms", "interface", "languages", "gpu",
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
     "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory", "ligand_based_qsar_subcategory", "admet_prediction_subcategory", "retrosynthesis_subcategory",
-    "nomenclature_format_conversion_subcategory", "libraries_datasets_subcategory",
+    "nomenclature_format_conversion_subcategory", "libraries_datasets_subcategory", "organization_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -649,15 +649,69 @@ def normalize_tool_domains(tool, category_curation):
     domains = [domain for domain in CATEGORY_ORDER if domain in set(domains)]
     if not domains:
         if is_supporting_resource(tool):
-            # Uncurated generic resources must not silently repopulate the Libraries & Datasets
-            # shortlist. Keep them discoverable in the broad catalogue without misclassifying them.
+            # Generic, uncurated reference material remains discoverable in the broad catalogue.
             domains = ["organization"]
         elif (curation.get("cheminformatics") or {}).get("keep"):
-            # Cheminformatics is now an explicit shortlist; do not re-add every otherwise
-            # unclassified application after it has failed the whitelist.
+            # Unclassified applications that fail a curated functional shortlist are retained
+            # in the general catalogue without being silently promoted to a curated category.
             domains = ["organization"]
         else:
             domains = ["cheminformatics"]
+
+    # Organization is a small explicit shortlist. Legacy membership tags are not sufficient
+    # to qualify a general utility for the category.
+    organization_rule = curation.get("organization") or {}
+    organization_keep = organization_rule.get("keep") or []
+    organization_resources = organization_rule.get("resources") or []
+    organization_subcategories = organization_rule.get("subcategories") or {}
+    tool.pop("organization_subcategory", None)
+    tool.pop("organization_priority", None)
+
+    if is_supporting_resource(tool):
+        if name_matches(tool, organization_resources):
+            domains.append("organization")
+            matched_subcategory = next(
+                (subcategory_id for subcategory_id, aliases in organization_subcategories.items()
+                 if name_matches(tool, aliases or [])),
+                None,
+            )
+            if not matched_subcategory:
+                raise ValueError(
+                    "Shortlisted Organization resource has no subcategory: "
+                    + str(tool.get("name") or tool.get("id"))
+                )
+            tool["organization_subcategory"] = matched_subcategory
+            tool["organization_priority"] = next(
+                (index for index, name in enumerate(organization_resources)
+                 if name_matches(tool, [name])),
+                len(organization_resources),
+            )
+        else:
+            domains = [domain for domain in domains if domain != "organization"]
+    elif name_matches(tool, organization_keep):
+        domains.append("organization")
+        matched_subcategory = next(
+            (subcategory_id for subcategory_id, aliases in organization_subcategories.items()
+             if name_matches(tool, aliases or [])),
+            None,
+        )
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted Organization application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["organization_subcategory"] = matched_subcategory
+        tool["organization_priority"] = next(
+            (index for index, name in enumerate(organization_keep)
+             if name_matches(tool, [name])),
+            len(organization_keep),
+        )
+    else:
+        domains = [domain for domain in domains if domain != "organization"]
+
+    if not domains:
+        domains = ["cheminformatics"]
+    domains = [domain for domain in CATEGORY_ORDER if domain in set(domains)]
     tool["domain"] = domains
 
 def main():
