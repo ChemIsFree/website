@@ -886,7 +886,7 @@ assert.ok(script.includes('if (nextDomain !== state.domain) state.subcategory = 
 
 
 const organizationApps = tools.filter(tool =>
-    tool.catalogue === "app" && (tool.domain || []).includes("organization")
+    tool.catalogue === "app" && tool.organization_subcategory
 );
 const organizationExpectedIds = [
     "catalist", "datawarrior", "open-enventory", "chemotion-eln",
@@ -902,7 +902,7 @@ assert.deepEqual(orderedOrganizationAppIds, organizationExpectedIds,
 assert.ok(organizationApps.every(tool => tool.organization_subcategory),
     "Every selected Organization application must have exactly one workflow subcategory.");
 const organizationResources = tools.filter(tool =>
-    tool.catalogue === "resource" && (tool.domain || []).includes("organization")
+    tool.catalogue === "resource" && tool.organization_subcategory
 );
 assert.deepEqual(organizationResources.map(tool => tool.id), ["chemotion-repository"],
     "Chemotion Repository should be the sole supporting resource in Organization.");
@@ -931,8 +931,8 @@ for (const name of ["CataList", "DataWarrior"]) {
 }
 for (const id of ["labimotion", "rspace-eln", "jupyterlab", "conda", "docker-engine", "git", "github", "snakemake", "galaxy"]) {
     const record = tools.find(tool => tool.id === id);
-    if (record) assert.ok(!(record.domain || []).includes("organization"),
-        id + " is a generic utility or unselected platform and should not clutter Organization.");
+    if (record) assert.ok(!record.organization_subcategory,
+        id + " is a generic utility or unselected platform and should not appear in Organization.");
 }
 for (const id of ["chemotion-eln", "elabftw", "openbis", "open-enventory", "zenodo", "chemotion-repository"]) {
     const record = tools.find(tool => tool.id === id);
