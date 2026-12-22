@@ -82,11 +82,6 @@ const requiredNewRecords = [
     ["rxn-sandbox", "retrosynthesis", "app"],
     ["retrobiocat", "retrosynthesis", "app"],
     ["linchemin", "retrosynthesis", "resource"],
-    ["awesome-chemistry-datasets", "organization", "resource"],
-    ["awesome-cheminformatics", "organization", "resource"],
-    ["jupyterlab", "organization", "app"],
-    ["conda", "organization", "app"],
-    ["docker-engine", "organization", "app"],
     ["tdc-admet-benchmark-group", "libraries-datasets", "resource"]
 ];
 for (const [id, category, expectedType] of requiredNewRecords) {
@@ -291,7 +286,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=20'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=21'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
     "Tools must be displayed before the supporting library/dataset section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
@@ -405,7 +400,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=20'),
+assert.ok(html.includes('js/catalogue.js?v=21'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
@@ -885,5 +880,77 @@ assert.ok(builder.includes("libraries_datasets_priority") &&
     "The catalogue builder must assign each selected resource a subcategory and display priority.");
 assert.ok(script.includes('if (nextDomain !== state.domain) state.subcategory = "";'),
     "Changing functional categories must reset a workflow-specific subcategory.");
+
+
+const organizationApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("organization")
+);
+const organizationExpectedIds = [
+    "catalist", "datawarrior", "open-enventory", "chemotion-eln",
+    "elabftw", "openbis", "knime", "nextflow", "zenodo"
+];
+assert.equal(organizationApps.length, organizationExpectedIds.length,
+    "Organization should contain only the nine selected end-user tools.");
+const orderedOrganizationAppIds = organizationApps.slice().sort((a, b) =>
+    a.organization_priority - b.organization_priority
+).map(tool => tool.id);
+assert.deepEqual(orderedOrganizationAppIds, organizationExpectedIds,
+    "Organization should prioritize CataList and DataWarrior, followed by the selected lab and workflow tools.");
+assert.ok(organizationApps.every(tool => tool.organization_subcategory),
+    "Every selected Organization application must have exactly one workflow subcategory.");
+const organizationResources = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("organization")
+);
+assert.deepEqual(organizationResources.map(tool => tool.id), ["chemotion-repository"],
+    "Chemotion Repository should be the sole supporting resource in Organization.");
+assert.ok(organizationResources.every(tool => tool.organization_subcategory),
+    "Every selected Organization resource must have exactly one workflow subcategory.");
+const organizationAll = [...organizationApps, ...organizationResources];
+const organizationSubcategoryCounts = {
+    "chemical-inventory-and-compound-data": 3,
+    "electronic-lab-notebooks-and-lab-data-management": 3,
+    "workflow-construction-and-orchestration": 2,
+    "research-data-repositories-and-archiving": 2
+};
+for (const [subcategory, expectedCount] of Object.entries(organizationSubcategoryCounts)) {
+    assert.equal(
+        organizationAll.filter(tool => tool.organization_subcategory === subcategory).length,
+        expectedCount,
+        "Incorrect Organization subcategory count for " + subcategory + "."
+    );
+}
+const organizationFeatured = featuredCatalogue.domains.organization?.tools || [];
+assert.deepEqual(organizationFeatured, organizationExpectedIds,
+    "Organization Featured selection must match the nine selected applications in priority order.");
+for (const name of ["CataList", "DataWarrior"]) {
+    assert.ok(organizationApps.some(tool => tool.name === name),
+        name + " must remain in Organization.");
+}
+for (const id of ["labimotion", "rspace-eln", "jupyterlab", "conda", "docker-engine", "git", "github", "snakemake", "galaxy"]) {
+    const record = tools.find(tool => tool.id === id);
+    if (record) assert.ok(!(record.domain || []).includes("organization"),
+        id + " is a generic utility or unselected platform and should not clutter Organization.");
+}
+for (const id of ["chemotion-eln", "elabftw", "openbis", "open-enventory", "zenodo", "chemotion-repository"]) {
+    const record = tools.find(tool => tool.id === id);
+    assert.ok(record && (record.interface || []).includes("web"),
+        id + " must be classified as a browser-accessible system.");
+}
+assert.ok(html.includes('id="organization-subcategory-section"') &&
+    html.includes('id="organization-subcategory-filters"'),
+    "Organization workflow filter controls must be present in the catalogue page.");
+assert.ok(script.includes("ORGANIZATION_SUBCATEGORIES") &&
+    script.includes("populateOrganizationSubcategoryFilters") &&
+    script.includes("organization_subcategory === state.subcategory") &&
+    script.includes("organization_priority") &&
+    script.includes("ORGANIZATION_SUBCATEGORY_BY_ID") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Organization workflow filters and priority ordering must be interactive and shareable.");
+assert.ok(builder.includes("organization_subcategory") &&
+    builder.includes("organization_priority") &&
+    builder.includes("organization_keep") &&
+    builder.includes("organization_resources"),
+    "The catalogue builder must enforce the curated Organization shortlist and subcategory metadata.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
