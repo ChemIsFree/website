@@ -74,7 +74,7 @@ const requiredNewRecords = [
     ["br-sascore", "retrosynthesis", "resource"],
     ["bigbind", "libraries-datasets", "resource"],
     ["lbs-comparison", "binding-pockets", "resource"],
-    ["dubs", "structure-based", "app"],
+    ["dubs", "libraries-datasets", "app"],
     ["uspto-reaction-dataset", "retrosynthesis", "resource"],
     ["rxn-sandbox", "retrosynthesis", "app"],
     ["retrobiocat", "retrosynthesis", "app"],
@@ -821,6 +821,11 @@ assert.ok(librariesDatasets.every(tool => tool.libraries_datasets_subcategory),
 assert.ok(librariesDatasets.every(tool => ["library", "database", "dataset"].includes(
     String(tool.resource_type || tool.type || "").toLowerCase()
 )), "Libraries and Datasets must contain only genuine libraries, databases and datasets.");
+const librariesDatasetsApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("libraries-datasets")
+);
+assert.deepEqual(librariesDatasetsApps.map(tool => tool.id), ["dubs"],
+    "DUBS should be the only retained benchmark-set generation application.");
 const librarySubcategoryCounts = {
     "core-cheminformatics-libraries": 6,
     "drug-discovery-ml-libraries": 3,
