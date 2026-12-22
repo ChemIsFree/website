@@ -710,7 +710,9 @@ def normalize_tool_domains(tool, category_curation):
         domains = [domain for domain in domains if domain != "organization"]
 
     if not domains:
-        domains = ["cheminformatics"]
+        # Keep unclassified records in the broad catalogue fallback; the front end
+        # only exposes Organization entries that have an approved subcategory.
+        domains = ["organization"]
     domains = [domain for domain in CATEGORY_ORDER if domain in set(domains)]
     tool["domain"] = domains
 
