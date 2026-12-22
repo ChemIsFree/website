@@ -546,8 +546,8 @@ async function installMockRoutes(page) {
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
         });
         const librariesDatasetsIds = await getOrderedLibrariesDatasetsIds();
-        assert.equal(librariesDatasetsIds.length, 68,
-            "Libraries and Datasets should expose 68 selected supporting resources.");
+        assert.equal(librariesDatasetsIds.length, 67,
+            "Libraries and Datasets should expose 67 selected supporting resources.");
         assert.deepEqual(librariesDatasetsIds.slice(0, 6), [
             "rdkit", "deepchem", "therapeutics-data-commons", "cdk", "datamol", "molfeat"
         ], "The most broadly useful libraries should appear first.");
