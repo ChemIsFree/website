@@ -591,6 +591,59 @@ async function installMockRoutes(page) {
             "All listed view must retain the same curated resource selection and priority order.");
         await page.locator('[data-view="featured"]').click();
 
+        await page.locator('#category-filters [data-domain="organization"]').click();
+        assert.ok(await page.locator("#organization-subcategory-section").isVisible(),
+            "Organization should display its workflow subcategory filters.");
+        assert.equal(await page.locator("#organization-subcategory-filters [data-subcategory]").count(), 5,
+            "Organization should show All plus four workflow areas.");
+        const getOrganizationToolIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
+        });
+        const getOrganizationResourceIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Supporting resources");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
+        });
+        const organizationToolIds = await getOrganizationToolIds();
+        assert.deepEqual(organizationToolIds, [
+            "catalist", "datawarrior", "open-enventory", "chemotion-eln",
+            "elabftw", "openbis", "knime", "nextflow", "zenodo"
+        ], "CataList and DataWarrior should lead the small Organization application shortlist.");
+        assert.deepEqual(await getOrganizationResourceIds(), ["chemotion-repository"],
+            "Chemotion Repository should appear separately as a supporting resource.");
+
+        await page.locator('#organization-subcategory-filters [data-subcategory="chemical-inventory-and-compound-data"]').click();
+        assert.deepEqual(await getOrganizationToolIds(), ["catalist", "datawarrior", "open-enventory"],
+            "The chemical inventory and compound-data group should contain its three selected tools.");
+        assert.deepEqual(await getOrganizationResourceIds(), []);
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"), "chemical-inventory-and-compound-data",
+            "Organization workflow filters should be shareable through the URL.");
+
+        await page.locator('#organization-subcategory-filters [data-subcategory="electronic-lab-notebooks-and-lab-data-management"]').click();
+        assert.deepEqual(await getOrganizationToolIds(), ["chemotion-eln", "elabftw", "openbis"],
+            "The electronic lab notebook group should contain Chemotion ELN, eLabFTW and openBIS.");
+
+        await page.locator('#organization-subcategory-filters [data-subcategory="workflow-construction-and-orchestration"]').click();
+        assert.deepEqual(await getOrganizationToolIds(), ["knime", "nextflow"],
+            "The workflow group should contain KNIME and Nextflow.");
+
+        await page.locator('#organization-subcategory-filters [data-subcategory="research-data-repositories-and-archiving"]').click();
+        assert.deepEqual(await getOrganizationToolIds(), ["zenodo"],
+            "Zenodo should appear in the research-data archiving group.");
+        assert.deepEqual(await getOrganizationResourceIds(), ["chemotion-repository"],
+            "Chemotion Repository should share the research-data archiving group.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"), "research-data-repositories-and-archiving");
+
+        await page.locator('#organization-subcategory-filters [data-subcategory=""]').click();
+        await page.locator('[data-view="all"]').click();
+        assert.deepEqual(await getOrganizationToolIds(), organizationToolIds,
+            "All listed view should preserve the curated Organization tools and their priority order.");
+        await page.locator('[data-view="featured"]').click();
+
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
