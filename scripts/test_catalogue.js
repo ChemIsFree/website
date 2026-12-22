@@ -103,10 +103,20 @@ const expectedVisualizationFeatured = [
     "lone-pair",
     "moldraw",
     "reactio-draw",
-    "molcanvas"
+    "molcanvas",
+    "penzene",
+    "chemdraft",
+    "chemweave",
+    "reshiki",
+    "kendraw",
+    "elk-draw",
+    "nmrcanvas-ashiflabs",
+    "nmrium",
+    "chemex",
+    "multinmrfit"
 ];
 assert.deepEqual(featuredCatalogue.domains.visualization.tools, expectedVisualizationFeatured,
-    "Visualization and Drawing Featured selection must contain the five visualization picks and all seven drawing tools.");
+    "Visualization and Drawing Featured selection must retain existing picks and include the new chemistry/NMR applications.");
 assert.ok(!script.includes("VISUALIZATION_TOOL_IDS"),
     "The full Visualization and Drawing category must not be restricted by a browser allow-list.");
 assert.ok(script.includes("isResourceInCurrentView(tool)") &&
