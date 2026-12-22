@@ -287,6 +287,7 @@ RECORD_OVERRIDE_FIELDS = {
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
     "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory", "ligand_based_qsar_subcategory", "admet_prediction_subcategory", "retrosynthesis_subcategory",
+    "nomenclature_format_conversion_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -523,6 +524,34 @@ def normalize_tool_domains(tool, category_curation):
     else:
         domains = [domain for domain in domains if domain != "retrosynthesis"]
         tool.pop("retrosynthesis_subcategory", None)
+
+    # Nomenclature and Format Conversion is a curated set of bidirectional nomenclature and conversion tools.
+    nomenclature_rule = curation.get("nomenclature-format-conversion") or {}
+    nomenclature_keep = nomenclature_rule.get("keep") or []
+    nomenclature_resources = nomenclature_rule.get("resources") or []
+
+    if is_supporting_resource(tool):
+        if name_matches(tool, nomenclature_resources):
+            domains.append("nomenclature-format-conversion")
+        else:
+            domains = [domain for domain in domains if domain != "nomenclature-format-conversion"]
+        tool.pop("nomenclature_format_conversion_subcategory", None)
+    elif name_matches(tool, nomenclature_keep):
+        domains.append("nomenclature-format-conversion")
+        matched_subcategory = None
+        for subcategory_id, aliases in (nomenclature_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted Nomenclature and Format Conversion application has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["nomenclature_format_conversion_subcategory"] = matched_subcategory
+    else:
+        domains = [domain for domain in domains if domain != "nomenclature-format-conversion"]
+        tool.pop("nomenclature_format_conversion_subcategory", None)
 
     # Structure-Based is an explicit shortlist, not a pass-through for every broad docking tag.
     structure_rule = curation.get("structure-based") or {}
