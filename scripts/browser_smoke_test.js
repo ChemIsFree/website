@@ -414,8 +414,8 @@ async function installMockRoutes(page) {
         });
         assert.deepEqual(await getVisibleLigandBasedQsarAppIds(), [
             "assayer-qsprpred", "chemprop", "datawarrior", "ochem",
-            "pharmit", "qsartuna", "ranqsar", "swisssimilarity", "vega"
-        ], "Ligand-Based and QSAR should show only the nine curated applications.");
+            "pharmit", "psearch", "qsartuna", "ranqsar", "swisssimilarity", "vega"
+        ], "Ligand-Based and QSAR should show only the ten curated applications.");
         await page.locator('#ligand-based-qsar-subcategory-filters [data-subcategory="qsar-model-development-prediction"]').click();
         assert.deepEqual(await getVisibleLigandBasedQsarAppIds(),
             ["assayer-qsprpred", "chemprop", "ochem", "qsartuna", "ranqsar", "vega"],
@@ -440,14 +440,14 @@ async function installMockRoutes(page) {
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
         });
         assert.deepEqual(await getVisibleAdmetAppIds(), [
-            "admet-ai", "admetica", "admetlab-3-0", "admetsar3",
+            "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "admetshiny",
             "assayer-open-systems-pharmacology-pk-sim-mobi", "assayer-opera", "biotransformer", "deep-pk",
             "pkcsm", "protox-3-0", "swissadme"
-        ], "ADMET Prediction should show only the eleven curated applications.");
+        ], "ADMET Prediction should show only the twelve curated applications.");
         await page.locator('#admet-prediction-subcategory-filters [data-subcategory="multi-endpoint-adme-profiling"]').click();
         assert.deepEqual(await getVisibleAdmetAppIds(), [
-            "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "deep-pk", "pkcsm", "swissadme"
-        ], "The multi-endpoint ADME filter should return exactly its seven applications.");
+            "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "admetshiny", "deep-pk", "pkcsm", "swissadme"
+        ], "The multi-endpoint ADME filter should return exactly its eight applications.");
         assert.equal(new URL(page.url()).searchParams.get("subcategory"),
             "multi-endpoint-adme-profiling",
             "The ADMET subcategory should be shareable through the URL.");
@@ -471,13 +471,13 @@ async function installMockRoutes(page) {
         });
         assert.deepEqual(await getVisibleRetrosynthesisAppIds(), [
             "aizynthfinder", "assayer-askcos", "assayer-ibm-rxn-for-chemistry",
-            "assayer-synplanner", "retrobiocat", "rxn-sandbox"
-        ], "Retrosynthesis should show only the six curated applications.");
+            "assayer-synplanner", "renkin", "retrobiocat", "rxn-sandbox"
+        ], "Retrosynthesis should show only the seven curated applications.");
         await page.locator('#retrosynthesis-subcategory-filters [data-subcategory="multi-step-retrosynthetic-route-planning"]').click();
         assert.deepEqual(await getVisibleRetrosynthesisAppIds(), [
             "aizynthfinder", "assayer-askcos", "assayer-ibm-rxn-for-chemistry",
-            "assayer-synplanner", "rxn-sandbox"
-        ], "The multi-step route-planning filter should return exactly its five applications.");
+            "assayer-synplanner", "renkin", "rxn-sandbox"
+        ], "The multi-step route-planning filter should return exactly its six applications.");
         assert.equal(new URL(page.url()).searchParams.get("subcategory"),
             "multi-step-retrosynthetic-route-planning",
             "The retrosynthesis workflow filter should be shareable through the URL.");
@@ -643,6 +643,32 @@ async function installMockRoutes(page) {
         assert.deepEqual(await getOrganizationToolIds(), organizationToolIds,
             "All listed view should preserve the curated Organization tools and their priority order.");
         await page.locator('[data-view="featured"]').click();
+
+
+        await page.locator('#category-filters [data-domain="visualization"]').click();
+        const getVisibleVisualizationIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
+        });
+        const newVisualIds = await getVisibleVisualizationIds();
+        for (const id of [
+            "penzene", "chemdraft", "chemweave", "reshiki", "kendraw",
+            "elk-draw", "nmrcanvas-ashiflabs", "nmrium", "chemex", "multinmrfit"
+        ]) {
+            assert.ok(newVisualIds.includes(id), "Visualization should show the new tool: " + id);
+        }
+        const getVisibleVisualizationResourceIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Supporting resources");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
+        });
+        const newVisualResources = await getVisibleVisualizationResourceIds();
+        for (const id of ["spinlab", "nmrglue", "makeshift"]) {
+            assert.ok(newVisualResources.includes(id), "Visualization supporting resources should show " + id);
+        }
 
         await page.locator('#category-filters [data-domain=""]').click();
 

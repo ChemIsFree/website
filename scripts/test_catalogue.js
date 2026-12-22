@@ -286,7 +286,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=23'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=24'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') &&
     script.includes('renderCardSection(resourceSectionTitle') &&
     script.includes('state.domain === "libraries-datasets"') &&
@@ -319,8 +319,8 @@ assert.ok(css.includes(".catalogue-card-section") && css.includes(".catalogue-ca
 const structureBasedApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("structure-based")
 );
-assert.equal(structureBasedApps.length, 50,
-    "Structure-Based should contain exactly the 50 applications, including PoseBusters and PoseCheck as software.");
+assert.equal(structureBasedApps.length, 51,
+    "Structure-Based should contain exactly the 51 applications, including PoseBusters and PoseCheck as software.");
 const structureSubcategoryIds = new Set(
     structureBasedApps.map(tool => tool.structure_subcategory).filter(Boolean)
 );
@@ -406,7 +406,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=23'),
+assert.ok(html.includes('js/catalogue.js?v=24'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
@@ -530,17 +530,17 @@ assert.deepEqual(deNovoFeatured.slice().sort(), expectedDeNovoIds,
 const ligandBasedQsarApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("ligand-based-qsar")
 );
-assert.equal(ligandBasedQsarApps.length, 9,
-    "Ligand-Based and QSAR should contain exactly nine curated applications.");
+assert.equal(ligandBasedQsarApps.length, 10,
+    "Ligand-Based and QSAR should contain exactly ten curated applications.");
 const expectedLigandBasedQsarIds = [
     "qsartuna", "chemprop", "assayer-qsprpred", "ochem",
-    "vega", "pharmit", "swisssimilarity", "datawarrior", "ranqsar"
+    "vega", "pharmit", "swisssimilarity", "datawarrior", "ranqsar", "psearch"
 ].sort();
 assert.deepEqual(ligandBasedQsarApps.map(tool => tool.id).sort(), expectedLigandBasedQsarIds,
-    "Ligand-Based and QSAR must contain only the eight selected medicinal-chemistry applications.");
+    "Ligand-Based and QSAR must contain only the ten selected medicinal-chemistry applications.");
 const ligandBasedQsarSubcategoryCounts = {
     "qsar-model-development-prediction": 6,
-    "ligand-similarity-virtual-screening": 2,
+    "ligand-similarity-virtual-screening": 3,
     "sar-activity-exploration": 1
 };
 for (const [subcategory, expectedCount] of Object.entries(ligandBasedQsarSubcategoryCounts)) {
@@ -554,17 +554,17 @@ assert.ok(ligandBasedQsarApps.every(tool => tool.ligand_based_qsar_subcategory),
 const admetApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("admet-prediction")
 );
-assert.equal(admetApps.length, 11,
-    "ADMET Prediction should contain exactly eleven curated applications.");
+assert.equal(admetApps.length, 12,
+    "ADMET Prediction should contain exactly twelve curated applications.");
 const expectedAdmetIds = [
     "admet-ai", "admetica", "admetlab-3-0", "admetsar3", "deep-pk",
     "pkcsm", "swissadme", "protox-3-0", "assayer-opera", "biotransformer",
-    "assayer-open-systems-pharmacology-pk-sim-mobi"
+    "assayer-open-systems-pharmacology-pk-sim-mobi", "admetshiny"
 ].sort();
 assert.deepEqual(admetApps.map(tool => tool.id).sort(), expectedAdmetIds,
     "ADMET Prediction must contain only the selected applications.");
 const admetSubcategoryCounts = {
-    "multi-endpoint-adme-profiling": 7,
+    "multi-endpoint-adme-profiling": 8,
     "toxicity-safety-prediction": 2,
     "metabolism-metabolite-prediction": 1,
     "mechanistic-pk-pbpk-modelling": 1
@@ -647,8 +647,8 @@ const qsprpred = tools.find(tool => tool.id === "assayer-qsprpred");
 assert.equal(qsprpred.license, "MIT", "QSPRpred should reflect its upstream MIT licence.");
 assert.ok((qsprpred.access || []).includes("open-source"));
 const ligandBasedFeatured = featuredCatalogue.domains["ligand-based-qsar"].tools;
-assert.equal(ligandBasedFeatured.length, 9,
-    "The Ligand-Based and QSAR Featured selection should contain nine applications.");
+assert.equal(ligandBasedFeatured.length, 10,
+    "The Ligand-Based and QSAR Featured selection should contain ten applications.");
 assert.deepEqual(ligandBasedFeatured.slice().sort(), expectedLigandBasedQsarIds,
     "The Ligand-Based and QSAR Featured selection must match the curated application shortlist.");
 for (const name of [
@@ -666,16 +666,16 @@ for (const name of [
 const retrosynthesisApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("retrosynthesis")
 );
-assert.equal(retrosynthesisApps.length, 6,
-    "Retrosynthesis should contain exactly six curated applications.");
+assert.equal(retrosynthesisApps.length, 7,
+    "Retrosynthesis should contain exactly seven curated applications.");
 const expectedRetrosynthesisIds = [
     "aizynthfinder", "assayer-askcos", "assayer-synplanner",
-    "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat"
+    "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat", "renkin"
 ].sort();
 assert.deepEqual(retrosynthesisApps.map(tool => tool.id).sort(), expectedRetrosynthesisIds,
     "Retrosynthesis must contain only the selected route-planning applications.");
 const retrosynthesisSubcategoryCounts = {
-    "multi-step-retrosynthetic-route-planning": 5,
+    "multi-step-retrosynthetic-route-planning": 6,
     "biocatalytic-pathway-planning": 1
 };
 for (const [subcategory, expectedCount] of Object.entries(retrosynthesisSubcategoryCounts)) {
@@ -737,8 +737,8 @@ for (const name of [
 }
 assert.deepEqual(featuredCatalogue.domains["synthesis-reaction-design"].tools, [
     "aizynthfinder", "assayer-askcos", "assayer-synplanner",
-    "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat"
-], "The Synthesis Planning Featured selection must match the six curated applications.");
+    "rxn-sandbox", "assayer-ibm-rxn-for-chemistry", "retrobiocat", "renkin"
+], "The Synthesis Planning Featured selection must match the seven curated applications.");
 
 
 const nomenclatureApps = tools.filter(tool =>
@@ -958,5 +958,41 @@ assert.ok(builder.includes("organization_subcategory") &&
     builder.includes("organization_keep") &&
     builder.includes("organization_resources"),
     "The catalogue builder must enforce the curated Organization shortlist and subcategory metadata.");
+
+
+const newCatalogueIds = [
+    "penzene", "chemdraft", "chemweave", "reshiki", "kendraw", "elk-draw",
+    "nmrcanvas-ashiflabs", "nmrium", "spinlab", "chemex", "multinmrfit",
+    "nmrglue", "makeshift", "drydock", "psearch", "admetshiny", "opendde", "renkin"
+];
+for (const id of newCatalogueIds) {
+    assert.ok(tools.some(tool => tool.id === id),
+        "The new-tools expansion is missing " + id + ".");
+}
+const visualizationNewApps = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("visualization") &&
+    ["penzene", "chemdraft", "chemweave", "reshiki", "kendraw", "elk-draw",
+        "nmrcanvas-ashiflabs", "nmrium", "chemex", "multinmrfit"].includes(tool.id)
+);
+assert.equal(visualizationNewApps.length, 10,
+    "Visualization should include ten new end-user chemical drawing/NMR applications.");
+const nmrLibraries = ["spinlab", "nmrglue", "makeshift"].map(id => tools.find(tool => tool.id === id));
+assert.ok(nmrLibraries.every(tool =>
+    tool && tool.catalogue === "resource" && tool.resource_type === "library" &&
+    (tool.tasks || []).includes("nmr-spectroscopy-processing")),
+    "SpinLab, nmrglue, and Makeshift should appear as supporting NMR libraries.");
+assert.equal(tools.find(tool => tool.id === "elk-draw").source_available, false,
+    "Elk_Draw must not be presented as open-source.");
+assert.match(tools.find(tool => tool.id === "elk-draw").license, /proprietary/i);
+assert.equal(tools.find(tool => tool.id === "nmrcanvas-ashiflabs").source_available, false,
+    "NMRcanvas must not be presented as open-source.");
+assert.match(tools.find(tool => tool.id === "nmrcanvas-ashiflabs").license, /proprietary/i);
+assert.match(tools.find(tool => tool.id === "opendde").license, /OpenDDE-v2 Community License/i,
+    "OpenDDE's v2 weight restrictions must remain explicit.");
+assert.ok((tools.find(tool => tool.id === "drydock").verification || {}).status === "under-review",
+    "Drydock's early-stage status should be visible in its verification metadata.");
+assert.ok(script.includes('"nmr-spectroscopy-processing": ["visualization"]') &&
+    builder.includes('"nmr-spectroscopy-processing": ["visualization"]'),
+    "NMR spectroscopy tasks must map to the Visualization and Drawing category.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");

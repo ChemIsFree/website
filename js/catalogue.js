@@ -148,6 +148,7 @@
         "three-dimensional-analysis": ["visualization"],
         "trajectory-analysis": ["molecular-dynamics", "visualization"],
         "scientific-visualization": ["visualization"],
+        "nmr-spectroscopy-processing": ["visualization"],
         "interaction-analysis": ["structure-based", "visualization"],
         "binding-site-analysis": ["binding-pockets"],
         "ligand-preparation": ["structure-based"],
