@@ -965,9 +965,14 @@
         const filtered = getScopedTools();
         const applications = filtered.filter(tool => !isResourceInCurrentView(tool));
         const resources = filtered.filter(isResourceInCurrentView);
+        const resourceSectionTitle = state.domain === "libraries-datasets"
+            ? "Libraries & datasets" : "Supporting resources";
+        const resourceSectionDescription = state.domain === "organization"
+            ? "Research repositories and supporting data-management resources"
+            : "Libraries, databases, reference collections, and supporting resources";
         grid.innerHTML =
             renderCardSection("Tools", "Applications and end-user software", applications) +
-            renderCardSection("Libraries & datasets", "Libraries, databases, reference collections, and supporting resources", resources);
+            renderCardSection(resourceSectionTitle, resourceSectionDescription, resources);
         const count = $("#result-count");
         if (count) count.textContent = filtered.length.toLocaleString() + (filtered.length === 1 ? " entry shown" : " entries shown");
         if (noResults) noResults.hidden = filtered.length !== 0;
@@ -984,7 +989,8 @@
                     ADMET_PREDICTION_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     RETROSYNTHESIS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.get(state.subcategory) ||
-                    LIBRARIES_DATASETS_SUBCATEGORY_BY_ID.get(state.subcategory);
+                    LIBRARIES_DATASETS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    ORGANIZATION_SUBCATEGORY_BY_ID.get(state.subcategory);
                 parts.push(subcategory?.label.toUpperCase() || "");
             }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
