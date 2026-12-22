@@ -338,6 +338,9 @@
         };
 
         const rawDomains = Array.isArray(tool.domain) ? tool.domain : (tool.domain ? [tool.domain] : []);
+        const hasRecognizedRawDomain = rawDomains.some(raw =>
+            Boolean(normalizeCategory(raw) || LEGACY_DOMAIN_MAP[slugify(raw)])
+        );
         rawDomains.forEach(raw => {
             const canonical = normalizeCategory(raw);
             if (canonical) add(canonical);
@@ -351,11 +354,11 @@
         // Fall back to task inference only when a record has no recognised category at all;
         // otherwise broad legacy task tags can silently repopulate curated shortlists.
         const tasks = Array.isArray(tool.tasks) ? tool.tasks : [];
-        if (assigned.length === 0) {
+        if (assigned.length === 0 && !hasRecognizedRawDomain) {
             tasks.forEach(task => (TASK_CATEGORY_MAP[slugify(task)] || []).forEach(add));
         }
 
-        if (assigned.length === 0) {
+        if (assigned.length === 0 && !hasRecognizedRawDomain) {
             const rawCategories = [];
             ["category", "categories", "tags"].forEach(key => {
                 if (Array.isArray(tool[key])) rawCategories.push.apply(rawCategories, tool[key]);
@@ -377,6 +380,9 @@
 
         if (isResource(tool) && tool.libraries_datasets_subcategory) add("libraries-datasets");
 
+        // A recognised raw category can be intentionally hidden by a curated whitelist.
+        // Do not infer a different functional category from incidental task tags in that case.
+        if (assigned.length === 0 && hasRecognizedRawDomain) return [];
         if (assigned.length === 0) add(isResource(tool) ? "libraries-datasets" : "cheminformatics");
         return CATEGORY_ORDER.map(item => item.id).filter(id => assigned.includes(id));
     }
