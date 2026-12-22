@@ -100,6 +100,15 @@
     const LIBRARIES_DATASETS_SUBCATEGORY_BY_ID = new Map(
         LIBRARIES_DATASETS_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const ORGANIZATION_SUBCATEGORIES = [
+        { id: "chemical-inventory-and-compound-data", label: "A. Chemical inventory and compound data" },
+        { id: "electronic-lab-notebooks-and-lab-data-management", label: "B. Electronic lab notebooks and lab data management" },
+        { id: "workflow-construction-and-orchestration", label: "C. Workflow construction and orchestration" },
+        { id: "research-data-repositories-and-archiving", label: "D. Research data repositories and archiving" }
+    ];
+    const ORGANIZATION_SUBCATEGORY_BY_ID = new Map(
+        ORGANIZATION_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -494,7 +503,9 @@
             .filter(tool => !state.subcategory ||
                 (state.domain === "libraries-datasets"
                     ? tool.libraries_datasets_subcategory === state.subcategory
-                    : isResourceInCurrentView(tool) ||
+                    : state.domain === "organization"
+                        ? tool.organization_subcategory === state.subcategory
+                        : isResourceInCurrentView(tool) ||
                         (state.domain === "molecular-dynamics"
                             ? tool.molecular_dynamics_subcategory === state.subcategory
                             : state.domain === "cheminformatics"
@@ -512,9 +523,10 @@
                                                     : tool.structure_subcategory === state.subcategory)))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
-                if (state.domain === "libraries-datasets") {
-                    const priority = tool => Number.isFinite(Number(tool.libraries_datasets_priority))
-                        ? Number(tool.libraries_datasets_priority) : Number.MAX_SAFE_INTEGER;
+                if (state.domain === "libraries-datasets" || state.domain === "organization") {
+                    const field = state.domain === "organization" ? "organization_priority" : "libraries_datasets_priority";
+                    const priority = tool => Number.isFinite(Number(tool[field]))
+                        ? Number(tool[field]) : Number.MAX_SAFE_INTEGER;
                     const orderDifference = priority(a) - priority(b);
                     if (orderDifference) return orderDifference;
                 }
@@ -872,6 +884,36 @@
         }).join("");
     }
 
+    function populateOrganizationSubcategoryFilters() {
+        const section = $("#organization-subcategory-section");
+        const container = $("#organization-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "organization";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("organization"))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All organization tools", count: scoped.length },
+            ...ORGANIZATION_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.organization_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -965,6 +1007,7 @@
         populateRetrosynthesisSubcategoryFilters();
         populateNomenclatureFormatConversionSubcategoryFilters();
         populateLibrariesDatasetsSubcategoryFilters();
+        populateOrganizationSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -1050,6 +1093,12 @@
             state.subcategory = button.getAttribute("data-subcategory") || "";
             renderAll();
         });
+        $("#organization-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
         const reset = () => {
             state.domain = "";
             state.subcategory = "";
@@ -1095,11 +1144,13 @@
             state.domain === "nomenclature-format-conversion" && NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validLibrariesDatasetsSubcategory =
             state.domain === "libraries-datasets" && LIBRARIES_DATASETS_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validOrganizationSubcategory =
+            state.domain === "organization" && ORGANIZATION_SUBCATEGORY_BY_ID.has(state.subcategory);
         if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
             !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
             !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory &&
             !validRetrosynthesisSubcategory && !validNomenclatureFormatConversionSubcategory &&
-            !validLibrariesDatasetsSubcategory) {
+            !validLibrariesDatasetsSubcategory && !validOrganizationSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
