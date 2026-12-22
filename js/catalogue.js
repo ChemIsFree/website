@@ -966,8 +966,8 @@
         const filtered = getScopedTools();
         const applications = filtered.filter(tool => !isResourceInCurrentView(tool));
         const resources = filtered.filter(isResourceInCurrentView);
-        const resourceSectionTitle = state.domain === "libraries-datasets"
-            ? "Libraries & datasets" : "Supporting resources";
+        const resourceSectionTitle = state.domain === "organization"
+            ? "Supporting resources" : "Libraries & datasets";
         const resourceSectionDescription = state.domain === "organization"
             ? "Research repositories and supporting data-management resources"
             : "Libraries, databases, reference collections, and supporting resources";
