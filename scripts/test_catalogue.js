@@ -817,6 +817,11 @@ const librariesDatasets = tools.filter(tool =>
 );
 assert.equal(librariesDatasets.length, 67,
     "Libraries and Datasets should contain exactly 67 curated supporting resources.");
+const lotusResources = librariesDatasets.filter(tool =>
+    String(tool.name || "").toLowerCase().includes("lotus")
+);
+assert.equal(lotusResources.length, 1,
+    "LOTUS should appear only once; the primary Natural Products Online record is retained.");
 assert.ok(librariesDatasets.every(tool => tool.libraries_datasets_subcategory),
     "Every selected Libraries and Datasets resource must have exactly one subcategory.");
 assert.ok(librariesDatasets.every(tool => ["library", "database", "dataset"].includes(
