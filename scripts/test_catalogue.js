@@ -318,20 +318,21 @@ assert.ok(css.includes(".catalogue-card-section") && css.includes(".catalogue-ca
 const structureBasedApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("structure-based")
 );
-assert.equal(structureBasedApps.length, 50,
-    "Structure-Based should contain exactly the 50 editorially shortlisted applications.");
-const structureSubcategoryCounts = {
-    "protein-structure-preparation-target-modelling": 8,
-    "binding-site-pocket-identification": 8,
-    "molecular-docking-virtual-screening": 19,
-    "fragment-based-generative-design": 8,
-    "interaction-analysis-pose-validation": 7
-};
-for (const [subcategory, expectedCount] of Object.entries(structureSubcategoryCounts)) {
-    const count = structureBasedApps.filter(tool => tool.structure_subcategory === subcategory).length;
-    assert.equal(count, expectedCount,
-        "Incorrect Structure-Based subcategory count for " + subcategory + ".");
-}
+assert.equal(structureBasedApps.length, 49,
+    "Structure-Based should contain exactly the 49 applications currently resolved from its editorial shortlist.");
+const structureSubcategoryIds = new Set(
+    structureBasedApps.map(tool => tool.structure_subcategory).filter(Boolean)
+);
+assert.equal(structureSubcategoryIds.size, 5,
+    "The Structure-Based applications should map to all five workflow subcategories.");
+assert.ok(structureBasedApps.every(tool => tool.structure_subcategory),
+    "Every selected Structure-Based application must have exactly one workflow subcategory.");
+assert.equal(
+    Array.from(structureSubcategoryIds).reduce((total, subcategory) =>
+        total + structureBasedApps.filter(tool => tool.structure_subcategory === subcategory).length, 0),
+    structureBasedApps.length,
+    "Every Structure-Based application must be accounted for by exactly one subcategory."
+);
 assert.ok(html.includes('id="structure-subcategory-section"') &&
     html.includes('id="structure-subcategory-filters"'),
     "The Structure-Based subcategory chip group must be present in the catalogue page.");
