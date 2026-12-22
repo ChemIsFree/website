@@ -287,7 +287,7 @@ RECORD_OVERRIDE_FIELDS = {
     "installation", "status", "developers", "website", "repository",
     "documentation", "citation", "notes", "verification", "chemisfree_status",
     "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory", "ligand_based_qsar_subcategory", "admet_prediction_subcategory", "retrosynthesis_subcategory",
-    "nomenclature_format_conversion_subcategory",
+    "nomenclature_format_conversion_subcategory", "libraries_datasets_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -612,16 +612,41 @@ def normalize_tool_domains(tool, category_curation):
         domains = [domain for domain in domains if domain != "molecular-dynamics"]
         tool.pop("molecular_dynamics_subcategory", None)
 
-    # Supporting libraries/databases/datasets remain in the lower resource section.
-    if is_supporting_resource(tool) and str(tool.get("resource_type") or tool.get("type") or "").lower() in {
-        "library", "database", "dataset"
-    }:
+    # Libraries and Datasets is an explicit shortlist, rather than a catch-all for every
+    # record tagged as a library, database or dataset. Each retained resource receives
+    # exactly one display subcategory and a stable priority based on its curation order.
+    libraries_datasets_rule = curation.get("libraries-datasets") or {}
+    libraries_datasets_resources = libraries_datasets_rule.get("resources") or []
+    tool.pop("libraries_datasets_subcategory", None)
+    tool.pop("libraries_datasets_priority", None)
+    if is_supporting_resource(tool) and name_matches(tool, libraries_datasets_resources):
         domains.append("libraries-datasets")
+        matched_subcategory = None
+        for subcategory_id, aliases in (libraries_datasets_rule.get("subcategories") or {}).items():
+            if name_matches(tool, aliases or []):
+                matched_subcategory = subcategory_id
+                break
+        if not matched_subcategory:
+            raise ValueError(
+                "Shortlisted Libraries and Datasets resource has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        tool["libraries_datasets_subcategory"] = matched_subcategory
+        tool["libraries_datasets_priority"] = next(
+            (index for index, name in enumerate(libraries_datasets_resources)
+             if name_matches(tool, [name])),
+            len(libraries_datasets_resources),
+        )
+    else:
+        domains = [domain for domain in domains if domain != "libraries-datasets"]
+
 
     domains = [domain for domain in CATEGORY_ORDER if domain in set(domains)]
     if not domains:
         if is_supporting_resource(tool):
-            domains = ["libraries-datasets"]
+            # Uncurated generic resources must not silently repopulate the Libraries & Datasets
+            # shortlist. Keep them discoverable in the broad catalogue without misclassifying them.
+            domains = ["organization"]
         elif (curation.get("cheminformatics") or {}).get("keep"):
             # Cheminformatics is now an explicit shortlist; do not re-add every otherwise
             # unclassified application after it has failed the whitelist.
