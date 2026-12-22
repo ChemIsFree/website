@@ -86,6 +86,20 @@
     const NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID = new Map(
         NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const LIBRARIES_DATASETS_SUBCATEGORIES = [
+        { id: "core-cheminformatics-libraries", label: "A. Core cheminformatics libraries" },
+        { id: "drug-discovery-ml-libraries", label: "B. Drug-discovery ML libraries" },
+        { id: "molecular-modelling-libraries", label: "C. Molecular modelling and bioinformatics libraries" },
+        { id: "compound-and-natural-product-collections", label: "D. Compound and natural-product collections" },
+        { id: "bioactivity-target-databases", label: "E. Bioactivity and target databases" },
+        { id: "protein-structure-archives", label: "F. Protein structures and biological archives" },
+        { id: "admet-qsar-benchmarks", label: "G. ADMET, QSAR and molecular-property datasets" },
+        { id: "structure-based-benchmarks", label: "H. Structure-based screening benchmarks" },
+        { id: "generative-and-reaction-datasets", label: "I. Generative chemistry and reaction datasets" }
+    ];
+    const LIBRARIES_DATASETS_SUBCATEGORY_BY_ID = new Map(
+        LIBRARIES_DATASETS_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -351,9 +365,7 @@
             });
         }
 
-        if (isResource(tool) && ["library", "database", "dataset"].includes(
-            String(tool.resource_type || tool.type || "").toLowerCase()
-        )) add("libraries-datasets");
+        if (isResource(tool) && tool.libraries_datasets_subcategory) add("libraries-datasets");
 
         if (assigned.length === 0) add(isResource(tool) ? "libraries-datasets" : "cheminformatics");
         return CATEGORY_ORDER.map(item => item.id).filter(id => assigned.includes(id));
@@ -479,24 +491,33 @@
     function getScopedTools() {
         return getViewTools()
             .filter(tool => !state.domain || getToolCategories(tool).includes(state.domain))
-            .filter(tool => !state.subcategory || isResourceInCurrentView(tool) ||
-                (state.domain === "molecular-dynamics"
-                    ? tool.molecular_dynamics_subcategory === state.subcategory
-                    : state.domain === "cheminformatics"
-                        ? tool.cheminformatics_subcategory === state.subcategory
-                        : state.domain === "de-novo-design"
-                            ? tool.de_novo_design_subcategory === state.subcategory
-                            : state.domain === "ligand-based-qsar"
-                                ? tool.ligand_based_qsar_subcategory === state.subcategory
-                                : state.domain === "admet-prediction"
-                                    ? tool.admet_prediction_subcategory === state.subcategory
-                                    : state.domain === "retrosynthesis"
-                                        ? tool.retrosynthesis_subcategory === state.subcategory
-                                        : state.domain === "nomenclature-format-conversion"
-                                            ? tool.nomenclature_format_conversion_subcategory === state.subcategory
-                                            : tool.structure_subcategory === state.subcategory))
+            .filter(tool => !state.subcategory ||
+                (state.domain === "libraries-datasets"
+                    ? tool.libraries_datasets_subcategory === state.subcategory
+                    : isResourceInCurrentView(tool) ||
+                        (state.domain === "molecular-dynamics"
+                            ? tool.molecular_dynamics_subcategory === state.subcategory
+                            : state.domain === "cheminformatics"
+                                ? tool.cheminformatics_subcategory === state.subcategory
+                                : state.domain === "de-novo-design"
+                                    ? tool.de_novo_design_subcategory === state.subcategory
+                                    : state.domain === "ligand-based-qsar"
+                                        ? tool.ligand_based_qsar_subcategory === state.subcategory
+                                        : state.domain === "admet-prediction"
+                                            ? tool.admet_prediction_subcategory === state.subcategory
+                                            : state.domain === "retrosynthesis"
+                                                ? tool.retrosynthesis_subcategory === state.subcategory
+                                                : state.domain === "nomenclature-format-conversion"
+                                                    ? tool.nomenclature_format_conversion_subcategory === state.subcategory
+                                                    : tool.structure_subcategory === state.subcategory)))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
+                if (state.domain === "libraries-datasets") {
+                    const priority = tool => Number.isFinite(Number(tool.libraries_datasets_priority))
+                        ? Number(tool.libraries_datasets_priority) : Number.MAX_SAFE_INTEGER;
+                    const orderDifference = priority(a) - priority(b);
+                    if (orderDifference) return orderDifference;
+                }
                 // Keep the primary structural archive first when browsing Protein Structures.
                 // The rest of the category remains alphabetically ordered.
                 if (state.domain === "protein-structures") {
@@ -820,6 +841,37 @@
         }).join("");
     }
 
+    function populateLibrariesDatasetsSubcategoryFilters() {
+        const section = $("#libraries-datasets-subcategory-section");
+        const container = $("#libraries-datasets-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "libraries-datasets";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("libraries-datasets"))
+            .filter(isResourceInCurrentView)
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All libraries and datasets", count: scoped.length },
+            ...LIBRARIES_DATASETS_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.libraries_datasets_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -889,7 +941,8 @@
                     LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     ADMET_PREDICTION_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     RETROSYNTHESIS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
-                    NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.get(state.subcategory);
+                    NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    LIBRARIES_DATASETS_SUBCATEGORY_BY_ID.get(state.subcategory);
                 parts.push(subcategory?.label.toUpperCase() || "");
             }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
@@ -911,6 +964,7 @@
         populateAdmetPredictionSubcategoryFilters();
         populateRetrosynthesisSubcategoryFilters();
         populateNomenclatureFormatConversionSubcategoryFilters();
+        populateLibrariesDatasetsSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -933,7 +987,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction", "retrosynthesis", "nomenclature-format-conversion"].includes(nextDomain)) state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction", "retrosynthesis", "nomenclature-format-conversion", "libraries-datasets"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -990,6 +1044,12 @@
             state.subcategory = button.getAttribute("data-subcategory") || "";
             renderAll();
         });
+        $("#libraries-datasets-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
         const reset = () => {
             state.domain = "";
             state.subcategory = "";
@@ -1033,10 +1093,13 @@
             state.domain === "retrosynthesis" && RETROSYNTHESIS_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validNomenclatureFormatConversionSubcategory =
             state.domain === "nomenclature-format-conversion" && NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validLibrariesDatasetsSubcategory =
+            state.domain === "libraries-datasets" && LIBRARIES_DATASETS_SUBCATEGORY_BY_ID.has(state.subcategory);
         if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
             !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
             !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory &&
-            !validRetrosynthesisSubcategory && !validNomenclatureFormatConversionSubcategory) {
+            !validRetrosynthesisSubcategory && !validNomenclatureFormatConversionSubcategory &&
+            !validLibrariesDatasetsSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
