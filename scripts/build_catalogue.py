@@ -525,7 +525,7 @@ def normalize_tool_domains(tool, category_curation):
         domains = [domain for domain in domains if domain != "retrosynthesis"]
         tool.pop("retrosynthesis_subcategory", None)
 
-    # Nomenclature and Format Conversion is a curated set of bidirectional nomenclature and conversion tools.
+    # Nomenclature and Format Conversion is a curated set of bidirectional nomenclature and file conversion tools.
     nomenclature_rule = curation.get("nomenclature-format-conversion") or {}
     nomenclature_keep = nomenclature_rule.get("keep") or []
     nomenclature_resources = nomenclature_rule.get("resources") or []
