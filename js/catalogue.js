@@ -986,8 +986,8 @@
             const button = event.target.closest("[data-domain]");
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
+            if (nextDomain !== state.domain) state.subcategory = "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction", "retrosynthesis", "nomenclature-format-conversion", "libraries-datasets"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
