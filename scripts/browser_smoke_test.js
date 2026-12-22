@@ -551,8 +551,14 @@ async function installMockRoutes(page) {
         assert.deepEqual(librariesDatasetsIds.slice(0, 6), [
             "rdkit", "deepchem", "therapeutics-data-commons", "cdk", "datamol", "molfeat"
         ], "The most broadly useful libraries should appear first.");
-        assert.equal(await page.locator(".catalogue-card-section-heading h3").filter({ hasText: /^Tools$/ }).count(), 0,
-            "The curated Libraries and Datasets category must not contain end-user applications.");
+        const librariesDatasetsToolIds = await page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
+        });
+        assert.deepEqual(librariesDatasetsToolIds, ["dubs"],
+            "DUBS should be the sole separate application in Libraries and Datasets.");
 
         await page.locator('#libraries-datasets-subcategory-filters [data-subcategory="core-cheminformatics-libraries"]').click();
         assert.deepEqual(await getVisibleResourceIds(), [
