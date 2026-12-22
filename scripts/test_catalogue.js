@@ -318,8 +318,8 @@ assert.ok(css.includes(".catalogue-card-section") && css.includes(".catalogue-ca
 const structureBasedApps = tools.filter(tool =>
     tool.catalogue === "app" && (tool.domain || []).includes("structure-based")
 );
-assert.equal(structureBasedApps.length, 49,
-    "Structure-Based should contain exactly the 49 applications currently resolved from its editorial shortlist.");
+assert.equal(structureBasedApps.length, 50,
+    "Structure-Based should contain exactly the 50 applications, including PoseBusters and PoseCheck as software.");
 const structureSubcategoryIds = new Set(
     structureBasedApps.map(tool => tool.structure_subcategory).filter(Boolean)
 );
