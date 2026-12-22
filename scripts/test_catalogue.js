@@ -810,4 +810,67 @@ assert.deepEqual(featuredCatalogue.domains["nomenclature-format-conversion"].too
     expectedNomenclatureIds,
     "The Nomenclature and Format Conversion Featured selection must match the curated application shortlist.");
 
+
+const librariesDatasets = tools.filter(tool =>
+    tool.catalogue === "resource" && (tool.domain || []).includes("libraries-datasets")
+);
+assert.equal(librariesDatasets.length, 68,
+    "Libraries and Datasets should contain exactly 68 curated supporting resources.");
+assert.ok(librariesDatasets.every(tool => tool.libraries_datasets_subcategory),
+    "Every selected Libraries and Datasets resource must have exactly one subcategory.");
+assert.ok(librariesDatasets.every(tool => ["library", "database", "dataset"].includes(
+    String(tool.resource_type || tool.type || "").toLowerCase()
+)), "Libraries and Datasets must contain only genuine libraries, databases and datasets.");
+const librarySubcategoryCounts = {
+    "core-cheminformatics-libraries": 6,
+    "drug-discovery-ml-libraries": 3,
+    "molecular-modelling-libraries": 6,
+    "compound-and-natural-product-collections": 12,
+    "bioactivity-target-databases": 8,
+    "protein-structure-archives": 8,
+    "admet-qsar-benchmarks": 10,
+    "structure-based-benchmarks": 11,
+    "generative-and-reaction-datasets": 4
+};
+for (const [subcategory, expectedCount] of Object.entries(librarySubcategoryCounts)) {
+    const count = librariesDatasets.filter(tool => tool.libraries_datasets_subcategory === subcategory).length;
+    assert.equal(count, expectedCount,
+        "Incorrect Libraries and Datasets subcategory count for " + subcategory + ".");
+}
+const priorityIds = librariesDatasets.slice().sort((a, b) =>
+    a.libraries_datasets_priority - b.libraries_datasets_priority
+).map(tool => tool.id);
+assert.deepEqual(priorityIds.slice(0, 6), [
+    "rdkit", "deepchem", "therapeutics-data-commons", "cdk", "datamol", "molfeat"
+], "The most broadly useful chemistry and drug-discovery libraries should appear first.");
+assert.equal(new Set(librariesDatasets.map(tool => tool.libraries_datasets_priority)).size,
+    librariesDatasets.length, "Every selected resource must have a unique display priority.");
+for (const id of [
+    "papyrus", "b3db", "lit-pcba", "posebusters-benchmark",
+    "pdbbind", "moleculenet", "open-reaction-database"
+]) {
+    assert.ok(librariesDatasets.some(tool => tool.id === id),
+        "Missing selected Libraries and Datasets resource: " + id);
+}
+for (const id of [
+    "pharmit", "chemprop", "catalist", "assayer-opsin", "zenodo",
+    "figshare", "cytoscape", "chemotion-repository", "genbench3d"
+]) {
+    const record = tools.find(tool => tool.id === id);
+    if (record) assert.ok(!(record.domain || []).includes("libraries-datasets"),
+        id + " is an application or platform and must not appear as a supporting resource.");
+}
+assert.ok(html.includes('id="libraries-datasets-subcategory-section"') &&
+    html.includes('id="libraries-datasets-subcategory-filters"'),
+    "Libraries and Datasets subcategory filter controls must be present.");
+assert.ok(script.includes("LIBRARIES_DATASETS_SUBCATEGORIES") &&
+    script.includes("populateLibrariesDatasetsSubcategoryFilters") &&
+    script.includes("libraries_datasets_subcategory === state.subcategory") &&
+    script.includes('params.set("subcategory", state.subcategory)') &&
+    script.includes('params.get("subcategory")'),
+    "Libraries and Datasets filters must be interactive and shareable through URL state.");
+assert.ok(builder.includes("libraries_datasets_priority") &&
+    builder.includes("libraries_datasets_subcategory"),
+    "The catalogue builder must assign each selected resource a subcategory and display priority.");
+
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
