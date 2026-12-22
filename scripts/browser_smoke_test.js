@@ -533,6 +533,57 @@ async function installMockRoutes(page) {
                 "Nomenclature and Format Conversion supporting resource should remain visible: " + id);
         }
 
+        await page.locator('#category-filters [data-domain="libraries-datasets"]').click();
+        assert.ok(await page.locator("#libraries-datasets-subcategory-section").isVisible(),
+            "Libraries and Datasets should display its resource subcategory filters.");
+        assert.equal(await page.locator("#libraries-datasets-subcategory-filters [data-subcategory]").count(), 10,
+            "Libraries and Datasets should show All plus nine resource subcategories.");
+        const getOrderedLibrariesDatasetsIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Libraries & datasets");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
+        });
+        const librariesDatasetsIds = await getOrderedLibrariesDatasetsIds();
+        assert.equal(librariesDatasetsIds.length, 68,
+            "Libraries and Datasets should expose 68 selected supporting resources.");
+        assert.deepEqual(librariesDatasetsIds.slice(0, 6), [
+            "rdkit", "deepchem", "therapeutics-data-commons", "cdk", "datamol", "molfeat"
+        ], "The most broadly useful libraries should appear first.");
+        assert.equal(await page.locator(".catalogue-card-section-heading h3").filter({ hasText: /^Tools$/ }).count(), 0,
+            "The curated Libraries and Datasets category must not contain end-user applications.");
+
+        await page.locator('#libraries-datasets-subcategory-filters [data-subcategory="core-cheminformatics-libraries"]').click();
+        assert.deepEqual(await getVisibleResourceIds(), [
+            "cdpkit", "cdk", "datamol", "molfeat", "rdkit", "scikit-mol"
+        ], "The core cheminformatics subcategory should return exactly its six curated libraries.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"), "core-cheminformatics-libraries",
+            "The library subcategory selection should be shareable through the URL.");
+
+        await page.locator('#libraries-datasets-subcategory-filters [data-subcategory="admet-qsar-benchmarks"]').click();
+        const admetBenchmarkIds = await getVisibleResourceIds();
+        for (const id of ["b3db", "moleculenet", "qmugs", "tdc-admet-benchmarks"]) {
+            assert.ok(admetBenchmarkIds.includes(id),
+                "The ADMET/QSAR benchmark section should include " + id + ".");
+        }
+        assert.equal(admetBenchmarkIds.length, 10,
+            "ADMET/QSAR benchmark section should show ten selected resources.");
+
+        await page.locator('#libraries-datasets-subcategory-filters [data-subcategory="structure-based-benchmarks"]').click();
+        const dockingBenchmarkIds = await getVisibleResourceIds();
+        for (const id of ["lit-pcba", "posebusters-benchmark", "pdbbind", "plinder"]) {
+            assert.ok(dockingBenchmarkIds.includes(id),
+                "The structure-based benchmark section should include " + id + ".");
+        }
+        assert.equal(dockingBenchmarkIds.length, 11,
+            "The structure-based benchmark section should show eleven selected resources.");
+
+        await page.locator('#libraries-datasets-subcategory-filters [data-subcategory=""]').click();
+        await page.locator('[data-view="all"]').click();
+        assert.deepEqual(await getOrderedLibrariesDatasetsIds(), librariesDatasetsIds,
+            "All listed view must retain the same curated resource selection and priority order.");
+        await page.locator('[data-view="featured"]').click();
+
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
