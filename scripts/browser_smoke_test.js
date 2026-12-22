@@ -496,6 +496,43 @@ async function installMockRoutes(page) {
                 "Retrosynthesis supporting resource should remain visible: " + id);
         }
 
+
+        await page.locator('#category-filters [data-domain="nomenclature-format-conversion"]').click();
+        assert.ok(await page.locator("#nomenclature-format-conversion-subcategory-section").isVisible(),
+            "Nomenclature and Format Conversion should display its workflow subcategory chips.");
+        assert.equal(await page.locator("#nomenclature-format-conversion-subcategory-filters [data-subcategory]").count(), 6,
+            "Nomenclature and Format Conversion should show All subcategories plus five workflows.");
+        const getVisibleNomenclatureAppIds = () => page.evaluate(() => {
+            const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
+                .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
+            return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
+                .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean).sort() : [];
+        });
+        assert.deepEqual(await getVisibleNomenclatureAppIds(), [
+            "assayer-opsin", "catalist", "iupac-name", "nci-chemical-identifier-resolver",
+            "open-babel", "openclatura", "orthonym", "pubchem-identifier-exchange"
+        ], "Nomenclature and Format Conversion should show only the eight curated applications.");
+        const nomenclatureFilters = [
+            ["integrated-identity-and-file-workflows", ["catalist"]],
+            ["name-to-structure-resolution", ["assayer-opsin", "nci-chemical-identifier-resolver"]],
+            ["structure-to-iupac-name-generation", ["openclatura", "orthonym"]],
+            ["bidirectional-browser-nomenclature", ["iupac-name"]],
+            ["molecular-file-and-batch-identifier-conversion", ["open-babel", "pubchem-identifier-exchange"]]
+        ];
+        for (const [subcategory, expectedIds] of nomenclatureFilters) {
+            await page.locator('#nomenclature-format-conversion-subcategory-filters [data-subcategory="' + subcategory + '"]').click();
+            assert.deepEqual(await getVisibleNomenclatureAppIds(), expectedIds.slice().sort(),
+                "The " + subcategory + " filter should return exactly its curated applications.");
+            assert.equal(new URL(page.url()).searchParams.get("subcategory"), subcategory,
+                "The nomenclature/conversion workflow should be shareable through the URL.");
+        }
+        await page.locator('#nomenclature-format-conversion-subcategory-filters [data-subcategory=""]').click();
+        const nomenclatureResourceIds = await getVisibleResourceIds();
+        for (const id of ["rdkit", "cdk", "inchi-software", "pubchem"]) {
+            assert.ok(nomenclatureResourceIds.includes(id),
+                "Nomenclature and Format Conversion supporting resource should remain visible: " + id);
+        }
+
         await page.locator('#category-filters [data-domain=""]').click();
 
         await page.locator('#access-filters [data-access="free"]').click();
