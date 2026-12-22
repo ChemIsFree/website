@@ -291,7 +291,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=18'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=20'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') && script.includes('renderCardSection("Libraries & datasets"'),
     "Tools must be displayed before the supporting library/dataset section.");
 assert.ok(script.includes("getToolCategories") && script.includes("TASK_CATEGORY_MAP"),
@@ -404,7 +404,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=18'),
+assert.ok(html.includes('js/catalogue.js?v=20'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
@@ -814,8 +814,8 @@ assert.deepEqual(featuredCatalogue.domains["nomenclature-format-conversion"].too
 const librariesDatasets = tools.filter(tool =>
     tool.catalogue === "resource" && (tool.domain || []).includes("libraries-datasets")
 );
-assert.equal(librariesDatasets.length, 68,
-    "Libraries and Datasets should contain exactly 68 curated supporting resources.");
+assert.equal(librariesDatasets.length, 67,
+    "Libraries and Datasets should contain exactly 67 curated supporting resources.");
 assert.ok(librariesDatasets.every(tool => tool.libraries_datasets_subcategory),
     "Every selected Libraries and Datasets resource must have exactly one subcategory.");
 assert.ok(librariesDatasets.every(tool => ["library", "database", "dataset"].includes(
@@ -824,7 +824,7 @@ assert.ok(librariesDatasets.every(tool => ["library", "database", "dataset"].inc
 const librarySubcategoryCounts = {
     "core-cheminformatics-libraries": 6,
     "drug-discovery-ml-libraries": 3,
-    "molecular-modelling-libraries": 6,
+    "molecular-modelling-libraries": 5,
     "compound-and-natural-product-collections": 12,
     "bioactivity-target-databases": 8,
     "protein-structure-archives": 8,
@@ -872,5 +872,7 @@ assert.ok(script.includes("LIBRARIES_DATASETS_SUBCATEGORIES") &&
 assert.ok(builder.includes("libraries_datasets_priority") &&
     builder.includes("libraries_datasets_subcategory"),
     "The catalogue builder must assign each selected resource a subcategory and display priority.");
+assert.ok(script.includes('if (nextDomain !== state.domain) state.subcategory = "";'),
+    "Changing functional categories must reset a workflow-specific subcategory.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
