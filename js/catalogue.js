@@ -333,6 +333,7 @@
     function getToolCategories(tool) {
         const assigned = [];
         const add = category => {
+            if (category === "organization" && !tool.organization_subcategory) return;
             if (CATEGORY_BY_ID.has(category) && !assigned.includes(category)) assigned.push(category);
         };
 
