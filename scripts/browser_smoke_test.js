@@ -562,8 +562,8 @@ async function installMockRoutes(page) {
 
         await page.locator('#libraries-datasets-subcategory-filters [data-subcategory="core-cheminformatics-libraries"]').click();
         assert.deepEqual(await getVisibleResourceIds(), [
-            "cdpkit", "cdk", "datamol", "molfeat", "rdkit", "scikit-mol"
-        ], "The core cheminformatics subcategory should return exactly its six curated libraries.");
+            "cdk", "cdpkit", "datamol", "molfeat", "rdkit", "scikit-mol"
+        ], "The core cheminformatics subcategory should return exactly its six curated libraries in priority order.");
         assert.equal(new URL(page.url()).searchParams.get("subcategory"), "core-cheminformatics-libraries",
             "The library subcategory selection should be shareable through the URL.");
 
