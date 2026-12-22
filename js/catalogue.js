@@ -76,6 +76,16 @@
     const RETROSYNTHESIS_SUBCATEGORY_BY_ID = new Map(
         RETROSYNTHESIS_SUBCATEGORIES.map(item => [item.id, item])
     );
+    const NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORIES = [
+        { id: "integrated-identity-and-file-workflows", label: "A. Integrated identifier and file workflows" },
+        { id: "name-to-structure-resolution", label: "B. Chemical name-to-structure resolution" },
+        { id: "structure-to-iupac-name-generation", label: "C. Structure-to-IUPAC name generation" },
+        { id: "bidirectional-browser-nomenclature", label: "D. Bidirectional browser nomenclature" },
+        { id: "molecular-file-and-batch-identifier-conversion", label: "E. Molecular-file and batch identifier conversion" }
+    ];
+    const NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID = new Map(
+        NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORIES.map(item => [item.id, item])
+    );
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -777,6 +787,37 @@
         }).join("");
     }
 
+    function populateNomenclatureFormatConversionSubcategoryFilters() {
+        const section = $("#nomenclature-format-conversion-subcategory-section");
+        const container = $("#nomenclature-format-conversion-subcategory-filters");
+        if (!section || !container) return;
+
+        const visible = state.domain === "nomenclature-format-conversion";
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes("nomenclature-format-conversion"))
+            .filter(tool => !isResourceInCurrentView(tool))
+            .filter(tool => matchesAccess(tool, state.access));
+
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORIES.map(item => ({
+                id: item.id,
+                label: item.label,
+                count: scoped.filter(tool => tool.nomenclature_format_conversion_subcategory === item.id).length
+            }))
+        ];
+
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
     function getDisplayResourceType(tool) {
         return isResource(tool) ? resourceTypeName(tool) : "Tool";
     }
@@ -843,7 +884,10 @@
                     MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     CHEMINFORMATICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.get(state.subcategory) ||
-                    LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.get(state.subcategory);
+                    LIGAND_BASED_QSAR_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    ADMET_PREDICTION_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    RETROSYNTHESIS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.get(state.subcategory);
                 parts.push(subcategory?.label.toUpperCase() || "");
             }
             if (state.access) parts.push(state.access.replace("-", " ").toUpperCase());
@@ -864,6 +908,7 @@
         populateLigandBasedQsarSubcategoryFilters();
         populateAdmetPredictionSubcategoryFilters();
         populateRetrosynthesisSubcategoryFilters();
+        populateNomenclatureFormatConversionSubcategoryFilters();
         renderCards();
         updateUrlState();
     }
@@ -886,7 +931,7 @@
             if (!button) return;
             const nextDomain = button.getAttribute("data-domain") || "";
             state.domain = nextDomain;
-            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction", "retrosynthesis"].includes(nextDomain)) state.subcategory = "";
+            if (!["structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design", "ligand-based-qsar", "admet-prediction", "retrosynthesis", "nomenclature-format-conversion"].includes(nextDomain)) state.subcategory = "";
             renderAll();
         });
         $("#access-filters")?.addEventListener("click", event => {
@@ -937,6 +982,12 @@
             state.subcategory = button.getAttribute("data-subcategory") || "";
             renderAll();
         });
+        $("#nomenclature-format-conversion-subcategory-filters")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-subcategory]");
+            if (!button) return;
+            state.subcategory = button.getAttribute("data-subcategory") || "";
+            renderAll();
+        });
         const reset = () => {
             state.domain = "";
             state.subcategory = "";
@@ -978,10 +1029,12 @@
             state.domain === "admet-prediction" && ADMET_PREDICTION_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validRetrosynthesisSubcategory =
             state.domain === "retrosynthesis" && RETROSYNTHESIS_SUBCATEGORY_BY_ID.has(state.subcategory);
+        const validNomenclatureFormatConversionSubcategory =
+            state.domain === "nomenclature-format-conversion" && NOMENCLATURE_FORMAT_CONVERSION_SUBCATEGORY_BY_ID.has(state.subcategory);
         if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
             !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
             !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory &&
-            !validRetrosynthesisSubcategory) {
+            !validRetrosynthesisSubcategory && !validNomenclatureFormatConversionSubcategory) {
             state.subcategory = "";
         }
         state.access = params.get("access") || "";
