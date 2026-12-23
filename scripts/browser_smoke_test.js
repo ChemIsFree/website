@@ -297,7 +297,7 @@ async function installMockRoutes(page) {
         assert.match(await tutorialPage.locator("#tutorial-rcsb-pdb").innerText(), /ligand-bound structure/);
 
         await tutorialPage.locator("#tutorial-search").fill("AiZynthFinder");
-        assert.match(await tutorialPage.locator("#tutorial-count").innerText(), /1 of /,
+        assert.match(await tutorialPage.locator("#tutorial-count").innerText(), /^[1-9][0-9]* OF 42 TUTORIALS$/i,
             "Tutorial search should filter the guide cards by tool name.");
         assert.equal(await tutorialPage.locator("#tutorial-aizynthfinder").isVisible(), true);
         assert.equal(await tutorialPage.locator("#tutorial-pymol").isVisible(), false);
