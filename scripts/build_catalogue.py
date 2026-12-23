@@ -289,6 +289,7 @@ RECORD_OVERRIDE_FIELDS = {
     "documentation", "citation", "notes", "verification", "chemisfree_status",
     "interface_classification", "structure_subcategory", "molecular_dynamics_subcategory", "cheminformatics_subcategory", "de_novo_design_subcategory", "ligand_based_qsar_subcategory", "admet_prediction_subcategory", "retrosynthesis_subcategory",
     "nomenclature_format_conversion_subcategory", "libraries_datasets_subcategory", "organization_subcategory",
+    "target_identification_subcategory", "protein_structures_subcategory", "visualization_subcategory", "binding_pockets_subcategory",
 }
 
 def apply_record_overrides(tool, domains, overrides):
@@ -385,6 +386,18 @@ def normalize_tool_domains(tool, category_curation):
         domains.append("protein-structures")
     else:
         domains = [domain for domain in domains if domain != "protein-structures"]
+
+    # Visualization and Binding Pockets are also explicit editorial shortlists.
+    # This keeps the website and generated category pages in sync and prevents legacy
+    # domain tags from reintroducing records that have been removed from the curated lists.
+    for curated_category in ("visualization", "binding-pockets"):
+        curated_rule = curation.get(curated_category) or {}
+        curated_keep = curated_rule.get("keep") or []
+        curated_members = category_membership.get(curated_category, []) or []
+        if name_matches(tool, list(curated_keep) + list(curated_members)):
+            domains.append(curated_category)
+        else:
+            domains = [domain for domain in domains if domain != curated_category]
 
     # De Novo Design is an explicit shortlist, not every record tagged with generative chemistry.
     de_novo_rule = curation.get("de-novo-design") or {}
@@ -715,6 +728,37 @@ def normalize_tool_domains(tool, category_curation):
         # only exposes Organization entries that have an approved subcategory.
         domains = ["organization"]
     domains = [domain for domain in CATEGORY_ORDER if domain in set(domains)]
+
+    curated_subcategory_fields = {
+        "target-identification": ("target_identification_subcategory", "target_identification_priority"),
+        "protein-structures": ("protein_structures_subcategory", "protein_structures_priority"),
+        "visualization": ("visualization_subcategory", "visualization_priority"),
+        "binding-pockets": ("binding_pockets_subcategory", "binding_pockets_priority"),
+    }
+    for category_id, (subcategory_field, priority_field) in curated_subcategory_fields.items():
+        tool.pop(subcategory_field, None)
+        tool.pop(priority_field, None)
+        if category_id not in domains:
+            continue
+        category_rule = curation.get(category_id) or {}
+        groups = category_rule.get("subcategories") or {}
+        matched = None
+        for group_index, (subcategory_id, aliases) in enumerate(groups.items()):
+            for alias_index, alias in enumerate(aliases or []):
+                if name_matches(tool, [alias]):
+                    matched = (subcategory_id, group_index, alias_index)
+                    break
+            if matched:
+                break
+        if not matched:
+            raise ValueError(
+                f"Curated {category_id} record has no subcategory: "
+                + str(tool.get("name") or tool.get("id"))
+            )
+        subcategory_id, group_index, alias_index = matched
+        tool[subcategory_field] = subcategory_id
+        tool[priority_field] = group_index * 1000 + alias_index
+
     tool["domain"] = domains
 
 def main():
