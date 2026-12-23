@@ -38,22 +38,24 @@
       {
         id: "target-prediction", group: "Target and data", title: "Predict possible targets for a compound",
         summary: "Use ligand-based target-prediction services to generate hypotheses for a known molecule, then validate them against independent evidence.",
-        tools: ["assayer-swisstargetprediction", "sea", "pharmmapper", "superpred"],
+        tools: ["assayer-swisstargetprediction", "sea", "pharmmapper", "superpred", "rcsb-pdb", "chembl"],
         inputs: "A chemically valid SMILES or SDF for each query molecule; specify the organism and intended biological context.",
         steps: [
           "Standardise the input structure first: confirm stereochemistry, protonation/salt handling and tautomer representation. Keep the original structure alongside the standardised query.",
-          "Submit the same molecular structure to SwissTargetPrediction and, where useful, SEA or PharmMapper. Select the correct species on each service.",
-          "Export the candidate target names, accessions, confidence/rank fields and the server/version/date for every prediction.",
-          "Map names to UniProt accessions and compare predictions across methods. Remove ambiguous target-family labels until they are resolved.",
-          "Check the strongest hypotheses against ChEMBL, Open Targets, canSAR and primary literature. Treat the results as prioritisation, not confirmed target engagement."
+          "Submit the same molecular structure to SwissTargetPrediction and, where useful, SEA or PharmMapper. Select the correct species on each service and save the exact query structure.",
+          "Export candidate target names, accessions, confidence/rank fields and the server/version/date for every prediction. Do not average raw scores across different servers.",
+          "Map candidates to UniProt accessions and confirm organism, isoform and target-family identity. Remove ambiguous labels until they are resolved.",
+          "Cross-check plausible targets with ChEMBL/BindingDB activity records, Open Targets, canSAR and primary literature. Separate measured target-linked activity from computational prediction.",
+          "Search each shortlisted target in RCSB PDB by protein/gene name, accession or sequence. Inspect experimental ligand-bound structures, co-crystallised ligands, chain/construct, biological assembly and validation information.",
+          "Download the most relevant mmCIF structure and ligand information. Use the structure in PyMOL, pocket detection and docking; record PDB ID, chain, ligand component and source. Treat a structure as structural context, not proof that your query molecule binds."
         ],
         tips: [
           "Prediction tools have different training sets and score meanings. Do not average raw scores across servers.",
           "Out-of-domain structures, unusual chemotypes and stereochemistry errors can produce misleading predictions.",
           "Use orthogonal experiments (binding, functional assays, target engagement or genetic perturbation) to test shortlisted hypotheses."
         ],
-        outputs: ["A ranked candidate-target table with accession mappings", "A validation shortlist and explicit uncertainty notes"],
-        quickStart: "These are browser-first services. Prepare a clean SMILES string, open the official service links below and save each prediction report separately."
+        outputs: ["A ranked candidate-target table with accession mappings", "A validated shortlist with ChEMBL/literature evidence", "An RCSB PDB structure shortlist with ligand, chain and assembly metadata for downstream modelling"],
+        quickStart: "Start with SwissTargetPrediction/SEA for target hypotheses, verify the identities in UniProt and ChEMBL, then use RCSB PDB to find relevant experimental structures and co-crystallised ligands before pocket analysis or docking."
       },
       {
         id: "bioactivity-data", group: "Target and data", title: "Collect and curate bioactivity data",
