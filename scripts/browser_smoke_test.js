@@ -151,14 +151,14 @@ async function installMockRoutes(page) {
 
         const response = await page.goto(url, { waitUntil: "domcontentloaded" });
         assert.ok(response && response.ok(), "The planner page should load.");
-        assert.equal(await page.locator(".planner-question").count(), 4,
-            "Only the four intake questions should be shown.");
-        assert.equal(await page.locator("#question-assets").count(), 0,
-            "Optional project details must be absent.");
-        assert.equal(await page.locator("script[src*='workflow-recipes.js'],script[src*='protocols.js']").count(), 0,
-            "Legacy recipe/protocol engines must not load.");
+        assert.equal(await page.locator('input[name="objective"]').count(), 19,
+            "The workflow builder should expose all 19 selectable objectives.");
+        assert.equal(await page.locator('input[name="asset"]').count(), 8,
+            "The workflow builder should expose all 8 existing-input choices.");
         assert.equal(await page.locator("#workflow-results").isVisible(), false,
-            "Results should stay hidden until the form is submitted.");
+            "Generated results should remain hidden until objectives are submitted.");
+        assert.equal(await page.locator("script[src*='workflow-recipes.js'],script[src*='protocols.js']").count(), 0,
+            "The legacy recipe/protocol engines should not load.");
 
         const artifactDirectory = path.join(root, "artifacts");
         await fs.promises.mkdir(artifactDirectory, { recursive: true });
@@ -168,33 +168,41 @@ async function installMockRoutes(page) {
             animations: "disabled"
         });
 
-        await page.locator("#workflow-form button[type='submit']").click();
-        assert.match(await page.locator("#workflow-intake-feedback").innerText(), /Please answer Question 1/);
-        assert.notEqual(await page.locator("#question-target").getAttribute("open"), null,
-            "The first unanswered question should open.");
-
-        await page.locator('input[name="target-choice"][value="yes"]').check();
         await page.locator("#planner-target").fill("GSK3B");
-        await page.locator("#question-approach > summary").click();
+        await page.locator("#planner-species").fill("Homo sapiens");
+        await page.locator('input[name="asset"][value="target"]').check();
+        await page.locator('input[name="asset"][value="compounds"]').check();
+        await page.locator('input[name="preference"][value="gui-first"]').check();
         await page.locator('input[name="approach"][value="structure-based"]').check();
-        await page.locator("#question-interface > summary").click();
-        await page.locator('input[name="gui-only"][value="not-necessarily"]').check();
-        await page.locator("#question-objectives > summary").click();
-        await page.locator('input[name="objective"][value="interactions"]').check();
+        for (const objective of ["docking", "interaction-analysis", "admet", "reagent-management"]) {
+            await page.locator('input[name="objective"][value="' + objective + '"]').check();
+        }
         assert.equal(apiRequests.length, 0,
-            "Typing a target should not automatically trigger slow requests.");
+            "Typing a target and selecting objectives must not trigger external searches automatically.");
         await page.locator("#workflow-form button[type='submit']").click();
+        await page.locator("#workflow-results").waitFor({ state: "visible" });
 
-        assert.equal(await page.locator("#workflow-results").isVisible(), true,
-            "Submitting complete answers should generate the guide.");
-        assert.equal(await page.locator("[data-step-tab]").count(), 3,
-            "The guide should have exactly three tabs.");
+        const taskIds = await page.locator(".workflow-step-card").evaluateAll(nodes =>
+            nodes.map(node => node.getAttribute("data-task-id")));
+        assert.deepEqual(taskIds, [
+            "protein-structure", "pocket-analysis", "docking",
+            "interaction-analysis", "admet", "reagent-management"
+        ], "The planner should add missing docking prerequisites, order tasks and combine all selected objectives.");
         assert.match(await page.locator(".workflow-summary").innerText(), /GSK3B/);
-        assert.match(await page.locator("#workflow-panel-1").innerText(), /Databases → Search ChEMBL database/);
-        assert.match(await page.locator("#workflow-panel-1").innerText(), /Homo sapiens/);
-        assert.match(await page.locator("#workflow-panel-1").innerText(), /IC₅₀.*Kᵢ.*EC₅₀/s);
-        assert.match(await page.locator("#workflow-panel-1 a").first().getAttribute("href"), /openmolecules\.org/);
-
+        assert.match(await page.locator(".workflow-plan-note").innerText(), /automatically added prerequisite/);
+        assert.match(await page.locator('[data-task-id="protein-structure"]').innerText(), /Added prerequisite/);
+        assert.match(await page.locator('[data-task-id="pocket-analysis"]').innerText(), /Docking requires/);
+        assert.match(await page.locator('[data-task-id="docking"]').innerText(), /CB-Dock3/);
+        assert.match(await page.locator('[data-task-id="docking"] .workflow-tool-card').first().innerText(), /CB-Dock3/,
+            "GUI-first must rank the featured web docking tool before CLI alternatives.");
+        assert.match(await page.locator('[data-task-id="protein-structure"] .workflow-tool-card').first().innerText(), /RCSB Protein Data Bank/);
+        assert.match(await page.locator('[data-task-id="reagent-management"] .workflow-tool-card').first().innerText(), /CataList/,
+            "CataList must be the primary reagent-management recommendation.");
+        assert.match(await page.locator('[data-task-id="reagent-management"]').innerText(), /CataList\.exe/);
+        assert.match(await page.locator('[data-task-id="reagent-management"] a[href*="CataList.exe"]').getAttribute("href"),
+            /releases\/download\/v1\.0\.0\/CataList\.exe/);
+        assert.equal(await page.locator(".workflow-step-card").count(), 6,
+            "Automatically inserted dependencies must be deduplicated.");
         await page.locator("#workflow-results").scrollIntoViewIfNeeded();
         await page.screenshot({
             path: path.join(artifactDirectory, "planner-preview-generated-workflow.png"),
@@ -202,25 +210,44 @@ async function installMockRoutes(page) {
             animations: "disabled"
         });
 
+        // An existing complex should skip docking; measured bioactivity should skip acquisition.
+        await page.locator("#reset-workflow").click();
+        await page.locator("#planner-target").fill("GSK3B");
+        await page.locator('input[name="asset"][value="complex"]').check();
+        await page.locator('input[name="asset"][value="activity"]').check();
+        await page.locator('input[name="objective"][value="interaction-analysis"]').check();
+        await page.locator('input[name="objective"][value="qsar"]').check();
+        await page.locator("#workflow-form button[type='submit']").click();
+        const shortcutIds = await page.locator(".workflow-step-card").evaluateAll(nodes =>
+            nodes.map(node => node.getAttribute("data-task-id")));
+        assert.deepEqual(shortcutIds, ["interaction-analysis", "qsar"],
+            "Existing complex and activity data should remove unnecessary docking and data-acquisition stages.");
+
+        // Test the optional ChEMBL target finder and provenance-preserving CSV export.
+        await page.locator("#reset-workflow").click();
+        await page.locator("#planner-target").fill("GSK3B");
+        await page.locator('input[name="objective"][value="bioactivity-data"]').check();
+        await page.locator("#workflow-form button[type='submit']").click();
+        assert.equal(await page.locator("#chembl-target-search").count(), 1);
         await page.locator("#chembl-target-search").click();
         await page.waitForFunction(() => {
             const status = document.querySelector("#chembl-finder-status");
-            return status && status.textContent.startsWith("Showing the top ");
+            return status && status.textContent.startsWith("Showing ");
         });
-        assert.equal(await page.locator(".chembl-target-card").count(), 4,
-            "The target selector should present the matching candidate records.");
-        const firstCandidate = await page.locator(".chembl-target-card").first().innerText();
+        assert.equal(await page.locator(".workflow-chembl-target").count(), 4,
+            "The ChEMBL selector should display candidate target records.");
+        const firstCandidate = await page.locator(".workflow-chembl-target").first().innerText();
         assert.match(firstCandidate, /CHEMBL124/);
         assert.match(firstCandidate, /450 IC₅₀\/Kᵢ\/EC₅₀ records/);
-        assert.ok(firstCandidate.indexOf("Homo sapiens") !== -1,
-            "Human target records must rank above the mouse record.");
+        assert.ok(firstCandidate.includes("Homo sapiens"),
+            "The preferred human single-protein record should rank first.");
         assert.ok(apiRequests.some((item) => item.includes("target/search.json")),
             "The explicit search button should retrieve target candidates.");
 
-        await page.locator(".chembl-target-card").first().locator(".chembl-use-target").click();
+        await page.locator(".workflow-chembl-target").first().locator("button").click();
         assert.match(await page.locator("#chembl-selected-target").innerText(), /CHEMBL124/);
         assert.equal(await page.locator('input[name="chembl-endpoint"]:checked').count(), 3,
-            "IC50, Ki and EC50 should all be selectable and selected by default.");
+            "IC50, Ki and EC50 should all be selectable by default.");
 
         const downloadPromise = page.waitForEvent("download");
         await page.locator("#download-chembl-activities").click();
@@ -235,35 +262,10 @@ async function installMockRoutes(page) {
         assert.match(csv, /"CHEMBLASSAY1"/);
         assert.match(csv, /"CHEMBL112235"/);
         assert.match(await page.locator("#chembl-download-status").innerText(), /Downloaded 3 activity observations/);
-
-        await page.locator("#workflow-tab-2").click();
-        assert.equal(await page.locator("#workflow-panel-2").isVisible(), true);
-        assert.equal(await page.locator("#workflow-panel-1").isVisible(), false);
-        assert.match(await page.locator("#workflow-panel-2").innerText(), /Download 10 candidate structures/);
-        assert.match(await page.locator("#workflow-panel-2 a").first().getAttribute("href"), /rcsb\.org/);
-        await page.locator("#next-workflow-step").click();
-
-        assert.equal(await page.locator("#workflow-panel-3").isVisible(), true);
-        const visualCode = await page.locator("#pymol-overview-code").innerText();
-        assert.match(visualCode, /cartoon_transparency, 0\.35/);
-        assert.match(visualCode, /color cyan/);
-        assert.match(visualCode, /color salmon/);
-        assert.match(visualCode, /zoom ligand, 8/);
-        assert.equal(await page.locator("[data-copy]").count(), 3,
-            "The generated guide should provide copy actions for its code blocks.");
-        await page.locator("#workflow-panel-3 details.workflow-more").nth(1).locator("summary").click();
-        assert.match(await page.locator("#pymol-interactions-code").innerText(), /distance hbonds/);
-        assert.match(await page.locator("#pymol-interactions-code").innerText(), /dash_color, orange/);
         assert.deepEqual(pageErrors, [], "No JavaScript errors should occur while using the planner.");
 
-        await page.locator("#edit-workflow-answers").click();
-        await page.locator("#reset-workflow").click();
-        assert.equal(await page.locator("#workflow-results").isVisible(), false,
-            "Reset should clear generated results.");
-        assert.equal(await page.locator('input[name="target-choice"]:checked').count(), 0,
-            "Reset should clear answers.");
-
         // Catalogue smoke test: categories, all entries, and separate resource sections.
+
         const catalogueResponse = await page.goto(new URL("/tools.html", url).toString(), { waitUntil: "domcontentloaded" });
         assert.ok(catalogueResponse && catalogueResponse.ok(), "The catalogue page should load.");
         await page.locator(".catalogue-tool-card").first().waitFor();

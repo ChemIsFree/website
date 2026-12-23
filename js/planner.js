@@ -1,696 +1,592 @@
 (function () {
-    "use strict";
+  "use strict";
 
-    const form = document.getElementById("workflow-form");
-    const results = document.getElementById("workflow-results");
-    const feedback = document.getElementById("workflow-intake-feedback");
-    const targetPanel = document.getElementById("target-name-panel");
-    const targetInput = document.getElementById("planner-target");
-    let selectedChemblTargetRecord = null;
-    let targetLookupRequest = 0;
-    let activityDownloadInProgress = false;
+  const form = document.getElementById("workflow-form");
+  const results = document.getElementById("workflow-results");
+  const feedback = document.getElementById("workflow-intake-feedback");
+  const status = document.getElementById("workflow-selection-status");
+  const targetInput = document.getElementById("planner-target");
+  const data = window.CHEMISFREE_WORKFLOW_DATA;
+  const engine = window.ChemIsFreeWorkflowEngine;
+  let cataloguePromise = null;
+  let selectedChemblTarget = null;
+  let chemblDownloadBusy = false;
 
-    const objectiveTitles = {
-        "target-context": "Understand the target and binding site",
-        "ligand-landscape": "Analyze known ligands and SAR",
-        "hit-identification": "Find and prioritize hits",
-        "structure-based": "Dock compounds and review poses",
-        "interactions": "Analyze protein–ligand interactions",
-        "qsar": "Build QSAR or predictive models",
-        "analogues": "Design analogues",
-        "de-novo": "Explore molecular generation",
-        "admet": "Assess properties or ADMET",
-        "synthesis": "Plan synthesis"
-    };
-
-    const approachTitles = {
-        "ligand-based": "Ligand-based",
-        "structure-based": "Structure-based",
-        "mixed": "Mixed approach"
-    };
-
-    const interfaceTitles = {
-        "yes": "GUI-first",
-        "not-necessarily": "GUI and code"
-    };
-
-    const pymolOverview = [
-        "# Replace the filename with one of your downloaded structures.",
-        "load /path/to/your_structure.cif, complex",
-        "",
-        "hide everything",
-        "show cartoon, complex and polymer.protein",
-        "color cyan, complex and polymer.protein",
-        "set cartoon_transparency, 0.35, complex and polymer.protein",
-        "",
-        "# Start with organic non-solvent molecules. If several are selected,",
-        "# replace this with the exact ligand residue / chain / residue number.",
-        "select ligand, complex and organic and not solvent",
-        "show sticks, ligand",
-        "util.cbag ligand",
-        "color salmon, ligand and elem C",
-        "set valence, 1  # display ligand bond orders where the structure records them",
-        "",
-        "set stick_radius, 0.18",
-        "bg_color white",
-        "set ray_opaque_background, on",
-        "set antialias, 2",
-        "orient ligand",
-        "zoom ligand, 8"
-    ].join("\n");
-
-    const pymolInteractions = [
-        "# Assumes the 'complex' and 'ligand' selections from above exist.",
-        "",
-        "# 1) Candidate hydrogen bonds (blue dashed lines; geometry-based)",
-        "delete hbonds",
-        "distance hbonds, (complex and polymer.protein), ligand, 3.6, mode=2",
-        "set dash_color, marine, hbonds",
-        "set dash_width, 2",
-        "set dash_gap, 0.25",
-        "hide labels, hbonds",
-        "",
-        "# 2) Close protein-ligand carbon contacts (orange dashed lines).",
-        "# This is a proximity view, NOT a validated hydrophobic-interaction classifier.",
-        "delete close_cc",
-        "distance close_cc, (complex and polymer.protein and elem C), (ligand and elem C), 4.0, mode=0",
-        "set dash_color, orange, close_cc",
-        "set dash_width, 1.4",
-        "hide labels, close_cc",
-        "",
-        "# To remove either overlay later, run: delete hbonds",
-        "# or: delete close_cc",
-        "zoom ligand, 8"
-    ].join("\n");
-
-    function escapeHtml(value) {
-        return String(value === undefined || value === null ? "" : value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+  const codeExamples = {
+    "pocket-analysis": {
+      title: "Local command-line starting point",
+      note: "Run from a directory containing a prepared receptor_clean.pdb. Check the current P2Rank CLI syntax in its documentation before using it; pocket scores from the two programs are not directly comparable.",
+      code: "# Geometric pocket detection\nfpocket -f receptor_clean.pdb\n\n# P2Rank pocket prediction (after installation)\nprank predict -f receptor_clean.pdb\n\n# Inspect the pocket coordinates/residue lists in PyMOL or ChimeraX.\n# Compare predicted residues with known ligands and biology."
+    },
+    docking: {
+      title: "GNINA docking pilot",
+      note: "Replace the box centre and dimensions with values measured for your receptor. The 22 Å cube is only an example. Prepare PDBQT/ligand inputs using the current Meeko documentation, validate with redocking, and keep the seed/log.",
+      code: "# Example GNINA run; receptor_clean.pdb and ligand.sdf\n# must be chemically prepared and use a validated search box.\ngnina -r receptor_clean.pdb -l ligand.sdf \\\n  --center_x X --center_y Y --center_z Z \\\n  --size_x 22 --size_y 22 --size_z 22 \\\n  --exhaustiveness 16 --seed 42 \\\n  -o docking_poses.sdf --log docking.log\n\n# Keep the output pose file, log, receptor and exact command."
+    },
+    "interaction-analysis": {
+      title: "ProLIF batch-analysis starting point",
+      note: "This example assumes a prepared protein with verified chemistry and an SDF containing one selected pose per compound. Follow the current ProLIF tutorial for version-specific setup.",
+      code: "# Install in an isolated Python environment\npython -m pip install prolif MDAnalysis rdkit\n\n# Core workflow outline\nimport MDAnalysis as mda\nimport prolif as plf\n\nu = mda.Universe(\"receptor_with_hydrogens.pdb\")\nprotein = plf.Molecule.from_mda(u.select_atoms(\"protein\"))\nposes = plf.sdf_supplier(\"selected_poses.sdf\")\nfp = plf.Fingerprint()\nfp.run_from_iterable(poses, protein)\nfp.to_dataframe(index_col=\"Pose\").to_csv(\"interaction_fingerprints.csv\")"
+    },
+    "chemical-conversion": {
+      title: "Open Babel format conversion",
+      note: "Use a small test file first. Inspect stereochemistry, formal charges and disconnected fragments after conversion.",
+      code: "# SDF to SMILES (keeps title/record name where supported)\nobabel input.sdf -O output.smi\n\n# SMILES to SDF\nobabel input.smi -O output.sdf\n\n# Add explicit hydrogens only when the downstream method requires them\nobabel input.sdf -O output_with_hydrogens.sdf -h"
+    },
+    qsar: {
+      title: "QSAR dataset contract",
+      note: "Use one endpoint and a chemically meaningful split. This is a recommended data schema, not a complete model-training script.",
+      code: "# Minimum tidy input columns\ncompound_id,canonical_smiles,endpoint_value,endpoint_unit,assay_id,target_id,source\n\n# Before training:\n# 1. resolve structures and duplicates\n# 2. define censored-value policy\n# 3. group by Bemis-Murcko scaffold for the holdout split\n# 4. fit a baseline before tuning\n# 5. report MAE/RMSE, R2, applicability domain and uncertainty"
+    },
+    "molecular-dynamics": {
+      title: "GROMACS preparation outline",
+      note: "Exact filenames and force-field options depend on the chosen protein/ligand parameterisation. Do not copy commands into production without checking the current GROMACS manual and force-field compatibility.",
+      code: "# Topology generation after ligand/protein preparation\ngmx pdb2gmx -f complex_clean.pdb -o processed.gro -p topol.top\n\n# Define a periodic box (review box type and padding)\ngmx editconf -f processed.gro -o boxed.gro -c -d 1.0 -bt dodecahedron\n\n# Solvate using the water model compatible with your force field\ngmx solvate -cp boxed.gro -cs spc216.gro -o solvated.gro -p topol.top\n\n# Continue with ion addition, energy minimisation, NVT/NPT equilibration\n# and production only after reviewing the topology and parameter files."
+    },
+    "reagent-management": {
+      title: "Recommended inventory fields",
+      note: "Keep one stable internal ID per reagent. Verify custom-column import/export before making this your authoritative stock ledger.",
+      code: "internal_id,reagent_name,CAS,SMILES,supplier,catalogue_number,lot_batch,amount,unit,storage_location,expiry_retest_date,sds_reference\n\n# Keep the original spreadsheet as a dated backup.\n# Export CataList structure data to XLSX/SDF/SMILES for downstream use."
+    },
+    "workflow-automation": {
+      title: "Reproducibility manifest",
+      note: "Keep secrets and confidential chemistry out of public repositories. Pin software/container versions rather than relying on latest tags.",
+      code: "workflow_name,workflow_version,run_id,input_file,input_sha256,tool,tool_version,container,parameters,random_seed,output_file,output_sha256,run_date\n\n# Store logs, configuration files and a README next to the outputs.\n# Test the pipeline against a small known example before scaling."
     }
+  };
 
-    function selectedValue(name) {
-        const selected = form.querySelector('input[name="' + name + '"]:checked');
-        return selected ? selected.value : "";
+  function escapeHtml(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  function asArray(value) {
+    if (Array.isArray(value)) return value.filter(Boolean);
+    return value ? [value] : [];
+  }
+
+  function safeUrl(value) {
+    const candidate = asArray(value)[0];
+    if (!candidate) return "";
+    try {
+      const parsed = new URL(String(candidate));
+      return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+    } catch (error) {
+      return "";
     }
+  }
 
-    function selectedObjectives() {
-        return Array.from(form.querySelectorAll('input[name="objective"]:checked'))
-            .map(function (input) { return input.value; });
-    }
+  function externalLink(label, url) {
+    const safe = safeUrl(url);
+    return safe ? '<a href="' + escapeHtml(safe) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHtml(label) + ' ↗</a>' : "";
+  }
 
-    function queryLink(base, query) {
-        return base + encodeURIComponent(query || "");
-    }
-
-    function setQuestionState(elementId, text) {
-        const element = document.getElementById(elementId);
-        if (element) element.textContent = text;
-    }
-
-    function updateIntakeState() {
-        const targetChoice = selectedValue("target-choice");
-        targetPanel.hidden = targetChoice !== "yes";
-
-        setQuestionState("target-question-state",
-            targetChoice === "yes" ? (targetInput.value.trim() ? "Target entered" : "Add target name")
-                : targetChoice === "not-yet" ? "No target yet"
-                : targetChoice === "private" ? "Target not shared"
-                : "Not answered");
-
-        setQuestionState("approach-question-state",
-            approachTitles[selectedValue("approach")] || "Choose one");
-
-        setQuestionState("interface-question-state",
-            interfaceTitles[selectedValue("gui-only")] || "Choose one");
-
-        const count = selectedObjectives().length;
-        setQuestionState("objective-question-state", count ? count + " selected" : "Choose activities");
-
-        if (!feedback.hidden) {
-            feedback.hidden = true;
-            feedback.textContent = "";
+  async function loadCatalogue() {
+    if (!cataloguePromise) {
+      cataloguePromise = Promise.all([
+        fetch("data/tools.json", { cache: "no-cache" }),
+        fetch("data/featured_tools.json", { cache: "no-cache" })
+      ]).then(async function (responses) {
+        if (!responses[0].ok || !responses[1].ok) {
+          throw new Error("Catalogue metadata could not be loaded.");
         }
+        const payloads = await Promise.all(responses.map(function (response) { return response.json(); }));
+        return { tools: payloads[0], featured: payloads[1] };
+      });
+    }
+    return cataloguePromise;
+  }
+
+  function selectedObjectives() {
+    return Array.from(form.querySelectorAll('input[name="objective"]:checked'))
+      .map(function (input) { return input.value; });
+  }
+
+  function selectedAssets() {
+    return Array.from(form.querySelectorAll('input[name="asset"]:checked'))
+      .map(function (input) { return input.value; });
+  }
+
+  function selectedRadio(name) {
+    const selected = form.querySelector('input[name="' + name + '"]:checked');
+    return selected ? selected.value : "";
+  }
+
+  function updateSelectionStatus() {
+    const count = selectedObjectives().length;
+    status.textContent = count
+      ? count + " objective" + (count === 1 ? "" : "s") + " selected · " + selectedAssets().length + " existing asset" + (selectedAssets().length === 1 ? "" : "s")
+      : "No objectives selected yet.";
+    if (!feedback.hidden) {
+      feedback.hidden = true;
+      feedback.textContent = "";
+    }
+  }
+
+  function contextMessage(task, assets, approach) {
+    switch (task.id) {
+      case "bioactivity-data":
+        return assets.has("activity")
+          ? "You marked that bioactivity data already exists. Start with the import, quality-control and endpoint-curation steps; acquire additional records only where the dataset has a justified gap."
+          : "No activity dataset was marked as available. Begin with the target-linked acquisition route below and preserve the original measurements and assay provenance.";
+      case "compound-sourcing":
+        return assets.has("compounds")
+          ? "You already have compound structures. Use this stage to standardise, de-duplicate, verify identifiers and assemble the exact subset needed by downstream tools."
+          : "No compound structures were marked as available. Acquire a traceable set from the sources below before downstream modelling.";
+      case "protein-structure":
+        return assets.has("protein")
+          ? "A structure/model is already available. Validate its chain, construct, missing residues, cofactors, biological assembly and source before downloading another."
+          : "No protein structure was marked as available. Start with experimental structures, then use predicted models only where the experimental coverage is insufficient.";
+      case "pocket-analysis":
+        return assets.has("pocket")
+          ? "A pocket definition is already available. Re-check residue numbering, coordinate frame and alignment to the selected receptor before using it."
+          : "No pocket definition was marked as available. Use at least two complementary methods and inspect the predicted residues in the protein context.";
+      case "docking":
+        return assets.has("complex")
+          ? "A ligand-bound complex/pose is available. Use it to validate receptor preparation and define the docking box; redock the native ligand before screening."
+          : "No complex/pose was marked as available. Build and validate the receptor/ligand inputs before running a small pilot.";
+      case "interaction-analysis":
+        return assets.has("complex")
+          ? "Use the supplied complex/poses as the starting point. Verify which chain and ligand residue should be analysed."
+          : "The plan adds docking first so that an interaction analysis has a ligand-bound structure to inspect.";
+      case "molecular-dynamics":
+        return assets.has("complex")
+          ? "Use the existing complex as the starting point, but first verify chemical completeness and parameter compatibility."
+          : "The plan adds a docking/complex preparation stage first. MD should only begin after the complex and force-field model are reviewed.";
+      case "qsar":
+        return assets.has("activity")
+          ? "Your existing activity data can be used after endpoint-specific curation and leakage checks."
+          : "The plan adds target-linked activity acquisition first because QSAR needs measured response values, not docking scores.";
+      case "molecular-design":
+        return approach === "ligand-based"
+          ? "The selected ligand-based approach prioritises known chemistry, matched analogues and scaffold-aware generation."
+          : "The selected structure-based/mixed approach adds protein and pocket preparation unless you marked those inputs as available.";
+      case "nmr-analysis":
+        return assets.has("nmr-data")
+          ? "You already have NMR data. Preserve the raw acquisitions and use copies for processing and fitting."
+          : "No NMR files were marked as available. Confirm instrument format and experiment type before choosing a processor or fitting model.";
+      default:
+        return "";
+    }
+  }
+
+  function installationGuidance(tool) {
+    const methods = asArray(tool.installation).map(function (value) { return String(value).toLowerCase(); });
+    const interfaces = asArray(tool.interface).map(function (value) { return String(value).toLowerCase(); });
+    const catalogueType = String(tool.catalogue || "").toLowerCase();
+    if (interfaces.includes("web") || methods.includes("web")) {
+      if (catalogueType === "resource") return "Open the online database/resource. No desktop installation is required.";
+      return methods.some(function (method) { return method !== "web"; })
+        ? "Browser access is available; local installation is optional where the project supports it."
+        : "Browser-based service: open the official site. No local installation is required.";
+    }
+    if (catalogueType === "resource") return "Reference library/resource. Download data or install its package only as described by the provider.";
+    if (!methods.length) return "Installation method is not specified in the catalogue. Open the official repository/documentation and follow the current setup guide.";
+    const labels = methods.map(function (method) {
+      return ({ binary: "binary / installer", conda: "Conda", pip: "Python pip", source: "source build", docker: "Docker", notebook: "notebook" })[method] || method;
+    });
+    return "Catalogue installation routes: " + labels.join(" · ") + ". Follow the current official setup instructions for dependencies and platform support.";
+  }
+
+  function toolDownloadLine(tool) {
+    const interfaces = asArray(tool.interface).map(function (value) { return String(value).toLowerCase(); });
+    const methods = asArray(tool.installation).map(function (value) { return String(value).toLowerCase(); });
+    if (String(tool.id) === "catalist") return "Download the Windows executable from the official v1.0.0 release below. The published release currently lists a Windows .exe only.";
+    if (interfaces.includes("web") || methods.includes("web")) return "Open the official service link below and use its web interface; no local download is needed for the hosted workflow.";
+    if (methods.includes("binary")) return "Open the official project page or Releases and download the asset matching your operating system.";
+    if (methods.includes("conda") || methods.includes("pip")) return "Install using the listed package manager in a dedicated environment; use the official documentation for the exact package/version command.";
+    if (methods.includes("docker")) return "Use the project's official Docker instructions and pin the image/version before running.";
+    if (methods.includes("source")) return "Clone/download the official source repository and follow its current build instructions and dependency list.";
+    return "Use the official project link below to access the tool and check its current installation/access requirements.";
+  }
+
+  function renderToolCard(tool, task, index) {
+    const website = safeUrl(tool.website);
+    const repository = safeUrl(tool.repository);
+    const documentation = safeUrl(tool.documentation);
+    const interfaces = asArray(tool.interface).join(" / ") || "Not classified";
+    const access = asArray(tool.access).join(" · ") || (tool.source_available ? "Source available" : "");
+    const typeLabel = String(tool.catalogue || "").toLowerCase() === "resource" ? "Resource / library" : "Application";
+    let links = externalLink("Official site", website) + externalLink("Repository", repository) + externalLink("Documentation", documentation);
+    if (!links) links = '<span class="workflow-tool-unavailable">No verified external link is recorded in the catalogue.</span>';
+
+    let catalist = "";
+    if (task.id === "reagent-management" && tool.id === "catalist") {
+      catalist = '<div class="workflow-catalist-download"><a href="https://github.com/DionysisKampasis/CataList/releases/download/v1.0.0/CataList.exe" target="_blank" rel="noopener noreferrer">Download CataList.exe ↗</a>' +
+        '<a href="https://github.com/DionysisKampasis/CataList/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Release notes ↗</a>' +
+        '<a href="https://github.com/DionysisKampasis/CataList/blob/master/README.md" target="_blank" rel="noopener noreferrer">Import / export guide ↗</a></div>';
     }
 
-    function firstValidationIssue() {
-        const targetChoice = selectedValue("target-choice");
-        if (!targetChoice) return {
-            question: "question-target",
-            message: "Please answer Question 1: choose a target, continue without one, or keep it private.",
-            focus: 'input[name="target-choice"]'
+    return '<article class="workflow-tool-card' + (index === 0 ? " primary" : "") + '">' +
+      '<div class="workflow-tool-header"><strong>' + escapeHtml(tool.name || tool.id) + '</strong><span class="workflow-tool-rank">' +
+      (index === 0 ? "Preferred option" : "Alternative " + index) + '</span></div>' +
+      '<p class="workflow-tool-description">' + escapeHtml(tool.description || "See the official project page for the tool overview.") + '</p>' +
+      '<div class="workflow-tool-meta"><span>' + escapeHtml(typeLabel) + '</span><span>Interface: ' + escapeHtml(interfaces) + '</span>' +
+      (access ? '<span>' + escapeHtml(access) + '</span>' : "") + '</div>' +
+      '<div class="workflow-tool-actions">' + links + '</div>' +
+      '<p class="workflow-tool-install">' + escapeHtml(installationGuidance(tool)) + '</p>' +
+      '<span class="workflow-tool-download">' + escapeHtml(toolDownloadLine(tool)) + '</span>' + catalist +
+      '<p class="workflow-tool-download"><a href="tool.html?id=' + encodeURIComponent(tool.id) + '">Open ChemIsFree tool profile ↗</a></p>' +
+      '</article>';
+  }
+
+  function renderChemblFinder(target) {
+    return '<section class="workflow-chembl-finder" aria-label="ChEMBL target finder">' +
+      '<div class="workflow-chembl-finder-head"><div><strong>Optional: ChemIsFree ChEMBL target finder</strong>' +
+      '<p>Search target records, compare organism/type/activity-record counts and download selected IC₅₀, Kᵢ and EC₅₀ observations.</p></div>' +
+      '<button class="button button-secondary" type="button" id="chembl-target-search">Find target records</button></div>' +
+      '<p class="workflow-chembl-status" id="chembl-finder-status" role="status" aria-live="polite">' +
+      (target ? "Ready to search ChEMBL for " + escapeHtml(target) + ". Nothing is searched until you click the button." : "Enter a target name or gene symbol above, then select Find target records.") +
+      '</p><div class="workflow-chembl-results" id="chembl-target-results"></div>' +
+      '<div class="workflow-chembl-export" id="chembl-export-panel" hidden><p id="chembl-selected-target" class="workflow-chembl-status"></p>' +
+      '<div class="workflow-chembl-endpoints"><label><input type="checkbox" name="chembl-endpoint" value="IC50" checked> IC₅₀</label>' +
+      '<label><input type="checkbox" name="chembl-endpoint" value="Ki" checked> Kᵢ</label>' +
+      '<label><input type="checkbox" name="chembl-endpoint" value="EC50" checked> EC₅₀</label></div>' +
+      '<button class="button button-primary" type="button" id="download-chembl-activities">Download activity CSV</button>' +
+      '<p class="workflow-chembl-status" id="chembl-download-status" role="status" aria-live="polite">The export preserves assay/source fields and repeated observations.</p>' +
+      '</div></section>';
+  }
+
+  function contextNote(task, assets, approach) {
+    const message = contextMessage(task, assets, approach);
+    return message ? '<p class="workflow-context-note">' + escapeHtml(message) + '</p>' : "";
+  }
+
+  function renderCodeExample(task) {
+    const example = codeExamples[task.id];
+    if (!example) return "";
+    return '<details class="workflow-code-card"><summary class="workflow-code-head">' +
+      '<span>' + escapeHtml(example.title) + '</span></summary>' +
+      '<div class="workflow-code-head"><span>COMMAND / DATA TEMPLATE</span><button type="button" class="workflow-copy-code" data-copy-code="' + escapeHtml(task.id) + '">Copy</button></div>' +
+      '<pre><code id="workflow-code-' + escapeHtml(task.id) + '">' + escapeHtml(example.code) + '</code></pre>' +
+      '<p class="workflow-code-note">' + escapeHtml(example.note) + '</p></details>';
+  }
+
+  function renderTask(task, tools, featured, preference, assets, approach) {
+    const recommendations = engine.rankTools(task, tools, featured, preference);
+    const stepNumber = String(task.step).padStart(2, "0");
+    const statusMarkup = task.requested
+      ? '<span class="workflow-step-status">Selected objective</span>'
+      : '<span class="workflow-step-status auto">Added prerequisite</span>';
+    const toolMarkup = recommendations.length
+      ? recommendations.map(function (tool, index) { return renderToolCard(tool, task, index); }).join("")
+      : '<p class="workflow-tool-unavailable">No currently featured catalogue record matched this workflow. The procedural guidance remains available.</p>';
+    const steps = (task.steps || []).map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("");
+    const tips = (task.tips || []).map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("");
+    const outputs = (task.outputs || []).map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("");
+
+    return '<article class="workflow-step-card" data-task-id="' + escapeHtml(task.id) + '">' +
+      '<header class="workflow-step-top"><span class="workflow-step-number">' + stepNumber + '</span><div>' +
+      '<p class="workflow-step-group">' + escapeHtml(task.group || "Workflow") + '</p><h3 class="workflow-step-title">' + escapeHtml(task.title) + '</h3>' +
+      '<p class="workflow-step-summary">' + escapeHtml(task.summary) + '</p></div>' + statusMarkup + '</header>' +
+      (task.autoAdded ? '<p class="workflow-auto-reason">' + escapeHtml(task.reason) + '</p>' : "") +
+      '<div class="workflow-step-body"><div class="workflow-step-main">' +
+      '<h4 class="workflow-subheading">What to do</h4>' + contextNote(task, assets, approach) +
+      '<p class="workflow-input-note"><strong>Input:</strong> ' + escapeHtml(task.inputs || "") + '</p>' +
+      '<ol class="workflow-step-list">' + steps + '</ol>' +
+      (task.id === "bioactivity-data" ? renderChemblFinder(targetInput.value.trim()) : "") +
+      (renderCodeExample(task)) +
+      '<h4 class="workflow-subheading">Practical tips / quality checks</h4><ul class="workflow-tip-list">' + tips + '</ul>' +
+      '<h4 class="workflow-subheading">Expected outputs</h4><ul class="workflow-output-list">' + outputs + '</ul>' +
+      '</div><aside class="workflow-step-aside"><h4 class="workflow-subheading">Recommended featured tools</h4>' +
+      '<div class="workflow-tools">' + toolMarkup + '</div>' +
+      '<p class="workflow-quick-start"><strong>Start here:</strong> ' + escapeHtml(task.quickStart || "") + '</p>' +
+      '</aside></div></article>';
+  }
+
+  function renderPlan(plan, context, catalogue) {
+    const requested = plan.filter(function (task) { return task.requested; }).length;
+    const automatic = plan.length - requested;
+    const assetLabels = data.assets.filter(function (asset) { return context.assets.includes(asset.id); })
+      .map(function (asset) { return asset.label; });
+    const target = context.target || "Not specified";
+    const species = context.species || "Not specified";
+    const preferenceLabel = ({ "gui-first": "GUI / web first", balanced: "Balanced", "code-first": "Code first" })[context.preference] || "Balanced";
+    const approachLabel = ({ "ligand-based": "Ligand-based", "structure-based": "Structure-based", mixed: "Mixed" })[context.approach] || "Mixed";
+
+    const tasksHtml = plan.map(function (task) {
+      return renderTask(task, catalogue.tools, catalogue.featured, context.preference, new Set(context.assets), context.approach);
+    }).join("");
+
+    results.innerHTML = '<div class="workflow-results-heading"><div><p class="eyebrow">02 / GENERATED WORKFLOW</p>' +
+      '<h2>Your project,<br>step by step.</h2></div><div class="workflow-summary">' +
+      '<div class="workflow-summary-item"><strong>Target / context</strong><span>' + escapeHtml(target) + '</span></div>' +
+      '<div class="workflow-summary-item"><strong>Organism</strong><span>' + escapeHtml(species) + '</span></div>' +
+      '<div class="workflow-summary-item"><strong>Approach</strong><span>' + escapeHtml(approachLabel) + '</span></div>' +
+      '<div class="workflow-summary-item"><strong>Tool preference</strong><span>' + escapeHtml(preferenceLabel) + '</span></div>' +
+      '<div class="workflow-summary-item"><strong>Selected objectives</strong><span>' + requested + '</span></div>' +
+      '<div class="workflow-summary-item"><strong>Existing inputs</strong><span>' + escapeHtml(assetLabels.join(", ") || "None marked") + '</span></div>' +
+      '</div></div>' +
+      '<p class="workflow-plan-note"><strong>' + plan.length + ' workflow stages generated.</strong> ' +
+      requested + ' selected objective' + (requested === 1 ? "" : "s") + ' and ' + automatic + ' automatically added prerequisite' + (automatic === 1 ? "" : "s") +
+      '. The plan is ordered to minimise backtracking. Each tool card uses the live featured catalogue metadata for official links, interface and installation route.</p>' +
+      '<div class="workflow-plan">' + tasksHtml + '</div>' +
+      '<div class="workflow-form-footer"><p>Review every structure, model assumption and experimental protocol before use.</p>' +
+      '<div><button type="button" class="workflow-reset-button" id="edit-workflow-answers">← Edit selections</button>' +
+      '<a class="button button-secondary" href="tools.html">Explore all tools ↗</a></div></div>';
+
+    results.hidden = false;
+    wireChemblFinder();
+    wireCodeButtons();
+  }
+
+  async function fetchChemblJson(url, timeoutMs) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(function () { controller.abort(); }, timeoutMs || 10000);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error("ChEMBL returned HTTP " + response.status);
+      return await response.json();
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function sortTargets(records) {
+    const preferred = (document.getElementById("planner-species").value || "").trim().toLowerCase();
+    return records.slice().sort(function (a, b) {
+      const aPreferred = preferred && String(a.organism || "").toLowerCase() === preferred;
+      const bPreferred = preferred && String(b.organism || "").toLowerCase() === preferred;
+      if (aPreferred !== bPreferred) return aPreferred ? -1 : 1;
+      const aHuman = String(a.organism || "").toLowerCase() === "homo sapiens";
+      const bHuman = String(b.organism || "").toLowerCase() === "homo sapiens";
+      if (aHuman !== bHuman) return aHuman ? -1 : 1;
+      const aSingle = String(a.targetType || "").toUpperCase() === "SINGLE PROTEIN";
+      const bSingle = String(b.targetType || "").toUpperCase() === "SINGLE PROTEIN";
+      if (aSingle !== bSingle) return aSingle ? -1 : 1;
+      return (b.activityCount || -1) - (a.activityCount || -1) || a.searchOrder - b.searchOrder;
+    });
+  }
+
+  async function countActivities(targetId) {
+    const params = new URLSearchParams({
+      target_chembl_id: targetId, standard_type__in: "IC50,Ki,EC50",
+      standard_value__isnull: "false", limit: "1", only: "activity_id"
+    });
+    const json = await fetchChemblJson("https://www.ebi.ac.uk/chembl/api/data/activity.json?" + params, 7000);
+    return Number(json.page_meta && json.page_meta.total_count || 0);
+  }
+
+  async function searchChemblTargets() {
+    const button = document.getElementById("chembl-target-search");
+    const statusEl = document.getElementById("chembl-finder-status");
+    const list = document.getElementById("chembl-target-results");
+    const exportPanel = document.getElementById("chembl-export-panel");
+    const query = targetInput.value.trim();
+    if (!query) {
+      statusEl.textContent = "Enter a target/gene in the Project context section before searching.";
+      return;
+    }
+    selectedChemblTarget = null;
+    exportPanel.hidden = true;
+    list.replaceChildren();
+    button.disabled = true;
+    statusEl.textContent = "Searching ChEMBL target records…";
+    try {
+      const params = new URLSearchParams({ q: query, limit: "20" });
+      const json = await fetchChemblJson("https://www.ebi.ac.uk/chembl/api/data/target/search.json?" + params, 10000);
+      const records = Array.isArray(json.targets) ? json.targets
+        : (Array.isArray(json.target_search_results) ? json.target_search_results : []);
+      const seen = new Set();
+      const candidates = records.map(function (record, index) {
+        const id = String(record.target_chembl_id || "");
+        return {
+          id: id, name: String(record.pref_name || "Unnamed target"),
+          organism: String(record.organism || ""), targetType: String(record.target_type || ""),
+          activityCount: null, searchOrder: index
         };
-        if (targetChoice === "yes" && !targetInput.value.trim()) return {
-            question: "question-target",
-            message: "Enter a target name or gene symbol, or choose “Not yet” / “Rather not say”.",
-            focus: "#planner-target"
-        };
-        if (!selectedValue("approach")) return {
-            question: "question-approach",
-            message: "Please answer Question 2: choose your preferred approach.",
-            focus: 'input[name="approach"]'
-        };
-        if (!selectedValue("gui-only")) return {
-            question: "question-interface",
-            message: "Please answer Question 3: choose your interface preference.",
-            focus: 'input[name="gui-only"]'
-        };
-        if (!selectedObjectives().length) return {
-            question: "question-objectives",
-            message: "Please answer Question 4: select at least one objective.",
-            focus: 'input[name="objective"]'
-        };
-        return null;
-    }
-
-    function showValidation(issue) {
-        feedback.textContent = issue.message;
-        feedback.hidden = false;
-        const question = document.getElementById(issue.question);
-        if (question) {
-            question.open = true;
-            question.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        window.setTimeout(function () {
-            const target = document.querySelector(issue.focus);
-            if (target) target.focus({ preventScroll: true });
-            feedback.focus({ preventScroll: true });
-        }, 0);
-    }
-
-    function toolLink(label, url, note) {
-        return '<a class="workflow-tool-link" href="' + escapeHtml(url) +
-            '" target="_blank" rel="noopener noreferrer"><strong>' + escapeHtml(label) +
-            ' ↗</strong>' + (note ? '<small>' + escapeHtml(note) + '</small>' : '') + '</a>';
-    }
-
-    function codeBlock(id, code, buttonLabel) {
-        return '<div class="workflow-code-wrap"><div class="workflow-code-top"><span>' +
-            escapeHtml(buttonLabel) + '</span><button type="button" class="copy-code-button" data-copy="' +
-            escapeHtml(id) + '">Copy code</button></div><pre><code id="' + escapeHtml(id) + '">' +
-            escapeHtml(code) + '</code></pre><p class="copy-code-status" aria-live="polite"></p></div>';
-    }
-
-    async function fetchChemblJson(url, timeoutMs) {
-        const controller = new AbortController();
-        const timeout = window.setTimeout(function () { controller.abort(); }, timeoutMs || 7000);
-        try {
-            const response = await fetch(url, { signal: controller.signal });
-            if (!response.ok) throw new Error("ChEMBL request failed (HTTP " + response.status + ").");
-            return await response.json();
-        } finally {
-            window.clearTimeout(timeout);
-        }
-    }
-
-    function isHumanTarget(target) {
-        return String(target.organism || "").trim().toLowerCase() === "homo sapiens";
-    }
-
-    function isSingleProteinTarget(target) {
-        return String(target.targetType || "").trim().toUpperCase() === "SINGLE PROTEIN";
-    }
-
-    function sortChemblTargets(targets) {
-        return targets.slice().sort(function (a, b) {
-            if (isHumanTarget(a) !== isHumanTarget(b)) return isHumanTarget(a) ? -1 : 1;
-            if (isSingleProteinTarget(a) !== isSingleProteinTarget(b)) return isSingleProteinTarget(a) ? -1 : 1;
-            const aCount = Number.isFinite(a.activityCount) ? a.activityCount : -1;
-            const bCount = Number.isFinite(b.activityCount) ? b.activityCount : -1;
-            if (aCount !== bCount) return bCount - aCount;
-            return a.searchOrder - b.searchOrder;
+      }).filter(function (record) {
+        if (!/^CHEMBL\d+$/i.test(record.id) || seen.has(record.id)) return false;
+        seen.add(record.id);
+        return true;
+      });
+      if (!candidates.length) {
+        statusEl.textContent = "No ChEMBL target records matched. Check the spelling or use the official ChEMBL search link.";
+        return;
+      }
+      statusEl.textContent = "Found " + candidates.length + " possible target records. Checking activity-record counts…";
+      await Promise.all(candidates.map(async function (candidate) {
+        try { candidate.activityCount = await countActivities(candidate.id); }
+        catch (error) { candidate.activityCount = -1; }
+      }));
+      const ranked = sortTargets(candidates).slice(0, 10);
+      list.innerHTML = ranked.map(function (record) {
+        return '<article class="workflow-chembl-target"><div><strong>' + escapeHtml(record.name) + '</strong>' +
+          '<small>' + escapeHtml(record.id + " · " + (record.organism || "organism unknown") + " · " + (record.targetType || "type unknown") +
+          " · " + (record.activityCount >= 0 ? record.activityCount.toLocaleString() + " IC₅₀/Kᵢ/EC₅₀ records" : "count unavailable")) +
+          '</small></div><button type="button" data-chembl-target="' + escapeHtml(record.id) + '">Use this target</button></article>';
+      }).join("");
+      list.querySelectorAll("[data-chembl-target]").forEach(function (item) {
+        item.addEventListener("click", function () {
+          selectedChemblTarget = ranked.find(function (record) { return record.id === item.dataset.chemblTarget; });
+          document.getElementById("chembl-export-panel").hidden = false;
+          document.getElementById("chembl-selected-target").textContent =
+            selectedChemblTarget.name + " (" + selectedChemblTarget.id + "), " +
+            selectedChemblTarget.organism + " · " + selectedChemblTarget.activityCount + " activity records";
+          document.getElementById("chembl-download-status").textContent = "Choose one or more endpoints and export the original observations.";
         });
+      });
+      statusEl.textContent = "Showing " + ranked.length + " ranked matches. Preferred organism and single-protein records are prioritised; activity counts are measurements, not unique compounds.";
+    } catch (error) {
+      statusEl.textContent = "ChEMBL could not be reached in this browser session. Open the official ChEMBL link above or use DataWarrior's built-in database search.";
+    } finally {
+      button.disabled = false;
     }
+  }
 
-    async function countChemblActivities(target) {
+  function csvCell(value) {
+    const text = value === undefined || value === null ? "" : String(value);
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  async function downloadChemblActivities() {
+    if (!selectedChemblTarget || chemblDownloadBusy) return;
+    const endpoints = Array.from(document.querySelectorAll('input[name="chembl-endpoint"]:checked')).map(function (item) { return item.value; });
+    const statusEl = document.getElementById("chembl-download-status");
+    if (!endpoints.length) {
+      statusEl.textContent = "Select at least one endpoint.";
+      return;
+    }
+    chemblDownloadBusy = true;
+    const button = document.getElementById("download-chembl-activities");
+    button.disabled = true;
+    try {
+      const target = selectedChemblTarget;
+      const columns = ["activity_id","target_chembl_id","target_organism","molecule_chembl_id","standard_type",
+        "standard_relation","standard_value","standard_units","pchembl_value","assay_chembl_id","assay_type",
+        "assay_description","data_validity_comment","potential_duplicate","document_chembl_id","bao_label","src_id"];
+      const pageSize = 1000;
+      const maxRows = 50000;
+      let offset = 0;
+      let total = 0;
+      let rows = [];
+      while (offset < maxRows) {
         const params = new URLSearchParams({
-            target_chembl_id: target.id,
-            standard_type__in: "IC50,Ki,EC50",
-            standard_value__isnull: "false",
-            limit: "1",
-            only: "activity_id"
+          target_chembl_id: target.id, standard_type__in: endpoints.join(","),
+          limit: String(pageSize), offset: String(offset), only: columns.join(",")
         });
-        const payload = await fetchChemblJson(
-            "https://www.ebi.ac.uk/chembl/api/data/activity.json?" + params.toString(), 6000);
-        if (payload.page_meta && payload.page_meta.total_count !== undefined) {
-            return Number(payload.page_meta.total_count);
-        }
-        return Array.isArray(payload.activities) ? payload.activities.length : null;
+        const json = await fetchChemblJson("https://www.ebi.ac.uk/chembl/api/data/activity.json?" + params, 16000);
+        const page = Array.isArray(json.activities) ? json.activities : [];
+        total = Number(json.page_meta && json.page_meta.total_count || total || page.length);
+        rows = rows.concat(page);
+        statusEl.textContent = "Downloading activity data: " + rows.length.toLocaleString() + " / " + Math.min(total || rows.length, maxRows).toLocaleString();
+        if (!page.length || page.length < pageSize || rows.length >= total || rows.length >= maxRows) break;
+        offset += pageSize;
+      }
+      if (!rows.length) {
+        statusEl.textContent = "No activity records were returned for this target and endpoint selection.";
+        return;
+      }
+      const csv = [columns.map(csvCell).join(",")].concat(rows.map(function (row) {
+        return columns.map(function (column) { return csvCell(row[column]); }).join(",");
+      })).join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = target.id + "_" + endpoints.join("_") + "_activities.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      statusEl.textContent = "Downloaded " + rows.length.toLocaleString() + " activity observations. " +
+        (total > rows.length ? "Browser limit reached; use DataWarrior/ChEMBL export for the complete set. " : "") +
+        "Repeated measurements and assay/source metadata are preserved.";
+    } catch (error) {
+      statusEl.textContent = "The ChEMBL export failed. Retry or use the official ChEMBL/DataWarrior export route.";
+    } finally {
+      chemblDownloadBusy = false;
+      button.disabled = false;
     }
+  }
 
-    function renderChemblTargetCandidates(targets) {
-        const list = document.getElementById("chembl-target-results");
-        if (!list) return;
-        list.innerHTML = targets.map(function (target) {
-            const organism = target.organism || "Organism not reported";
-            const type = target.targetType || "Target type not reported";
-            const count = Number.isFinite(target.activityCount)
-                ? target.activityCount.toLocaleString() + " IC₅₀/Kᵢ/EC₅₀ records"
-                : "Activity count unavailable";
-            const humanTag = isHumanTarget(target)
-                ? '<span class="chembl-target-badge">Homo sapiens</span>' : "";
-            const proteinTag = isSingleProteinTarget(target)
-                ? '<span class="chembl-target-badge">Single protein</span>' : "";
-            return '<article class="chembl-target-card">' +
-                '<div class="chembl-target-card-copy"><strong>' + escapeHtml(target.name) + '</strong>' +
-                '<small>' + escapeHtml(target.id) + ' · ' + escapeHtml(organism) + ' · ' + escapeHtml(type) + '</small>' +
-                '<div class="chembl-target-badges">' + humanTag + proteinTag + '</div>' +
-                '<small class="chembl-target-count">' + escapeHtml(count) + '</small></div>' +
-                '<button type="button" class="chembl-use-target" data-target-id="' + escapeHtml(target.id) + '">Use target</button>' +
-                '</article>';
-        }).join("");
+  function wireChemblFinder() {
+    const searchButton = document.getElementById("chembl-target-search");
+    const downloadButton = document.getElementById("download-chembl-activities");
+    if (searchButton) searchButton.addEventListener("click", searchChemblTargets);
+    if (downloadButton) downloadButton.addEventListener("click", downloadChemblActivities);
+  }
 
-        list.querySelectorAll(".chembl-use-target").forEach(function (button) {
-            button.addEventListener("click", function () {
-                const target = targets.find(function (item) {
-                    return item.id === button.getAttribute("data-target-id");
-                });
-                if (!target) return;
-                selectedChemblTargetRecord = target;
-                const panel = document.getElementById("chembl-export-panel");
-                const selected = document.getElementById("chembl-selected-target");
-                const status = document.getElementById("chembl-download-status");
-                if (panel) panel.hidden = false;
-                if (selected) {
-                    selected.textContent = target.name + " (" + target.id + ") · " +
-                        (target.organism || "organism unknown") + " · " +
-                        (Number.isFinite(target.activityCount)
-                            ? target.activityCount.toLocaleString() + " qualifying activity records"
-                            : "activity record count unavailable");
-                }
-                if (status) status.textContent = "Choose one or more endpoints. The download keeps their original endpoint labels and assay metadata.";
-            });
-        });
-    }
-
-    async function searchChemblTargets() {
-        const input = document.getElementById("planner-target");
-        const button = document.getElementById("chembl-target-search");
-        const status = document.getElementById("chembl-finder-status");
-        const resultsList = document.getElementById("chembl-target-results");
-        const exportPanel = document.getElementById("chembl-export-panel");
-        const query = input ? input.value.trim() : "";
-        const requestId = ++targetLookupRequest;
-
-        if (!query) {
-            if (status) status.textContent = "Enter a target name or gene symbol in Question 1 first.";
-            return;
-        }
-        selectedChemblTargetRecord = null;
-        if (exportPanel) exportPanel.hidden = true;
-        if (resultsList) resultsList.replaceChildren();
-        if (button) button.disabled = true;
-        if (status) status.textContent = "Searching ChEMBL once for target records…";
+  function wireCodeButtons() {
+    results.querySelectorAll("[data-copy-code]").forEach(function (button) {
+      button.addEventListener("click", async function () {
+        const id = button.getAttribute("data-copy-code");
+        const element = document.getElementById("workflow-code-" + id);
+        if (!element) return;
         try {
-            const params = new URLSearchParams({ q: query, limit: "20" });
-            const payload = await fetchChemblJson(
-                "https://www.ebi.ac.uk/chembl/api/data/target/search.json?" + params.toString(), 9000);
-            if (requestId !== targetLookupRequest) return;
-            const records = Array.isArray(payload.targets) ? payload.targets
-                : Array.isArray(payload.target_search_results) ? payload.target_search_results : [];
-            const seen = new Set();
-            const candidates = records.map(function (record, index) {
-                return {
-                    id: String(record.target_chembl_id || record.chembl_id || ""),
-                    name: String(record.pref_name || record.target_name || record.name || "Unnamed target"),
-                    organism: String(record.organism || record.target_organism || ""),
-                    targetType: String(record.target_type || record.target_type_description || ""),
-                    activityCount: null,
-                    searchOrder: index
-                };
-            }).filter(function (target) {
-                if (!/^CHEMBL\d+$/i.test(target.id) || seen.has(target.id)) return false;
-                seen.add(target.id);
-                return true;
-            });
-
-            if (!candidates.length) {
-                if (status) status.textContent =
-                    "ChEMBL returned no target records for this query. Check the spelling or use the DataWarrior / official ChEMBL route above.";
-                return;
-            }
-
-            const provisional = sortChemblTargets(candidates).slice(0, 10);
-            renderChemblTargetCandidates(provisional);
-            if (status) status.textContent = "Found " + candidates.length +
-                " matching target records. Checking activity-record counts so data-rich human single-protein targets can rank first.";
-
-            // Rank by counts across every returned candidate, not only the
-            // search endpoint's first few records. Results are capped at 20
-            // candidates, and counts are requested concurrently.
-            const countResults = await Promise.all(candidates.map(async function (target) {
-                try {
-                    target.activityCount = await countChemblActivities(target);
-                } catch (error) {
-                    target.activityCount = null;
-                }
-                return target;
-            }));
-            if (requestId !== targetLookupRequest) return;
-            const sorted = sortChemblTargets(countResults).slice(0, 10);
-            renderChemblTargetCandidates(sorted);
-            const counted = countResults.filter(function (target) { return Number.isFinite(target.activityCount); }).length;
-            if (status) status.textContent = "Showing the top " + sorted.length + " of " + countResults.length +
-                " matches, ranked by Homo sapiens first, then single-protein target type, then IC₅₀/Kᵢ/EC₅₀ activity-record count. Counts are measurements, not unique compounds." +
-                (counted < countResults.length ? " Some counts could not be retrieved; those records are marked unavailable." : "");
+          await navigator.clipboard.writeText(element.textContent);
+          button.textContent = "Copied";
         } catch (error) {
-            if (requestId !== targetLookupRequest) return;
-            if (status) status.textContent =
-                "The ChemIsFree lookup could not reach ChEMBL in this browser session. Use DataWarrior's Databases → Search ChEMBL database or open ChEMBL directly above.";
-            if (resultsList) resultsList.replaceChildren();
-        } finally {
-            if (button && requestId === targetLookupRequest) button.disabled = false;
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = "Select to copy";
         }
-    }
-
-    function csvCell(value) {
-        const text = value === undefined || value === null ? "" : String(value);
-        return '"' + text.replace(/"/g, '""') + '"';
-    }
-
-    function triggerCsvDownload(rows, targetId, endpoints, truncated, totalAvailable) {
-        const columns = [
-            "activity_id", "target_chembl_id", "target_organism", "molecule_chembl_id",
-            "standard_type", "standard_relation", "standard_value", "standard_units", "pchembl_value",
-            "assay_chembl_id", "assay_type", "assay_description", "data_validity_comment",
-            "potential_duplicate", "document_chembl_id", "bao_label", "src_id"
-        ];
-        const lines = [columns.map(csvCell).join(",")];
-        rows.forEach(function (row) {
-            lines.push(columns.map(function (column) { return csvCell(row[column]); }).join(","));
-        });
-        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = targetId + "_" + endpoints.join("_") + "_activities.csv";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-        const status = document.getElementById("chembl-download-status");
-        if (status) status.textContent = "Downloaded " + rows.length.toLocaleString() +
-            " activity observations for " + endpoints.join(", ") + ". " +
-            (truncated ? "ChEMBL reports " + Number(totalAvailable).toLocaleString() +
-                " total; the browser safety limit was reached, so use DataWarrior for the complete dataset." :
-                "All observations reported by this query were included. The CSV preserves repeated measurements and assay/source fields.");
-    }
-
-    async function downloadChemblActivities() {
-        if (!selectedChemblTargetRecord || activityDownloadInProgress) return;
-        const endpoints = Array.from(document.querySelectorAll('#chembl-export-panel input[name="chembl-endpoint"]:checked'))
-            .map(function (input) { return input.value; });
-        const status = document.getElementById("chembl-download-status");
-        const button = document.getElementById("download-chembl-activities");
-        if (!endpoints.length) {
-            if (status) status.textContent = "Select at least one endpoint.";
-            return;
-        }
-
-        activityDownloadInProgress = true;
-        if (button) button.disabled = true;
-        try {
-            const target = selectedChemblTargetRecord;
-            const pageSize = 1000;
-            const maxRows = 50000;
-            const fields = [
-                "activity_id", "molecule_chembl_id", "standard_type", "standard_relation",
-                "standard_value", "standard_units", "pchembl_value", "assay_chembl_id",
-                "assay_type", "assay_description", "data_validity_comment", "potential_duplicate",
-                "document_chembl_id", "bao_label", "src_id", "target_chembl_id", "target_organism"
-            ].join(",");
-            async function getPage(offset) {
-                const params = new URLSearchParams({
-                    target_chembl_id: target.id,
-                    standard_type__in: endpoints.join(","),
-                    limit: String(pageSize),
-                    offset: String(offset),
-                    only: fields
-                });
-                const payload = await fetchChemblJson(
-                    "https://www.ebi.ac.uk/chembl/api/data/activity.json?" + params.toString(), 14000);
-                return {
-                    rows: Array.isArray(payload.activities) ? payload.activities : [],
-                    total: Number(payload.page_meta && payload.page_meta.total_count !== undefined
-                        ? payload.page_meta.total_count : 0)
-                };
-            }
-
-            if (status) status.textContent = "Retrieving selected activity endpoints from ChEMBL…";
-            const first = await getPage(0);
-            const totalAvailable = first.total || first.rows.length;
-            const targetRows = Math.min(totalAvailable, maxRows);
-            let rows = first.rows.slice(0, targetRows);
-            const offsets = [];
-            for (let offset = pageSize; offset < targetRows; offset += pageSize) offsets.push(offset);
-
-            for (let i = 0; i < offsets.length; i += 4) {
-                const batch = offsets.slice(i, i + 4);
-                const pages = await Promise.all(batch.map(getPage));
-                pages.forEach(function (page) { rows.push.apply(rows, page.rows); });
-                if (status) status.textContent = "Retrieving ChEMBL data… " +
-                    Math.min(rows.length, targetRows).toLocaleString() + " of " + targetRows.toLocaleString() + " records.";
-            }
-
-            rows = rows.slice(0, targetRows);
-            if (!rows.length) {
-                if (status) status.textContent = "No activity observations were returned for the selected target and endpoints. This is not proof that the target has no active compounds.";
-                return;
-            }
-            triggerCsvDownload(rows, target.id, endpoints, totalAvailable > rows.length, totalAvailable);
-        } catch (error) {
-            if (status) status.textContent =
-                "The activity export failed before all records were retrieved. Try again or use DataWarrior for the full target dataset.";
-        } finally {
-            activityDownloadInProgress = false;
-            if (button) button.disabled = false;
-        }
-    }
-
-    function wireChemblFinder() {
-        const searchButton = document.getElementById("chembl-target-search");
-        const downloadButton = document.getElementById("download-chembl-activities");
-        if (searchButton) searchButton.addEventListener("click", searchChemblTargets);
-        if (downloadButton) downloadButton.addEventListener("click", downloadChemblActivities);
-    }
-
-    function renderWorkflow() {
-        const targetChoice = selectedValue("target-choice");
-        const target = targetChoice === "yes" ? targetInput.value.trim() : "";
-        const targetLabel = target || (targetChoice === "private" ? "Target not disclosed" :
-            targetChoice === "not-yet" ? "Target not selected yet" : "Target not specified");
-        const chemblUrl = target
-            ? queryLink("https://www.ebi.ac.uk/chembl/web_components/search_results/", target)
-            : "https://www.ebi.ac.uk/chembl/";
-        const pdbUrl = target
-            ? queryLink("https://www.rcsb.org/search?query=", target)
-            : "https://www.rcsb.org/";
-        const approach = approachTitles[selectedValue("approach")];
-        const interfaceChoice = interfaceTitles[selectedValue("gui-only")];
-        const objectives = selectedObjectives().map(function (id) { return objectiveTitles[id] || id; });
-        const objectivesMarkup = objectives.map(function (item) {
-            return '<span class="workflow-summary-chip">' + escapeHtml(item) + '</span>';
-        }).join("");
-
-        results.innerHTML =
-            '<div class="planner-results-heading">' +
-                '<div><p class="eyebrow">02 / YOUR STARTING WORKFLOW</p>' +
-                '<h2>A clear route<br>in three steps.</h2></div>' +
-                '<div class="workflow-summary"><p><strong>Target</strong><span>' + escapeHtml(targetLabel) + '</span></p>' +
-                    '<p><strong>Approach</strong><span>' + escapeHtml(approach) + '</span></p>' +
-                    '<p><strong>Interface</strong><span>' + escapeHtml(interfaceChoice) + '</span></p>' +
-                    '<div class="workflow-summary-objectives"><strong>Your focus</strong><div>' + objectivesMarkup + '</div></div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="workflow-stepper" role="tablist" aria-label="Workflow steps">' +
-                '<button type="button" class="workflow-step-tab is-active" role="tab" id="workflow-tab-1" aria-selected="true" aria-controls="workflow-panel-1" data-step-tab="0"><span>01</span><strong>Bioactivity data</strong><small>Find the measurements</small></button>' +
-                '<button type="button" class="workflow-step-tab" role="tab" id="workflow-tab-2" aria-selected="false" aria-controls="workflow-panel-2" tabindex="-1" data-step-tab="1"><span>02</span><strong>Protein structures</strong><small>Download a shortlist</small></button>' +
-                '<button type="button" class="workflow-step-tab" role="tab" id="workflow-tab-3" aria-selected="false" aria-controls="workflow-panel-3" tabindex="-1" data-step-tab="2"><span>03</span><strong>Visualise in PyMOL</strong><small>See protein and ligand</small></button>' +
-            '</div>' +
-            '<div class="workflow-tab-panels">' +
-                '<section id="workflow-panel-1" class="workflow-tab-panel" role="tabpanel" aria-labelledby="workflow-tab-1" data-step-panel="0">' +
-                    '<div class="workflow-panel-heading"><span class="workflow-step-kicker">STEP 01 / DATA</span><h3>Collect bioactivity data</h3><p>Get the full set first; compare like with like afterwards.</p></div>' +
-                    '<div class="workflow-tools-row">' +
-                        toolLink("Download DataWarrior", "https://openmolecules.org/datawarrior/download.html", "Desktop chemical-data analysis") +
-                        toolLink("Browse ChEMBL", chemblUrl, "Open the official database in your browser") +
-                    '</div>' +
-                    '<div class="chembl-finder">' +
-                        '<div class="chembl-finder-heading"><div><strong>Or use the ChemIsFree activity finder</strong><p>Search once, rank human single-protein targets first, compare available IC₅₀/Kᵢ/EC₅₀ records, then export the selected measurements.</p></div>' +
-                        '<button type="button" class="button button-secondary" id="chembl-target-search">Find target records</button></div>' +
-                        '<p id="chembl-finder-status" class="chembl-finder-status" role="status" aria-live="polite">Enter a target above and select Find target records. Nothing is searched while you type.</p>' +
-                        '<div id="chembl-target-results" class="chembl-target-results"></div>' +
-                        '<div id="chembl-export-panel" class="chembl-export-panel" hidden>' +
-                            '<p id="chembl-selected-target" class="chembl-selected-target"></p>' +
-                            '<fieldset class="chembl-endpoint-options"><legend>Activity endpoints to include</legend>' +
-                                '<label><input type="checkbox" name="chembl-endpoint" value="IC50" checked> IC₅₀</label>' +
-                                '<label><input type="checkbox" name="chembl-endpoint" value="Ki" checked> Kᵢ</label>' +
-                                '<label><input type="checkbox" name="chembl-endpoint" value="EC50" checked> EC₅₀</label>' +
-                            '</fieldset>' +
-                            '<button type="button" class="button button-primary" id="download-chembl-activities">Download activity CSV</button>' +
-                            '<p id="chembl-download-status" class="chembl-finder-status" role="status" aria-live="polite"></p>' +
-                            '<p class="planner-field-help">The CSV preserves each observation and assay/source metadata. It uses ChEMBL molecule IDs rather than embedding structure files; DataWarrior is the easier route when you need the chemical structures alongside every record.</p>' +
-                        '</div>' +
-                    '</div>' +
-                    '<ol class="workflow-short-list">' +
-                        '<li>In DataWarrior, choose <strong>Databases → Search ChEMBL database</strong> and enter the target name or gene symbol.</li>' +
-                        '<li>Check the exact target record. Prioritise <strong>Homo sapiens</strong> and the relevant single-protein target; among correct matches, compare how many usable activity records are available.</li>' +
-                        '<li>Retrieve the endpoint types you need: <strong>IC₅₀, Kᵢ and/or EC₅₀</strong>. Keep each endpoint labelled separately; they are not interchangeable.</li>' +
-                        '<li>Export the results with compound structures/SMILES, values, units, relations, assay IDs and source references. Keep an untouched original export.</li>' +
-                    '</ol>' +
-                    '<details class="workflow-more"><summary>What to check before analysing the data</summary><p>Keep the target ID, species, target type, assay context, units and source for each measurement. Do not silently merge repeated measurements or convert censored relations such as &lt; and &gt; into exact values. If you compare potency later, use a clearly defined endpoint and compatible assay context.</p></details>' +
-                    '<p class="workflow-step-note">ChemIsFree creates a target-specific ChEMBL shortcut from your answer; it does not silently choose a target record or claim that a search result is the correct protein.</p>' +
-                '</section>' +
-
-                '<section id="workflow-panel-2" class="workflow-tab-panel" role="tabpanel" aria-labelledby="workflow-tab-2" data-step-panel="1" hidden>' +
-                    '<div class="workflow-panel-heading"><span class="workflow-step-kicker">STEP 02 / STRUCTURES</span><h3>Download 10 candidate structures</h3><p>Build a shortlist, then inspect the actual files before choosing a docking template.</p></div>' +
-                    '<div class="workflow-tools-row">' +
-                        toolLink("Search RCSB PDB", pdbUrl, "Experimental structures and structure metadata") +
-                    '</div>' +
-                    '<ol class="workflow-short-list">' +
-                        '<li>Search by target name, gene symbol or UniProt accession. Filter to <strong>Homo sapiens</strong> and the correct protein/construct.</li>' +
-                        '<li>Prefer experimental structures with a relevant bound small molecule when possible. Check method and resolution, chain, mutations, missing residues and whether the binding site is intact.</li>' +
-                        '<li>Select up to <strong>10 useful candidate structures</strong> and download their PDB or mmCIF files. If fewer than 10 suitable structures exist, keep the smaller, defensible set rather than adding irrelevant structures.</li>' +
-                        '<li>Record each PDB ID, chain, method/resolution, ligand name and any construct/mutation notes beside the file.</li>' +
-                    '</ol>' +
-                    '<details class="workflow-more"><summary>Why not simply download the first 10 results?</summary><p>A search can return other species, homologues, apo structures, engineered constructs or structures with a blocked/altered pocket. Resolution is useful but not the only criterion. The number 10 is a review shortlist, not a requirement to use every structure.</p></details>' +
-                    '<p class="workflow-step-note">The target-specific link opens RCSB PDB search directly instead of relying on an in-page lookup that may miss structures or rank them poorly.</p>' +
-                '</section>' +
-
-                '<section id="workflow-panel-3" class="workflow-tab-panel" role="tabpanel" aria-labelledby="workflow-tab-3" data-step-panel="2" hidden>' +
-                    '<div class="workflow-panel-heading"><span class="workflow-step-kicker">STEP 03 / VISUALISATION</span><h3>Visualise the complex in PyMOL</h3><p>Show the protein as a semi-transparent cyan cartoon and the ligand as sticks with salmon carbon atoms.</p></div>' +
-                    '<div class="workflow-tools-row">' +
-                        toolLink("PyMOL", "https://pymol.org/", "Molecular visualisation") +
-                        toolLink("PLIP", "https://plip-tool.biotec.tu-dresden.de/", "Optional typed protein–ligand interaction report") +
-                    '</div>' +
-                    '<p class="workflow-instruction">Open PyMOL, replace the file path below, and paste the commands into the PyMOL command line. The first ligand selection is a convenient starting point; inspect it and narrow it to the exact bound ligand if it selects several molecules.</p>' +
-                    codeBlock("pymol-overview-code", pymolOverview, "Protein + ligand view") +
-                    '<details class="workflow-more"><summary>Make the ligand selection exact</summary><p>If more than one organic molecule is shown, use the residue name, chain and residue number for the co-crystallised ligand. Replace the example values below with those shown in your structure.</p>' +
-                        codeBlock("pymol-exact-ligand-code", ["select ligand, complex and resn LIG and chain A and resi 501", "show sticks, ligand", "util.cbag ligand", "color salmon, ligand and elem C", "orient ligand", "zoom ligand, 8"].join("\n"), "Exact ligand selection") +
-                    '</details>' +
-                    '<details class="workflow-more"><summary>Optional: show candidate interactions as colour-coded dashed lines</summary><p>Blue lines show PyMOL-detected donor–acceptor geometry. Orange lines show close carbon–carbon contacts as a visual proxy only; they are not a chemically validated hydrophobic-interaction assignment. For typed interaction reporting, use PLIP and inspect the result rather than interpreting distances alone.</p>' +
-                        codeBlock("pymol-interactions-code", pymolInteractions, "Interaction overlays") +
-                    '</details>' +
-                    '<p class="workflow-step-note">If the downloaded structure is apo (no ligand), there is no co-crystallised ligand to display. Choose a ligand-bound structure for this step, or select a ligand from another justified source.</p>' +
-                '</section>' +
-            '</div>' +
-            '<div class="workflow-tab-controls"><button type="button" class="button button-secondary" id="previous-workflow-step" disabled>← Previous</button><span id="workflow-step-count" aria-live="polite">Step 1 of 3</span><button type="button" class="button button-primary" id="next-workflow-step">Next step →</button></div>' +
-            '<p class="workflow-reset-note"><button type="button" id="edit-workflow-answers" class="planner-reset">← Edit answers</button></p>';
-
-        results.hidden = false;
-        wireTabs();
-        wireCopyButtons();
-        wireChemblFinder();
-    }
-
-    function wireTabs() {
-        const tabs = Array.from(results.querySelectorAll("[data-step-tab]"));
-        const panels = Array.from(results.querySelectorAll("[data-step-panel]"));
-        const previous = document.getElementById("previous-workflow-step");
-        const next = document.getElementById("next-workflow-step");
-        const counter = document.getElementById("workflow-step-count");
-        let activeIndex = 0;
-
-        function selectTab(index, moveFocus) {
-            activeIndex = Math.max(0, Math.min(tabs.length - 1, index));
-            tabs.forEach(function (tab, i) {
-                const active = i === activeIndex;
-                tab.classList.toggle("is-active", active);
-                tab.setAttribute("aria-selected", active ? "true" : "false");
-                tab.tabIndex = active ? 0 : -1;
-                panels[i].hidden = !active;
-            });
-            previous.disabled = activeIndex === 0;
-            next.disabled = activeIndex === tabs.length - 1;
-            next.textContent = activeIndex === tabs.length - 1 ? "Last step" : "Next step →";
-            counter.textContent = "Step " + (activeIndex + 1) + " of " + tabs.length;
-            if (moveFocus) tabs[activeIndex].focus();
-        }
-
-        tabs.forEach(function (tab, i) {
-            tab.addEventListener("click", function () { selectTab(i, false); });
-            tab.addEventListener("keydown", function (event) {
-                if (event.key === "ArrowRight") {
-                    event.preventDefault();
-                    selectTab((activeIndex + 1) % tabs.length, true);
-                } else if (event.key === "ArrowLeft") {
-                    event.preventDefault();
-                    selectTab((activeIndex - 1 + tabs.length) % tabs.length, true);
-                } else if (event.key === "Home") {
-                    event.preventDefault();
-                    selectTab(0, true);
-                } else if (event.key === "End") {
-                    event.preventDefault();
-                    selectTab(tabs.length - 1, true);
-                }
-            });
-        });
-        previous.addEventListener("click", function () { selectTab(activeIndex - 1, false); });
-        next.addEventListener("click", function () {
-            if (activeIndex < tabs.length - 1) selectTab(activeIndex + 1, false);
-        });
-        const edit = document.getElementById("edit-workflow-answers");
-        edit.addEventListener("click", function () {
-            document.querySelector(".guided-questionnaire").scrollIntoView({ behavior: "smooth", block: "start" });
-            document.getElementById("question-target").open = true;
-        });
-        selectTab(0, false);
-    }
-
-    function wireCopyButtons() {
-        results.querySelectorAll("[data-copy]").forEach(function (button) {
-            button.addEventListener("click", async function () {
-                const code = document.getElementById(button.getAttribute("data-copy"));
-                const wrap = button.closest(".workflow-code-wrap");
-                const status = wrap ? wrap.querySelector(".copy-code-status") : null;
-                if (!code) return;
-                try {
-                    await navigator.clipboard.writeText(code.textContent);
-                    button.textContent = "Copied";
-                    if (status) status.textContent = "Code copied to clipboard.";
-                } catch (error) {
-                    const range = document.createRange();
-                    range.selectNodeContents(code);
-                    const selection = window.getSelection();
-                    selection.removeAllRanges();
-                    selection.addRange(range);
-                    if (status) status.textContent = "Code selected. Press Ctrl+C (or ⌘C on Mac) to copy it.";
-                    button.textContent = "Select to copy";
-                }
-            });
-        });
-    }
-
-    form.addEventListener("change", updateIntakeState);
-    targetInput.addEventListener("input", updateIntakeState);
-
-    form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        const issue = firstValidationIssue();
-        if (issue) {
-            showValidation(issue);
-            return;
-        }
-        feedback.hidden = true;
-        renderWorkflow();
-        results.scrollIntoView({ behavior: "smooth", block: "start" });
-        results.focus({ preventScroll: true });
+      });
     });
+  }
 
-    document.getElementById("reset-workflow").addEventListener("click", function () {
-        form.reset();
-        document.querySelectorAll(".planner-question").forEach(function (question) { question.open = false; });
-        results.innerHTML = "";
-        results.hidden = true;
-        feedback.hidden = true;
-        feedback.textContent = "";
-        updateIntakeState();
-        document.getElementById("question-target").open = true;
-        document.getElementById("question-target").scrollIntoView({ behavior: "smooth", block: "center" });
-    });
+  form.addEventListener("change", updateSelectionStatus);
+  targetInput.addEventListener("input", updateSelectionStatus);
 
-    updateIntakeState();
-    document.getElementById("question-target").open = true;
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const objectives = selectedObjectives();
+    if (!objectives.length) {
+      feedback.textContent = "Select at least one objective to build your workflow.";
+      feedback.hidden = false;
+      form.querySelector('input[name="objective"]').focus();
+      return;
+    }
+    feedback.hidden = true;
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "Building workflow…";
+    try {
+      const catalogue = await loadCatalogue();
+      const context = {
+        objectives: objectives,
+        assets: selectedAssets(),
+        target: targetInput.value.trim(),
+        species: document.getElementById("planner-species").value.trim(),
+        project: document.getElementById("planner-project").value,
+        approach: selectedRadio("approach"),
+        preference: selectedRadio("preference") || "balanced"
+      };
+      const plan = engine.buildPlan(context, data);
+      if (!plan.length) throw new Error("No matching workflow stages were found.");
+      renderPlan(plan, context, catalogue);
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+      results.focus({ preventScroll: true });
+    } catch (error) {
+      feedback.textContent = "The workflow could not be built because the featured catalogue data did not load. Open Explore to access the tools, or refresh the page and try again. (" + String(error.message || error) + ")";
+      feedback.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = 'Build my workflow <span aria-hidden="true">→</span>';
+    }
+  });
+
+  document.getElementById("reset-workflow").addEventListener("click", function () {
+    form.reset();
+    results.innerHTML = "";
+    results.hidden = true;
+    feedback.hidden = true;
+    updateSelectionStatus();
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.addEventListener("click", function (event) {
+    const edit = event.target.closest("#edit-workflow-answers");
+    if (edit) {
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+      targetInput.focus({ preventScroll: true });
+    }
+  });
+
+  updateSelectionStatus();
 })();

@@ -1,182 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Workflows &amp; Tutorials — ChemIsFree</title>
-    <meta name="description" content="A practical, guided first workflow for finding target bioactivity data, selecting protein structures, and visualising protein–ligand complexes in PyMOL.">
-    <link rel="stylesheet" href="css/style.css?v=24">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflows &amp; Tutorials — ChemIsFree</title>
+  <meta name="description" content="Build a personalised chemistry and drug-discovery workflow from featured ChemIsFree tools, with prerequisites, setup instructions and practical guidance.">
+  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/workflows.css?v=1">
 </head>
 <body>
 <header class="site-header">
-    <div class="container header-inner">
-        <a href="index.html" class="site-wordmark">
-            <span class="wordmark-main">ChemIsFree</span><span class="wordmark-dot"></span>
-        </a>
-        <nav class="main-nav">
-            <a href="tools.html">Explore</a>
-            <a href="planner.html" aria-current="page">Workflows &amp; tutorials</a>
-            <a href="index.html#categories">Categories</a>
-            <a href="about.html">About</a>
-            <a href="contribute.html">Contribute</a>
-        </nav>
-    </div>
+  <div class="container header-inner">
+    <a href="index.html" class="site-wordmark">
+      <span class="wordmark-main">ChemIsFree</span><span class="wordmark-dot"></span>
+    </a>
+    <nav class="main-nav">
+      <a href="tools.html">Explore</a>
+      <a href="planner.html" aria-current="page">Workflows &amp; tutorials</a>
+      <a href="index.html#categories">Categories</a>
+      <a href="about.html">About</a>
+      <a href="contribute.html">Contribute</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-    <section class="planner-hero">
-        <div class="container">
-            <div class="planner-hero-top">
-                <span><strong>CHEMISFREE</strong> / GUIDED WORKFLOW</span>
-                <span>THREE STEPS · TARGET → DATA → STRUCTURE</span>
-            </div>
-            <div class="planner-hero-grid">
-                <div>
-                    <p class="eyebrow">WORKFLOWS &amp; TUTORIALS</p>
-                    <h1>Start with<br><em>the evidence.</em></h1>
-                </div>
-                <div class="planner-hero-copy">
-                    <p>Answer a few questions and get a focused, step-by-step starting guide. This version deliberately covers only three tasks: collecting bioactivity data, finding experimental structures, and viewing a protein–ligand complex in PyMOL.</p>
-                    <p class="planner-hero-note">SHORT STEPS · FEWER TOOLS · CODE ONLY WHEN USEFUL</p>
-                </div>
-            </div>
+<main class="workflow-page">
+  <section class="workflow-hero">
+    <div class="container">
+      <div class="workflow-hero-meta"><span><strong>CHEMISFREE</strong> / WORKFLOW BUILDER</span><span>MODULAR · PERSONALIZED · FEATURED TOOLS</span></div>
+      <div class="workflow-hero-grid">
+        <div>
+          <p class="eyebrow">WORKFLOWS &amp; TUTORIALS</p>
+          <h1>Build the workflow<br><em>your project needs.</em></h1>
         </div>
-    </section>
-
-    <section class="planner-builder">
-        <div class="container">
-            <div class="planner-section-heading">
-                <div>
-                    <p class="eyebrow">01 / YOUR PROJECT</p>
-                    <h2>Build your<br>starting guide.</h2>
-                </div>
-                <p>Choose the target context, preferred approach, interface, and current objective. Your answers personalise the guide; they do not trigger slow, unreliable live searches.</p>
-            </div>
-
-            <form id="workflow-form" class="planner-form" novalidate>
-                <div class="guided-questionnaire">
-                    <div class="guided-questionnaire-intro">
-                        <p class="eyebrow">FOUR QUICK QUESTIONS</p>
-                        <h3>What are you working on?</h3>
-                        <p>Expand each question, choose your answers, then select <strong>Build my workflow</strong>. No extra project-details section.</p>
-                    </div>
-                    <p id="workflow-intake-feedback" class="planner-intake-message" role="alert" tabindex="-1" hidden></p>
-
-                    <details class="planner-question" id="question-target">
-                        <summary>
-                            <span class="planner-question-number">01</span>
-                            <span class="planner-question-title"><strong>Do you have a specific target?</strong><small>Give a target name or gene symbol to tailor the links.</small></span>
-                            <span class="planner-question-state" id="target-question-state">Not answered</span>
-                        </summary>
-                        <div class="planner-question-body">
-                            <div class="planner-radio-options">
-                                <label class="planner-radio-option"><input type="radio" name="target-choice" value="yes"><span><strong>Yes</strong><small>I have a protein or biological target in mind.</small></span></label>
-                                <label class="planner-radio-option"><input type="radio" name="target-choice" value="not-yet"><span><strong>Not yet</strong><small>Help me establish a target first.</small></span></label>
-                                <label class="planner-radio-option"><input type="radio" name="target-choice" value="private"><span><strong>Rather not say</strong><small>Continue without naming the target here.</small></span></label>
-                            </div>
-                            <div id="target-name-panel" class="planner-target-search-panel" hidden>
-                                <label for="planner-target" class="planner-field-title target-label">Target / gene / protein name</label>
-                                <input id="planner-target" name="target" class="planner-input" type="text" placeholder="e.g. EGFR, GSK3B, CDK2" autocomplete="off">
-                                <p class="planner-field-help">This text is used only to create search links in your guide. The page does not try to guess the correct ChEMBL target record.</p>
-                            </div>
-                        </div>
-                    </details>
-
-                    <details class="planner-question" id="question-approach">
-                        <summary>
-                            <span class="planner-question-number">02</span>
-                            <span class="planner-question-title"><strong>Which approach do you prefer?</strong><small>Used to frame the starting guidance.</small></span>
-                            <span class="planner-question-state" id="approach-question-state">Choose one</span>
-                        </summary>
-                        <div class="planner-question-body">
-                            <div class="planner-radio-options">
-                                <label class="planner-radio-option"><input type="radio" name="approach" value="ligand-based"><span><strong>Ligand-based</strong><small>Start from known compounds and their measured activity.</small></span></label>
-                                <label class="planner-radio-option"><input type="radio" name="approach" value="structure-based"><span><strong>Structure-based</strong><small>Start from experimental protein structures and bound ligands.</small></span></label>
-                                <label class="planner-radio-option"><input type="radio" name="approach" value="mixed"><span><strong>Mixed approach</strong><small>Use activity and structure evidence together.</small></span></label>
-                            </div>
-                        </div>
-                    </details>
-
-                    <details class="planner-question" id="question-interface">
-                        <summary>
-                            <span class="planner-question-number">03</span>
-                            <span class="planner-question-title"><strong>Do you only need tools with a graphical interface?</strong><small>Code examples remain available where useful.</small></span>
-                            <span class="planner-question-state" id="interface-question-state">Choose one</span>
-                        </summary>
-                        <div class="planner-question-body">
-                            <div class="planner-radio-options planner-radio-options-compact">
-                                <label class="planner-radio-option"><input type="radio" name="gui-only" value="yes"><span><strong>Yes</strong><small>Prioritise desktop and browser interfaces.</small></span></label>
-                                <label class="planner-radio-option"><input type="radio" name="gui-only" value="not-necessarily"><span><strong>Not necessarily</strong><small>Include short scripts when they save time.</small></span></label>
-                            </div>
-                        </div>
-                    </details>
-
-                    <details class="planner-question" id="question-objectives">
-                        <summary>
-                            <span class="planner-question-number">04</span>
-                            <span class="planner-question-title"><strong>What would you like to do?</strong><small>Choose the main goal for this first pass.</small></span>
-                            <span class="planner-question-state" id="objective-question-state">Choose activities</span>
-                        </summary>
-                        <div class="planner-question-body">
-                            <fieldset class="planner-fieldset planner-objectives-fieldset">
-                                <legend class="visually-hidden">Workflow objectives</legend>
-                                <div class="planner-objectives-grid">
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="target-context"><span class="planner-choice-copy"><strong>Understand the target and binding site</strong><small>Check target identity and its structures.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="ligand-landscape"><span class="planner-choice-copy"><strong>Analyze known ligands and SAR</strong><small>Collect and compare bioactivity measurements.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="hit-identification"><span class="planner-choice-copy"><strong>Find and prioritize hits</strong><small>Build a reliable starting evidence set.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="structure-based"><span class="planner-choice-copy"><strong>Dock compounds and review poses</strong><small>Prepare the structural starting point first.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="interactions"><span class="planner-choice-copy"><strong>Analyze protein–ligand interactions</strong><small>Visualise the bound ligand and contacts.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="qsar"><span class="planner-choice-copy"><strong>Build QSAR or predictive models</strong><small>Start with traceable activity data.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="analogues"><span class="planner-choice-copy"><strong>Design analogues</strong><small>Use known ligands and structural context.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="de-novo"><span class="planner-choice-copy"><strong>Explore molecular generation</strong><small>Establish target and reference evidence first.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="admet"><span class="planner-choice-copy"><strong>Assess properties or ADMET</strong><small>Build a traceable compound set first.</small></span></label>
-                                    <label class="planner-objective-option"><input type="checkbox" name="objective" value="synthesis"><span class="planner-choice-copy"><strong>Plan synthesis</strong><small>Collect the chemical series and structures.</small></span></label>
-                                </div>
-                            </fieldset>
-                        </div>
-                    </details>
-
-                    <div class="planner-form-actions">
-                        <button type="submit" class="button button-primary" id="build-workflow">Build my workflow <span aria-hidden="true">→</span></button>
-                        <button type="button" class="planner-reset" id="reset-workflow">Reset answers</button>
-                    </div>
-                    <p class="planner-form-note">This first version intentionally stops after bioactivity data, structure selection, and PyMOL visualisation. Additional stages will be added only when they are useful and distinct.</p>
-                </div>
-            </form>
-
-            <section id="workflow-results" class="planner-results" aria-live="polite" tabindex="-1" hidden></section>
+        <div class="workflow-hero-copy">
+          <p>Select the jobs you need to do and the materials you already have. ChemIsFree orders the steps, adds missing prerequisites, and recommends featured tools with practical download, setup and use instructions.</p>
+          <p class="workflow-hero-note">MULTIPLE OBJECTIVES · AUTOMATIC PREREQUISITES · TOOL-SPECIFIC GUIDANCE</p>
         </div>
-    </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="workflow-builder">
+    <div class="container">
+      <div class="workflow-section-heading">
+        <div><p class="eyebrow">01 / PROJECT SETUP</p><h2>Tell us what<br>you need to do.</h2></div>
+        <p>Choose multiple objectives. Tick the files or knowledge you already have so the planner can skip unnecessary acquisition steps. Leave fields blank when you prefer not to share them.</p>
+      </div>
+
+      <form id="workflow-form" class="workflow-form" novalidate>
+        <div class="workflow-input-grid">
+          <section class="workflow-input-panel workflow-target-panel">
+            <div class="workflow-panel-label"><span>01</span><div><h3>Project context</h3><p>Optional, but it makes database links and guidance more specific.</p></div></div>
+            <label class="workflow-field-label" for="planner-target">Target, gene, protein or disease</label>
+            <input id="planner-target" name="target" type="text" class="workflow-text-input" placeholder="e.g. EGFR, GSK3B, Aβ, Alzheimer’s disease" autocomplete="off">
+            <div class="workflow-target-fields">
+              <div><label class="workflow-field-label" for="planner-species">Organism</label><input id="planner-species" name="species" type="text" class="workflow-text-input" value="Homo sapiens" placeholder="e.g. Homo sapiens"></div>
+              <div><label class="workflow-field-label" for="planner-project">Project type <span>(optional)</span></label>
+                <select id="planner-project" name="project" class="workflow-select">
+                  <option value="small-molecule">Small-molecule discovery</option>
+                  <option value="biologics">Protein / peptide design</option>
+                  <option value="chemical-synthesis">Chemical synthesis / analysis</option>
+                  <option value="general">General chemistry research</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="workflow-input-panel">
+            <div class="workflow-panel-label"><span>02</span><div><h3>What do you already have?</h3><p>Tick all that apply. These choices remove redundant prerequisite steps.</p></div></div>
+            <div class="workflow-asset-grid">
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="target"><span><strong>Target identified</strong><small>Protein / gene / accession</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="protein"><span><strong>Protein structure</strong><small>PDB, mmCIF or model</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="pocket"><span><strong>Binding pocket</strong><small>Site coordinates / residues</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="compounds"><span><strong>Compound structures</strong><small>SMILES, SDF, MOL or list</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="activity"><span><strong>Bioactivity data</strong><small>Values and assay metadata</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="complex"><span><strong>Protein–ligand complex / poses</strong><small>Experimental complex or docked poses</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="protein-sequence"><span><strong>Protein sequence</strong><small>FASTA or accession</small></span></label>
+              <label class="workflow-choice"><input type="checkbox" name="asset" value="nmr-data"><span><strong>NMR data</strong><small>FID or processed spectra</small></span></label>
+            </div>
+          </section>
+
+          <section class="workflow-input-panel">
+            <div class="workflow-panel-label"><span>03</span><div><h3>Preferred workflow style</h3><p>Recommendations are reordered using the interface and installation metadata in the featured catalogue.</p></div></div>
+            <div class="workflow-radio-grid">
+              <label class="workflow-radio-choice"><input type="radio" name="preference" value="gui-first"><span><strong>GUI / web first</strong><small>Prefer browser tools and desktop applications.</small></span></label>
+              <label class="workflow-radio-choice"><input type="radio" name="preference" value="balanced" checked><span><strong>Balanced</strong><small>Use the most practical mix of interfaces.</small></span></label>
+              <label class="workflow-radio-choice"><input type="radio" name="preference" value="code-first"><span><strong>Code first</strong><small>Prioritise CLI, Python and reproducible pipelines.</small></span></label>
+            </div>
+            <div class="workflow-approach-row">
+              <span class="workflow-field-label">Discovery approach</span>
+              <label><input type="radio" name="approach" value="ligand-based" checked> Ligand-based</label>
+              <label><input type="radio" name="approach" value="structure-based"> Structure-based</label>
+              <label><input type="radio" name="approach" value="mixed"> Mixed</label>
+            </div>
+          </section>
+        </div>
+
+        <section class="workflow-objectives-panel">
+          <div class="workflow-panel-label"><span>04</span><div><h3>What exactly do you want to do?</h3><p>Select as many objectives as you need. ChemIsFree will connect them into one ordered plan.</p></div></div>
+          <div class="workflow-objective-groups">
+            <div class="workflow-objective-group">
+              <h4>Target and data</h4>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="target-evidence"><span><strong>Identify / assess a target</strong><small>Target–disease evidence, biology, druggability and precedent</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="target-prediction"><span><strong>Predict targets for a compound</strong><small>Ligand-based target prediction and hypothesis validation</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="bioactivity-data"><span><strong>Collect or analyse bioactivity data</strong><small>ChEMBL, assay context, endpoint curation and SAR</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="compound-sourcing"><span><strong>Find / assemble compounds</strong><small>Known ligands, public libraries, analogue and structure sets</small></span></label>
+            </div>
+            <div class="workflow-objective-group">
+              <h4>Protein and structure</h4>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="protein-structure"><span><strong>Find or predict a protein structure</strong><small>Experimental PDB, AlphaFold, ColabFold or homology models</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="pocket-analysis"><span><strong>Detect / assess binding pockets</strong><small>Pocket ranking, hotspot mapping and allosteric sites</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="docking"><span><strong>Prepare ligands and run docking</strong><small>Receptor preparation, search box, redocking and screening</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="interaction-analysis"><span><strong>Analyse protein–ligand interactions</strong><small>PLIP, ProLIF, interaction fingerprints and visual inspection</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="molecular-dynamics"><span><strong>Run molecular dynamics</strong><small>Force fields, ligand parameters, equilibration and trajectories</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="protein-design"><span><strong>Design proteins / peptides</strong><small>Backbone generation, sequence design and complex evaluation</small></span></label>
+            </div>
+            <div class="workflow-objective-group">
+              <h4>Medicinal chemistry</h4>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="qsar"><span><strong>Build / validate a QSAR model</strong><small>Dataset curation, scaffold split and applicability domain</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="molecular-design"><span><strong>Design analogues / generate molecules</strong><small>R-group, scaffold, fragment or de novo design</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="admet"><span><strong>Predict ADMET properties</strong><small>Physicochemical, ADME, PK and toxicity profiles</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="synthesis"><span><strong>Plan / assess synthesis</strong><small>Retrosynthesis, building blocks and route practicality</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="chemical-conversion"><span><strong>Draw, identify or convert structures</strong><small>IUPAC / CAS / SMILES, format conversion and validation</small></span></label>
+            </div>
+            <div class="workflow-objective-group">
+              <h4>Laboratory and organisation</h4>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="reagent-management"><span><strong>Manage reagents / chemical inventory</strong><small>Searchable structures, stock lists and exports</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="lab-records"><span><strong>Organise experiments and records</strong><small>ELN, sample IDs, metadata and data archiving</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="nmr-analysis"><span><strong>Process / analyse NMR data</strong><small>Spectra inspection, fitting and export</small></span></label>
+              <label class="workflow-objective"><input type="checkbox" name="objective" value="workflow-automation"><span><strong>Automate a reproducible pipeline</strong><small>GUI workflows, CLI orchestration and versioned outputs</small></span></label>
+            </div>
+          </div>
+        </section>
+
+        <div class="workflow-form-footer">
+          <p id="workflow-selection-status" role="status" aria-live="polite">No objectives selected yet.</p>
+          <div><button type="button" class="workflow-reset-button" id="reset-workflow">Reset</button><button type="submit" class="button button-primary">Build my workflow <span aria-hidden="true">→</span></button></div>
+        </div>
+        <p id="workflow-intake-feedback" class="workflow-feedback" role="alert" hidden></p>
+      </form>
+
+      <section id="workflow-results" class="workflow-results" aria-live="polite" tabindex="-1" hidden></section>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
-    <div class="container footer-inner">
-        <div class="footer-brand">
-            <a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a>
-            <p>Open chemistry.<br>Open knowledge.</p>
-        </div>
-        <div class="footer-links">
-            <div>
-                <span>EXPLORE</span>
-                <a href="tools.html">Tools</a>
-                <a href="planner.html">Workflows &amp; tutorials</a>
-                <a href="index.html#categories">Categories</a>
-            </div>
-            <div>
-                <span>COMMUNITY</span>
-                <a href="contribute.html">Suggest a Tool</a>
-            </div>
-            <div>
-                <span>CODE</span>
-                <a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            </div>
-        </div>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a>
+      <p>Open chemistry.<br>Open knowledge.</p>
     </div>
-    <div class="container footer-bottom">
-        <span>© 2026 ChemIsFree</span><span>Built openly.</span>
+    <div class="footer-links">
+      <div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflows &amp; tutorials</a><a href="index.html#categories">Categories</a></div>
+      <div><span>COMMUNITY</span><a href="contribute.html">Suggest a Tool</a></div>
+      <div><span>CODE</span><a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
     </div>
+  </div>
+  <div class="container footer-bottom"><span>© 2026 ChemIsFree</span><span>Built openly.</span></div>
 </footer>
 
-<script src="js/planner.js?v=17"></script>
+<script src="js/workflow-data.js?v=1"></script>
+<script src="js/workflow-engine.js?v=1"></script>
+<script src="js/planner.js?v=18"></script>
 </body>
 </html>
