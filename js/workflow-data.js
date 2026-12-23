@@ -17,14 +17,15 @@
       {
         id: "target-evidence", group: "Target and data", title: "Establish target identity and evidence",
         summary: "Confirm the correct biological target, species, isoform, disease association and tractable biology before investing in downstream modelling.",
-        tools: ["assayer-cansar", "open-targets", "assayer-therapeutic-target-database", "uniprot", "gpcrdb"],
+        tools: ["assayer-cansar", "open-targets", "assayer-therapeutic-target-database", "uniprot", "gpcrdb", "rcsb-pdb"],
         inputs: "Target name, gene symbol, UniProt accession or disease/phenotype of interest.",
         steps: [
           "Search Open Targets Platform for target–disease evidence. Inspect the evidence types and underlying studies rather than relying on the aggregate score alone.",
           "Open canSAR for the target assessment: review existing chemistry, structural coverage, known ligands, druggability and clinical precedent.",
           "Resolve the exact protein with UniProt. Record the canonical accession, organism, isoform, sequence length and relevant domains.",
           "Check a specialist resource where relevant: GPCRdb for GPCRs, or Therapeutic Target Database for therapeutic/clinical context.",
-          "Create a target record containing the accession, organism, isoform, construct boundaries, evidence links and unresolved uncertainties."
+          "Search RCSB PDB for experimental structures of the target and record relevant ligand-bound entries, chains, constructs, ligands and biological assemblies. This establishes whether a structure-based route is realistic and provides a downstream structural starting point.",
+          "Create a target record containing the accession, organism, isoform, construct boundaries, PDB IDs/ligands, evidence links and unresolved uncertainties."
         ],
         tips: [
           "Gene symbols can map to multiple proteins, complexes or species. Confirm the accession before using any structure or activity record.",
@@ -78,10 +79,10 @@
       {
         id: "compound-sourcing", group: "Target and data", title: "Find, standardise and assemble compounds",
         summary: "Build a traceable compound set from known ligands, public libraries or your own structures without losing compound identity.",
-        tools: ["chembl", "pubchem", "assayer-zinc22", "datawarrior", "catalist"],
+        tools: ["chembl", "pubchem", "assayer-zinc22", "datawarrior", "catalist", "rcsb-pdb"],
         inputs: "A target, reference ligand, scaffold, similarity query or a list of compound identifiers/SMILES.",
         steps: [
-          "Choose the source to match the question: ChEMBL/BindingDB for measured target-linked ligands, PubChem for chemical records, or ZINC22 for purchasable screening-library structures.",
+          "Choose the source to match the question: ChEMBL/BindingDB for measured target-linked ligands, PubChem for chemical records, ZINC22 for purchasable screening-library structures, and RCSB PDB for experimentally observed co-crystallised ligands and their protein context.",
           "Export the structure and stable source identifier (for example ChEMBL ID, PubChem CID or ZINC ID). Include source URL, retrieval date and any activity annotation.",
           "Import the file into DataWarrior or CataList. Check unresolved structures, duplicate identities, salts, stereochemistry and missing identifiers.",
           "Use exact/substructure/similarity search to remove duplicates or build a focused analogue set. Record the similarity method and threshold.",

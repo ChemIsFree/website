@@ -1,0 +1,105 @@
+/* Dedicated tutorial library and reusable quick-start tool shelf. */
+.tutorials-page { background:#f8f8f6; }
+.tutorial-hero { padding:66px 0 58px; background:#101a18; color:#f5f4ee; }
+.tutorial-hero-meta { display:flex; justify-content:space-between; gap:20px; color:#aab8b1; font:500 10px/1.4 "DM Mono",monospace; letter-spacing:.12em; }
+.tutorial-hero-meta strong { color:#e7eee8; }
+.tutorial-hero-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:8vw; align-items:end; margin-top:42px; }
+.tutorial-hero h1 { margin:10px 0 0; color:#f5f4ee; font:600 clamp(42px,6.2vw,78px)/.98 "Manrope",sans-serif; letter-spacing:-.065em; }
+.tutorial-hero h1 em { color:#b6c8a9; font-style:normal; }
+.tutorial-hero-copy { max-width:540px; padding-bottom:7px; color:#c2cdc7; font-size:16px; line-height:1.75; }
+.tutorial-hero-copy p { margin:0 0 14px; }
+.tutorial-hero-note { color:#9db1a5; font:500 10px/1.6 "DM Mono",monospace; letter-spacing:.11em; }
+.tutorial-core-section { padding:48px 0 55px; border-bottom:1px solid #e1e6e1; background:#f2f5f1; }
+.tutorial-section-heading { display:grid; grid-template-columns:1fr 1fr; gap:8vw; align-items:end; margin-bottom:25px; }
+.tutorial-section-heading h2 { margin:7px 0 0; color:#192622; font:600 clamp(34px,4.4vw,54px)/1.02 "Manrope",sans-serif; letter-spacing:-.055em; }
+.tutorial-section-heading > p { max-width:550px; margin:0 0 5px; color:#58645e; font-size:14px; line-height:1.7; }
+.tutorial-core-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.tutorial-core-card { display:flex; min-width:0; flex-direction:column; padding:19px 20px; border:1px solid #dce4dc; border-radius:9px; background:#fff; }
+.tutorial-core-kicker { margin:0 0 8px; color:#7a8a7c; font:500 9px "DM Mono",monospace; letter-spacing:.12em; }
+.tutorial-core-card h3 { margin:0 0 7px; color:#25352b; font:650 19px/1.25 "Manrope",sans-serif; letter-spacing:-.02em; }
+.tutorial-core-card > p:not(.tutorial-core-kicker) { flex:1; margin:0 0 16px; color:#68746c; font-size:11px; line-height:1.6; }
+.tutorial-core-actions { display:flex; flex-wrap:wrap; gap:8px 14px; padding-top:11px; border-top:1px solid #edf0ec; }
+.tutorial-core-actions a { color:#3e6049; font-size:10px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.tutorial-library-section { padding:58px 0 100px; }
+.tutorial-library-heading { margin-bottom:25px; }
+.tutorial-controls { display:grid; grid-template-columns:minmax(260px,360px) minmax(0,1fr); gap:13px 20px; align-items:center; padding:16px 18px; border:1px solid #dfe5df; border-radius:10px; background:#fff; }
+.tutorial-search-wrap { display:flex; align-items:center; gap:9px; min-width:0; padding:0 11px; border:1px solid #dce3dc; border-radius:6px; background:#fafcf9; color:#76847a; }
+.tutorial-search-wrap > span { font-size:21px; line-height:1; }
+.tutorial-search-wrap input { width:100%; min-width:0; height:40px; border:0; outline:0; background:transparent; color:#25352b; font:13px "DM Sans",sans-serif; }
+.tutorial-search-wrap:focus-within { outline:2px solid #9db8a6; outline-offset:2px; }
+.tutorial-filter-row { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:6px; }
+.tutorial-filter-row button { padding:7px 9px; border:1px solid #e1e7e1; border-radius:20px; background:#fff; color:#657168; font:500 9px "DM Mono",monospace; cursor:pointer; }
+.tutorial-filter-row button:hover { border-color:#a9b9ac; color:#2b4934; }
+.tutorial-filter-row button.is-active { border-color:#496b56; background:#e9f0e9; color:#2e4c36; }
+.tutorial-count { grid-column:1/-1; margin:0; color:#7d887f; font:500 9px "DM Mono",monospace; letter-spacing:.06em; text-transform:uppercase; }
+.tutorial-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:17px; align-items:start; }
+.tutorial-card { min-width:0; overflow:hidden; border:1px solid #dfe5df; border-radius:9px; background:#fff; scroll-margin-top:22px; }
+.tutorial-card[hidden] { display:none; }
+.tutorial-card-featured { border-color:#b7c8b7; }
+.tutorial-card-summary { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:17px 18px; cursor:pointer; list-style:none; }
+.tutorial-card-summary::-webkit-details-marker { display:none; }
+.tutorial-card-summary:hover { background:#fbfcfa; }
+.tutorial-card-heading { min-width:0; }
+.tutorial-card-meta { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+.tutorial-card-meta span { padding:4px 6px; border-radius:4px; background:#eef2ed; color:#6a7a6d; font:500 8px "DM Mono",monospace; }
+.tutorial-card-heading h3 { margin:0 0 6px; color:#25352c; font:650 17px/1.32 "Manrope",sans-serif; letter-spacing:-.02em; }
+.tutorial-card-heading > p { margin:0 0 8px; color:#68746c; font-size:11px; line-height:1.6; }
+.tutorial-subcategory { display:block; color:#829087; font:500 8px "DM Mono",monospace; letter-spacing:.06em; text-transform:uppercase; }
+.tutorial-open-label { flex:0 0 auto; display:flex; align-items:center; gap:7px; margin-top:35px; color:#3e6149; font-size:10px; font-weight:700; white-space:nowrap; }
+.tutorial-card[open] .tutorial-open-label span { transform:rotate(45deg); }
+.tutorial-detail { padding:0 18px 20px; border-top:1px solid #edf0ec; }
+.tutorial-detail-intro { padding:15px 0 4px; }
+.tutorial-detail-intro > p { margin:0 0 12px; color:#526158; font-size:12px; line-height:1.72; }
+.tutorial-associated-tool { display:flex; flex-wrap:wrap; gap:5px 12px; align-items:baseline; padding:8px 10px; border-radius:6px; background:#f2f6f1; }
+.tutorial-associated-tool strong { color:#354d3d; font-size:11px; }
+.tutorial-associated-tool span { color:#7a887d; font-size:9px; }
+.tutorial-detail-section { margin-top:17px; }
+.tutorial-detail-section > h4 { margin:0 0 9px; color:#405c48; font:600 9px "DM Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+.tutorial-prereq-list,.tutorial-tips-section ul { margin:0; padding-left:18px; color:#657168; font-size:11px; line-height:1.7; }
+.tutorial-prereq-list li,.tutorial-tips-section li { padding-left:3px; margin-bottom:5px; }
+.tutorial-steps { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+.tutorial-step { display:grid; grid-template-columns:28px minmax(0,1fr); gap:9px; align-items:start; }
+.tutorial-step-index { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:#1b2b24; color:#edf4ec; font:500 9px "DM Mono",monospace; }
+.tutorial-step h4 { margin:2px 0 3px; color:#34443a; font-size:11px; font-weight:700; }
+.tutorial-step p { margin:0; color:#68756c; font-size:11px; line-height:1.65; }
+.tutorial-code-block { overflow:hidden; margin:10px 0 0; border:1px solid #dfe6df; border-radius:7px; }
+.tutorial-code-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 10px; background:#eef3ed; color:#65756a; font:500 8px "DM Mono",monospace; letter-spacing:.08em; }
+.tutorial-copy-button { border:0; background:none; color:#365c43; font:650 9px "DM Sans",sans-serif; cursor:pointer; }
+.tutorial-code-block pre { overflow:auto; max-height:380px; margin:0; padding:12px; background:#19251f; color:#e0ede2; font:10px/1.65 "DM Mono",monospace; white-space:pre; }
+.tutorial-code-note { margin:0; padding:8px 10px; background:#fafbf9; color:#78847b; font-size:9px; line-height:1.55; }
+.tutorial-tips-section { padding:12px 13px; border-radius:6px; background:#f7f6f1; }
+.tutorial-tips-section > h4 { color:#806c4f; }
+.tutorial-resources > div { display:flex; flex-wrap:wrap; gap:7px 14px; }
+.tutorial-resources a { color:#3d6048; font-size:10px; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.tutorial-empty,.tutorial-loading { padding:25px; color:#77837a; text-align:center; font-size:12px; }
+.tutorial-empty[hidden] { display:none; }
+.tutorial-workflow-cta { padding:31px 0; background:#182720; color:#eff3ed; }
+.tutorial-workflow-cta .container { display:grid; grid-template-columns:.65fr 1.4fr auto; gap:25px; align-items:center; }
+.tutorial-workflow-cta .eyebrow { margin:0; color:#a6bba8; font:500 9px "DM Mono",monospace; letter-spacing:.13em; }
+.tutorial-workflow-cta h2 { margin:0 0 6px; color:#f1f4ef; font:650 22px "Manrope",sans-serif; letter-spacing:-.02em; }
+.tutorial-workflow-cta p:not(.eyebrow) { margin:0; color:#c1cdc4; font-size:11px; line-height:1.6; }
+.tutorial-workflow-cta .button { white-space:nowrap; }
+@media (max-width: 1000px) {
+  .tutorial-controls { grid-template-columns:1fr; }
+  .tutorial-count { grid-column:auto; }
+  .tutorial-workflow-cta .container { grid-template-columns:1fr auto; }
+  .tutorial-workflow-cta .eyebrow { grid-column:1/-1; }
+}
+@media (max-width: 760px) {
+  .tutorial-hero { padding:45px 0 42px; }
+  .tutorial-hero-grid,.tutorial-section-heading { grid-template-columns:1fr; gap:22px; }
+  .tutorial-hero-grid { margin-top:31px; }
+  .tutorial-hero-copy { font-size:14px; }
+  .tutorial-core-section,.tutorial-library-section { padding:38px 0 55px; }
+  .tutorial-core-grid { grid-template-columns:1fr 1fr; }
+  .tutorial-grid { grid-template-columns:1fr; }
+}
+@media (max-width: 520px) {
+  .tutorial-hero-meta { font-size:8px; }
+  .tutorial-core-grid { grid-template-columns:1fr; }
+  .tutorial-card-summary { padding:14px; }
+  .tutorial-detail { padding:0 14px 16px; }
+  .tutorial-open-label { margin-top:34px; font-size:9px; }
+  .tutorial-workflow-cta .container { grid-template-columns:1fr; }
+  .tutorial-workflow-cta .eyebrow { grid-column:auto; }
+}

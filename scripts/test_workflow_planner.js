@@ -12,6 +12,9 @@ const planner = read("js/planner.js");
 const css = read("css/workflows.css");
 const data = require("../js/workflow-data.js");
 const engine = require("../js/workflow-engine.js");
+const tutorialData = require("../js/tutorial-data.js");
+const tutorialPage = read("tutorials.html");
+const workflowData = read("js/workflow-data.js");
 
 const objectiveIds = data.tasks.map((task) => task.id);
 assert.equal(new Set(objectiveIds).size, objectiveIds.length, "Workflow task IDs must be unique.");
@@ -113,5 +116,67 @@ assert.ok(byId("reagent-management").steps.some((step) => step.includes("CataLis
 assert.ok(byId("molecular-dynamics").tips.some((tip) => tip.includes("force-field")));
 assert.ok(byId("qsar").tips.some((tip) => tip.includes("Random splits")));
 assert.ok(byId("synthesis").tips.some((tip) => tip.includes("does not demonstrate yield")));
+
+assert.ok(html.includes('class="workflow-tool-shelf"') &&
+    html.includes('tutorials.html#tutorial-pymol') &&
+    html.includes('tutorials.html#tutorial-datawarrior') &&
+    html.includes('tutorials.html#tutorial-catalist'),
+    "The workflow builder must expose cross-cutting general-use tools with tutorial links.");
+assert.ok(html.includes('href="tutorials.html"') &&
+    html.includes('src="js/tutorial-data.js?v=1"'),
+    "The workflow page must link to the dedicated tutorial library and load its index.");
+assert.ok(!tutorialPage.includes('http-equiv="refresh"') &&
+    !tutorialPage.includes("window.location.replace"),
+    "Tutorials must be a real dedicated page, not a redirect to the planner.");
+assert.ok(tutorialPage.includes('id="tutorial-grid"') &&
+    tutorialPage.includes('id="tutorial-search"') &&
+    tutorialPage.includes('id="tutorial-filters"'),
+    "The tutorial library must provide search and category filters.");
+
+const tutorialIds = tutorialData.tutorials.map((tutorial) => tutorial.id);
+assert.ok(tutorialIds.length >= 35,
+    "The first tutorial collection should include a substantial selection across the catalogue.");
+assert.equal(new Set(tutorialIds).size, tutorialIds.length,
+    "Tutorial IDs must be unique.");
+for (const id of ["pymol", "datawarrior", "catalist", "rcsb-pdb", "canSAR".toLowerCase(),
+    "swiss-target-prediction", "gnina", "gromacs", "reinvent4", "qsartuna", "admet-ai",
+    "aizynthfinder", "openbabel", "knime", "nmrium"]) {
+    assert.ok(tutorialIds.includes(id), "Missing flagship tutorial: " + id);
+}
+const pymolTutorial = tutorialData.tutorials.find((tutorial) => tutorial.id === "pymol");
+assert.ok(pymolTutorial.codes.some((block) => /fetch 4hhb/.test(block.code)),
+    "PyMOL tutorial must show how to fetch a protein from the PDB.");
+assert.ok(pymolTutorial.codes.some((block) => /align \(/.test(block.code) && /cealign/.test(block.code)),
+    "PyMOL tutorial must explain protein alignment.");
+assert.ok(pymolTutorial.codes.some((block) => /resn ATP/.test(block.code) && /chain A/.test(block.code)),
+    "PyMOL tutorial must show precise ligand selection.");
+assert.ok(pymolTutorial.codes.some((block) => /distance polar_contacts/.test(block.code) && /mode=2/.test(block.code)),
+    "PyMOL tutorial must show candidate polar contacts.");
+assert.ok(pymolTutorial.codes.some((block) => /save binding_site_session\.pse/.test(block.code)),
+    "PyMOL tutorial must show how to save a reusable session.");
+
+const targetPrediction = tutorialData.tutorials.find((tutorial) => tutorial.id === "swiss-target-prediction");
+assert.ok(targetPrediction.steps.some((step) => /RCSB PDB/.test(step.text)),
+    "Target-prediction tutorial must use RCSB PDB downstream.");
+assert.ok(workflowData.includes('"rcsb-pdb"') &&
+    workflowData.includes("Search each shortlisted target in RCSB PDB") &&
+    workflowData.includes("co-crystallised"),
+    "Workflow target prediction/sourcing must explicitly include PDB structure discovery and ligand context.");
+assert.ok(planner.includes('tutorials.html#tutorial-') &&
+    planner.includes('window.CHEMISFREE_TUTORIAL_DATA'),
+    "Generated tool recommendations must link to relevant tool tutorials.");
+assert.ok(css.includes(".workflow-tool-shelf") && css.includes("position:sticky"),
+    "General-use tools must be presented in a sticky shelf above the workflow selector.");
+
+const tutorialCss = read("css/tutorials.css");
+const tutorialJs = read("js/tutorials.js");
+assert.ok(tutorialCss.includes(".tutorial-card") && tutorialCss.includes("@media"),
+    "Tutorial cards require responsive styles.");
+assert.ok(tutorialJs.includes("data-copy-code") && tutorialJs.includes("applyFilters"),
+    "Tutorials must support copyable code and client-side filtering.");
+assert.ok(tutorialData.coreToolIds.includes("pymol-open-source") &&
+    tutorialData.coreToolIds.includes("datawarrior") &&
+    tutorialData.coreToolIds.includes("catalist"),
+    "PyMOL, DataWarrior and CataList must be highlighted as everyday tools.");
 
 console.log("Workflow planner tests passed: 19 workflows, multi-objective dependency expansion, existing-input shortcuts, featured-tool ranking, CataList priority and provenance-focused guidance.");

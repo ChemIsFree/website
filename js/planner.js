@@ -209,8 +209,13 @@
     const interfaces = asArray(tool.interface).join(" / ") || "Not classified";
     const access = asArray(tool.access).join(" · ") || (tool.source_available ? "Source available" : "");
     const typeLabel = String(tool.catalogue || "").toLowerCase() === "resource" ? "Resource / library" : "Application";
+    const tutorial = window.CHEMISFREE_TUTORIAL_DATA &&
+      Array.isArray(window.CHEMISFREE_TUTORIAL_DATA.tutorials)
+      ? window.CHEMISFREE_TUTORIAL_DATA.tutorials.find(function (item) { return item.toolId === tool.id; })
+      : null;
     let links = externalLink("Official site", website) + externalLink("Repository", repository) + externalLink("Documentation", documentation);
     if (!links) links = '<span class="workflow-tool-unavailable">No verified external link is recorded in the catalogue.</span>';
+    if (tutorial) links += '<a href="tutorials.html#tutorial-' + encodeURIComponent(tutorial.id) + '">Open tutorial ↗</a>';
 
     let catalist = "";
     if (task.id === "reagent-management" && tool.id === "catalist") {

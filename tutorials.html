@@ -3,16 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=planner.html">
-  <link rel="canonical" href="planner.html">
-  <title>Workflows &amp; Tutorials — ChemIsFree</title>
-  <script>window.location.replace("planner.html");</script>
+  <title>Tutorials — ChemIsFree</title>
+  <meta name="description" content="Practical beginner and intermediate tutorials for PyMOL, DataWarrior, CataList and featured tools across chemistry and drug discovery.">
+  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/tutorials.css?v=1">
 </head>
 <body>
-  <main>
-    <h1>Workflows and tutorials now use the same protocol builder</h1>
-    <p>The separate tutorial page has been consolidated into the ChemIsFree workflow engine so guidance, prerequisites, validation gates and catalogue tools come from one place.</p>
-    <p><a href="planner.html">Open the unified workflow and tutorial builder →</a></p>
-  </main>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="site-wordmark"><span class="wordmark-main">ChemIsFree</span><span class="wordmark-dot"></span></a>
+    <nav class="main-nav">
+      <a href="tools.html">Explore</a>
+      <a href="planner.html">Workflow Builder</a>
+      <a href="tutorials.html" aria-current="page">Tutorials</a>
+      <a href="index.html#categories">Categories</a>
+      <a href="about.html">About</a>
+      <a href="contribute.html">Contribute</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tutorials-page">
+  <section class="tutorial-hero">
+    <div class="container">
+      <div class="tutorial-hero-meta"><span><strong>CHEMISFREE</strong> / PRACTICAL KNOW-HOW</span><span>LEARN A TOOL · APPLY IT · KEEP THE WORK REPRODUCIBLE</span></div>
+      <div class="tutorial-hero-grid">
+        <div><p class="eyebrow">TUTORIAL LIBRARY</p><h1>Learn the tools.<br><em>Do the science.</em></h1></div>
+        <div class="tutorial-hero-copy">
+          <p>Hands-on guides for the tools used throughout chemistry and drug discovery. Start with the everyday tools, then explore focused tutorials for target identification, structures, docking, modelling, ADMET, synthesis and research organisation.</p>
+          <p class="tutorial-hero-note">BEGINNER-FRIENDLY · REPRODUCIBLE EXAMPLES · OFFICIAL DOWNLOADS</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tutorial-core-section">
+    <div class="container">
+      <div class="tutorial-section-heading">
+        <div><p class="eyebrow">START HERE / EVERYDAY TOOLS</p><h2>Useful across<br>many workflows.</h2></div>
+        <p>These are the tools you are likely to return to at multiple stages: inspect structures, explore chemical data, manage compounds and move files between applications.</p>
+      </div>
+      <div class="tutorial-core-grid" id="tutorial-core-tools">
+        <p class="tutorial-loading">Loading featured tools…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tutorial-library-section">
+    <div class="container">
+      <div class="tutorial-section-heading tutorial-library-heading">
+        <div><p class="eyebrow">01 / TUTORIAL LIBRARY</p><h2>Find a practical<br>guide.</h2></div>
+        <p>Each guide includes prerequisites, a step-by-step workflow, quality checks, and links to the official project resources. Code examples are provided where they genuinely help.</p>
+      </div>
+
+      <div class="tutorial-controls">
+        <label class="tutorial-search-wrap" for="tutorial-search"><span aria-hidden="true">⌕</span><input id="tutorial-search" type="search" placeholder="Search tools, tasks or topics…" autocomplete="off"></label>
+        <div class="tutorial-filter-row" id="tutorial-filters" role="group" aria-label="Filter tutorials">
+          <button type="button" class="is-active" data-area="all" aria-pressed="true">All tutorials</button>
+        </div>
+        <p id="tutorial-count" class="tutorial-count" aria-live="polite">Loading tutorials…</p>
+      </div>
+
+      <div id="tutorial-grid" class="tutorial-grid">
+        <p class="tutorial-loading">Loading tutorials…</p>
+      </div>
+      <p id="tutorial-empty" class="tutorial-empty" hidden>No tutorials match this search. Try another term or select a different area.</p>
+    </div>
+  </section>
+
+  <section class="tutorial-workflow-cta">
+    <div class="container">
+      <p class="eyebrow">PUT THE TOOLS TOGETHER</p>
+      <div><h2>Not sure what to use next?</h2><p>Build a personalised workflow. Select multiple objectives and the files you already have; the planner adds missing prerequisites and points you to the relevant tutorials.</p></div>
+      <a class="button button-primary" href="planner.html">Build a workflow <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand"><a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a><p>Open chemistry.<br>Open knowledge.</p></div>
+    <div class="footer-links">
+      <div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflow Builder</a><a href="tutorials.html">Tutorials</a><a href="index.html#categories">Categories</a></div>
+      <div><span>COMMUNITY</span><a href="contribute.html">Suggest a Tool</a></div>
+      <div><span>CODE</span><a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    </div>
+  </div>
+  <div class="container footer-bottom"><span>© 2026 ChemIsFree</span><span>Built openly.</span></div>
+</footer>
+
+<script src="js/tutorial-data.js?v=1"></script>
+<script src="js/tutorials.js?v=1"></script>
 </body>
 </html>

@@ -264,6 +264,57 @@ async function installMockRoutes(page) {
         assert.match(await page.locator("#chembl-download-status").innerText(), /Downloaded 3 activity observations/);
         assert.deepEqual(pageErrors, [], "No JavaScript errors should occur while using the planner.");
 
+        // Dedicated tutorial library: core toolbox, searchable categories and practical PyMOL examples.
+        const tutorialPage = await context.newPage();
+        tutorialPage.on("pageerror", (error) => pageErrors.push(error.message));
+        const tutorialResponse = await tutorialPage.goto(new URL("/tutorials.html", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(tutorialResponse && tutorialResponse.ok(), "The Tutorials page should load as a standalone page.");
+        assert.match(tutorialPage.url(), /\/tutorials\.html$/);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card").count(), 6,
+            "The top everyday-tool shelf should show six cross-cutting tools.");
+        assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "PyMOL" }).count() === 1);
+        assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "DataWarrior" }).count() === 1);
+        assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "CataList" }).count() === 1);
+        assert.ok(await tutorialPage.locator(".tutorial-card").count() >= 35,
+            "The first tutorial library should contain guides across the featured catalogue.");
+        assert.equal(await tutorialPage.locator("#tutorial-filters button").count(), 15,
+            "The tutorial library should provide All plus the 14 catalogue areas.");
+        assert.ok(await tutorialPage.locator("#tutorial-card-pymol").count() === 0,
+            "Tutorial detail IDs use the tutorial- prefix.");
+        const pymolCard = tutorialPage.locator("#tutorial-pymol");
+        assert.equal(await pymolCard.count(), 1);
+        await pymolCard.locator("summary").click();
+        assert.equal(await pymolCard.evaluate(node => node.open), true);
+        assert.ok(await pymolCard.locator(".tutorial-code-block").count() >= 5,
+            "The beginner PyMOL guide should include multiple copyable code examples.");
+        const pymolCode = await pymolCard.locator(".tutorial-code-block code").allInnerTexts();
+        assert.ok(pymolCode.some(code => code.includes("fetch 4hhb")));
+        assert.ok(pymolCode.some(code => code.includes("align (") && code.includes("cealign")));
+        assert.ok(pymolCode.some(code => code.includes("resn ATP") && code.includes("chain A")));
+        assert.ok(pymolCode.some(code => code.includes("distance polar_contacts") && code.includes("mode=2")));
+        assert.ok(pymolCode.some(code => code.includes("save binding_site_session.pse")));
+        assert.match(await tutorialPage.locator("#tutorial-rcsb-pdb").innerText(), /experimental ligand-bound structures/);
+
+        await tutorialPage.locator("#tutorial-search").fill("AiZynthFinder");
+        assert.match(await tutorialPage.locator("#tutorial-count").innerText(), /1 of /,
+            "Tutorial search should filter the guide cards by tool name.");
+        assert.equal(await tutorialPage.locator("#tutorial-aizynthfinder").isVisible(), true);
+        assert.equal(await tutorialPage.locator("#tutorial-pymol").isVisible(), false);
+        await tutorialPage.locator("#tutorial-search").fill("");
+        await tutorialPage.locator('#tutorial-filters button[data-area="Retrosynthesis"]').click();
+        assert.equal(await tutorialPage.locator(".tutorial-card:visible").count(), 2,
+            "Retrosynthesis filter should show AiZynthFinder and RetroBioCat guides.");
+        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur on the Tutorials page.");
+
+        await tutorialPage.locator("#tutorial-filters button[data-area='all']").click();
+        await tutorialPage.locator("#tutorial-search").fill("");
+        await tutorialPage.screenshot({
+            path: path.join(artifactDirectory, "planner-preview-tutorials.png"),
+            fullPage: true,
+            animations: "disabled"
+        });
+        await tutorialPage.close();
+
         // Catalogue smoke test: categories, all entries, and separate resource sections.
 
         const catalogueResponse = await page.goto(new URL("/tools.html", url).toString(), { waitUntil: "domcontentloaded" });

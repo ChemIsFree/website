@@ -47,6 +47,8 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: website
         run: |
+          node --check js/tutorial-data.js
+          node --check js/tutorials.js
           node --check js/workflow-data.js
           node --check js/workflow-engine.js
           node --check js/planner.js
@@ -54,7 +56,7 @@ jobs:
           node --check js/tool.js
           node --check scripts/browser_smoke_test.js
 
-      - name: Test multi-objective workflow dependencies, featured-tool ranking and CataList priority
+      - name: Test workflow dependencies, tutorial coverage, PDB hand-offs, featured-tool ranking and CataList priority
         working-directory: website
         run: node scripts/test_workflow_planner.js
 
