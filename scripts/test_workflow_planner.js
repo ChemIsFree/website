@@ -26,7 +26,7 @@ assert.ok(html.includes('name="asset" value="complex"'),
 assert.ok(html.includes('name="preference" value="gui-first"') &&
     html.includes('name="preference" value="code-first"'),
     "The planner must expose interface preferences.");
-assert.ok(html.includes('src="js/workflow-data.js?v=1"') &&
+assert.ok(html.includes('src="js/workflow-data.js?v=2"') &&
     html.includes('src="js/workflow-engine.js?v=1"'),
     "Workflow data and the dependency engine must load before planner.js.");
 assert.ok(!html.includes("workflow-recipes.js") && !html.includes("protocols.js"),
