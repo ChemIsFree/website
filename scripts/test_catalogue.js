@@ -191,9 +191,7 @@ const requiredTargetEntries = [
     ["DeepCDR", ["deepcdr"]],
     ["DGIdb", ["dgidb"]],
     ["DynaMut2", ["dynamut2"]],
-    ["FTMap", ["ftmap"]],
     ["GeneMANIA", ["genemania"]],
-    ["Open Targets", ["opentargets"]],
     ["GPCRdb", ["gpcrdb"]],
     ["KLIFS", ["klifs"]],
     ["LigTMap", ["ligtmap"]],
@@ -202,7 +200,6 @@ const requiredTargetEntries = [
     ["PDBe-KB", ["pdbekb"]],
     ["PLATO", ["plato"]],
     ["PPB2", ["ppb2"]],
-    ["ProteinsPlus / DogSiteScorer", ["dogsitescorer", "proteinsplus"]],
     ["Reactome", ["reactome"]],
     ["SEA", ["similarityensembleapproach", "sea"]],
     ["SSM-DTA", ["ssmdta"]],
@@ -228,6 +225,7 @@ for (const [label, aliases] of requiredTargetEntries) {
 }
 
 const requiredTargetDatabases = [
+    ["Open Targets Platform", ["opentargetsplatform"]],
     ["GPCRdb", ["gpcrdb"]],
     ["ZINClick", ["zinclick"]],
     ["Therapeutic Target Database", ["therapeutictargetdatabase"]],
