@@ -645,30 +645,93 @@ async function installMockRoutes(page) {
         await page.locator('[data-view="featured"]').click();
 
 
-        await page.locator('#category-filters [data-domain="visualization"]').click();
-        const getVisibleVisualizationIds = () => page.evaluate(() => {
+
+        const getVisibleAppIds = () => page.evaluate(() => {
             const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
                 .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Tools");
             return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
         });
-        const newVisualIds = await getVisibleVisualizationIds();
-        for (const id of [
-            "penzene", "chemdraft", "chemweave", "reshiki", "kendraw",
-            "elk-draw", "nmrcanvas-ashiflabs", "nmrium", "chemex", "multinmrfit"
-        ]) {
-            assert.ok(newVisualIds.includes(id), "Visualization should show the new tool: " + id);
-        }
-        const getVisibleVisualizationResourceIds = () => page.evaluate(() => {
+        const getVisibleResourceIds = () => page.evaluate(() => {
             const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
                 .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Libraries & datasets");
             return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
         });
-        const newVisualResources = await getVisibleVisualizationResourceIds();
-        for (const id of ["spinlab", "nmrglue", "makeshift"]) {
-            assert.ok(newVisualResources.includes(id), "Visualization supporting resources should show " + id);
+
+        await page.locator('#category-filters [data-domain="target-identification"]').click();
+        await page.locator('[data-view="all"]').click();
+        assert.ok(await page.locator("#target-identification-subcategory-section").isVisible(),
+            "Target Identification should display its subcategory filters.");
+        assert.equal(await page.locator("#target-identification-subcategory-filters [data-subcategory]").count(), 6,
+            "Target Identification should show All plus five workflow groups.");
+        assert.ok((await getVisibleAppIds()).includes("assayer-cansar"),
+            "Target evidence tools should remain in the Target Identification category.");
+        await page.locator('#target-identification-subcategory-filters [data-subcategory="ligand-based-target-prediction"]').click();
+        const targetPredictionIds = await getVisibleAppIds();
+        assert.ok(targetPredictionIds.includes("assayer-chembl-multitask-target-prediction") &&
+            targetPredictionIds.includes("assayer-swisstargetprediction"),
+            "The ligand-based target-prediction group should contain ChEMBL multitask prediction and SwissTargetPrediction.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"), "ligand-based-target-prediction");
+        await page.locator('#target-identification-subcategory-filters [data-subcategory="target-and-disease-evidence-databases"]').click();
+        const targetEvidenceResourceIds = await getVisibleResourceIds();
+        assert.ok(targetEvidenceResourceIds.includes("drugbank") && targetEvidenceResourceIds.includes("uniprot"),
+            "Target and disease evidence resources should be filtered with their matching subcategory.");
+
+        await page.locator('#category-filters [data-domain="protein-structures"]').click();
+        await page.locator('[data-view="all"]').click();
+        assert.ok(await page.locator("#protein-structures-subcategory-section").isVisible(),
+            "Protein Structures should display its subcategory filters.");
+        assert.equal(await page.locator("#protein-structures-subcategory-filters [data-subcategory]").count(), 8,
+            "Protein Structures should show All plus seven workflow groups.");
+        await page.locator('#protein-structures-subcategory-filters [data-subcategory="protein-structure-and-complex-prediction"]').click();
+        const predictionToolIds = await getVisibleAppIds();
+        assert.ok(predictionToolIds.includes("alphafold-3-server") && predictionToolIds.includes("boltz-2"),
+            "The protein structure-prediction group should include AlphaFold Server and Boltz-2.");
+        await page.locator('#protein-structures-subcategory-filters [data-subcategory="experimental-structure-archives-and-validation"]').click();
+        const structureArchiveIds = await getVisibleResourceIds();
+        assert.ok(structureArchiveIds.includes("rcsb-pdb") && structureArchiveIds.includes("emdb"),
+            "Experimental structure archives should be filtered as supporting resources.");
+
+        await page.locator('#category-filters [data-domain="visualization"]').click();
+        await page.locator('[data-view="all"]').click();
+        assert.ok(await page.locator("#visualization-subcategory-section").isVisible(),
+            "Visualization and Drawing should display its subcategory filters.");
+        assert.equal(await page.locator("#visualization-subcategory-filters [data-subcategory]").count(), 11,
+            "Visualization and Drawing should show All plus ten subcategories.");
+        const visualizationIds = await getVisibleAppIds();
+        assert.equal(visualizationIds[0], "catalist",
+            "CataList should be the first application in the Visualization and Drawing list.");
+        for (const id of ["ketcher", "nmrium", "chemex", "multinmrfit"]) {
+            assert.ok(visualizationIds.includes(id), "Visualization should include " + id);
         }
+        await page.locator('#visualization-subcategory-filters [data-subcategory="chemical-structure-and-reaction-drawing"]').click();
+        const drawingIds = await getVisibleAppIds();
+        assert.equal(drawingIds[0], "catalist",
+            "CataList should lead the chemical structure and reaction drawing group.");
+        assert.ok(drawingIds.includes("chemdraft") && drawingIds.includes("penzene"));
+        await page.locator('#visualization-subcategory-filters [data-subcategory="nmr-data-and-processing-libraries"]').click();
+        const nmrLibraryIds = await getVisibleResourceIds();
+        assert.ok(nmrLibraryIds.includes("spinlab") && nmrLibraryIds.includes("nmrglue") &&
+            nmrLibraryIds.includes("makeshift"),
+            "NMR supporting libraries should be filterable in the Visualization category.");
+        assert.equal(new URL(page.url()).searchParams.get("subcategory"), "nmr-data-and-processing-libraries");
+
+        await page.locator('#category-filters [data-domain="binding-pockets"]').click();
+        await page.locator('[data-view="all"]').click();
+        assert.ok(await page.locator("#binding-pockets-subcategory-section").isVisible(),
+            "Binding Pockets should display its subcategory filters.");
+        assert.equal(await page.locator("#binding-pockets-subcategory-filters [data-subcategory]").count(), 7,
+            "Binding Pockets should show All plus six workflow groups.");
+        await page.locator('#binding-pockets-subcategory-filters [data-subcategory="cavity-and-pocket-detection"]').click();
+        const cavityTools = await getVisibleAppIds();
+        assert.ok(cavityTools.includes("fpocket") && cavityTools.includes("p2rank") &&
+            cavityTools.includes("deeppocket"),
+            "Cavity and pocket detection should contain its geometric and machine-learning tools.");
+        await page.locator('#binding-pockets-subcategory-filters [data-subcategory="binding-site-benchmarks-and-curated-datasets"]').click();
+        const pocketDatasetIds = await getVisibleResourceIds();
+        assert.ok(pocketDatasetIds.includes("cryptobench") && pocketDatasetIds.includes("lbs-comparison"),
+            "Binding-site benchmarks should remain filterable as supporting resources.");
 
         await page.locator('#category-filters [data-domain=""]').click();
 
