@@ -92,11 +92,11 @@ for (const [id, category, expectedType] of requiredNewRecords) {
 }
 
 const expectedVisualizationFeatured = [
+    "catalist",
     "datawarrior",
     "assayer-chimera",
     "pdv",
     "pymol-open-source",
-    "catalist",
     "ketcher",
     "octet-draw",
     "molview",
@@ -296,7 +296,7 @@ assert.ok(script.includes('categoryTools.filter(tool => getFeaturedIds(state.dom
 assert.ok(html.includes('id="catalogue-grid"'), "Cards should render in the category-aware results area.");
 assert.ok(!html.includes('id="domain-filter"') && !html.includes('id="task-filter"'),
     "The old stacked select filters should remain removed.");
-assert.ok(html.includes('js/catalogue.js?v=24'), "The page should load the updated category-aware catalogue renderer.");
+assert.ok(html.includes('js/catalogue.js?v=25'), "The page should load the updated category-aware catalogue renderer.");
 assert.ok(script.includes('renderCardSection("Tools"') &&
     script.includes('renderCardSection(resourceSectionTitle') &&
     script.includes('state.domain === "libraries-datasets"') &&
@@ -416,7 +416,7 @@ for (const tool of molecularDynamicsApps) {
     assert.ok(mdFeatured.includes(tool.id),
         "Every curated Molecular Dynamics application should appear in the featured shortlist: " + tool.id);
 }
-assert.ok(html.includes('js/catalogue.js?v=24'),
+assert.ok(html.includes('js/catalogue.js?v=25'),
     "The page should load the updated Molecular Dynamics-aware catalogue renderer.");
 
 
@@ -1004,5 +1004,104 @@ assert.ok((tools.find(tool => tool.id === "drydock").verification || {}).status 
 assert.ok(script.includes('"nmr-spectroscopy-processing": ["visualization"]') &&
     builder.includes('"nmr-spectroscopy-processing": ["visualization"]'),
     "NMR spectroscopy tasks must map to the Visualization and Drawing category.");
+
+
+const earlyDiscoverySections = {
+    "target-identification": {
+        apps: 26, resources: 9, field: "target_identification_subcategory",
+        counts: {
+            "target-evidence-and-biological-context": 10,
+            "ligand-based-target-prediction": 15,
+            "chemical-and-bioactivity-data-exploration": 1,
+            "target-and-disease-evidence-databases": 5,
+            "receptor-and-kinase-reference-resources": 4
+        }
+    },
+    "protein-structures": {
+        apps: 37, resources: 18, field: "protein_structures_subcategory",
+        counts: {
+            "protein-structure-and-complex-prediction": 11,
+            "protein-antibody-and-peptide-design": 13,
+            "structure-search-preparation-and-visualization": 9,
+            "protein-complex-and-interface-modelling": 4,
+            "experimental-structure-archives-and-validation": 8,
+            "predicted-and-comparative-protein-resources": 5,
+            "specialized-protein-and-nucleic-acid-collections": 5
+        }
+    },
+    "visualization": {
+        apps: 38, resources: 16, field: "visualization_subcategory",
+        counts: {
+            "chemical-structure-and-reaction-drawing": 12,
+            "molecular-and-protein-visualization": 14,
+            "protein-ligand-interaction-visualization": 6,
+            "nmr-spectroscopy-processing-and-analysis": 5,
+            "chemical-data-and-assay-visualization": 1,
+            "molecular-visualization-libraries": 4,
+            "nmr-data-and-processing-libraries": 3,
+            "biological-and-screening-data-visualization": 6,
+            "trajectory-and-structure-analysis-libraries": 1,
+            "structural-reference-resources": 2
+        }
+    },
+    "binding-pockets": {
+        apps: 44, resources: 10, field: "binding_pockets_subcategory",
+        counts: {
+            "cavity-and-pocket-detection": 13,
+            "cryptic-allosteric-and-dynamic-pockets": 10,
+            "pocket-mapping-and-interface-analysis": 12,
+            "pocket-guided-docking-and-design": 9,
+            "pocket-and-metal-site-databases": 7,
+            "binding-site-benchmarks-and-curated-datasets": 3
+        }
+    }
+};
+for (const [category, config] of Object.entries(earlyDiscoverySections)) {
+    const records = tools.filter(tool => (tool.domain || []).includes(category));
+    const apps = records.filter(tool => tool.catalogue === "app");
+    const resources = records.filter(tool => tool.catalogue === "resource");
+    assert.equal(apps.length, config.apps, category + " application count changed unexpectedly.");
+    assert.equal(resources.length, config.resources, category + " supporting-resource count changed unexpectedly.");
+    assert.ok(records.every(tool => tool[config.field]),
+        category + " contains a record without a workflow subcategory.");
+    const grouped = Object.fromEntries(Object.keys(config.counts).map(id => [
+        id, records.filter(tool => tool[config.field] === id).length
+    ]));
+    assert.deepEqual(grouped, config.counts, category + " subcategory assignments or counts are incomplete.");
+    assert.ok(html.includes('id="' + category + '-subcategory-section"') &&
+        html.includes('id="' + category + '-subcategory-filters"'),
+        category + " subcategory filter controls are missing.");
+    assert.ok(script.includes(category + "_subcategory") &&
+        script.includes(category + "_priority"),
+        category + " subcategory filtering and ordering are not configured.");
+}
+const targetFtmap = tools.find(tool => tool.name === "FTMap");
+assert.ok(targetFtmap && !(targetFtmap.domain || []).includes("target-identification") &&
+    (targetFtmap.domain || []).includes("binding-pockets"),
+    "FTMap belongs in Binding Pockets rather than Target Identification.");
+const targetProteinsPlus = tools.find(tool => tool.name === "ProteinsPlus / DoGSiteScorer");
+assert.ok(targetProteinsPlus && !(targetProteinsPlus.domain || []).includes("target-identification") &&
+    (targetProteinsPlus.domain || []).includes("binding-pockets"),
+    "ProteinsPlus / DoGSiteScorer belongs in Binding Pockets rather than Target Identification.");
+const duplicatePymol = tools.find(tool => tool.id === "pymol-open-source-build");
+assert.ok(duplicatePymol && !(duplicatePymol.domain || []).includes("visualization"),
+    "The duplicate PyMOL open-source-build card should be consolidated into the canonical PyMOL Open-Source entry.");
+const visualizationAppsOrdered = tools.filter(tool =>
+    tool.catalogue === "app" && (tool.domain || []).includes("visualization")
+).slice().sort((a, b) => a.visualization_priority - b.visualization_priority);
+assert.equal(visualizationAppsOrdered[0].id, "catalist",
+    "CataList must be the first Visualization and Drawing application.");
+assert.equal(featuredCatalogue.domains.visualization.tools[0], "catalist",
+    "CataList must be first in the Visualization featured list.");
+assert.ok(builder.includes('"target-identification": ("target_identification_subcategory"') &&
+    builder.includes('"protein-structures": ("protein_structures_subcategory"') &&
+    builder.includes('"visualization": ("visualization_subcategory"') &&
+    builder.includes('"binding-pockets": ("binding_pockets_subcategory"'),
+    "The catalogue builder must assign the four new curated subcategories.");
+assert.ok(script.includes("CURATED_CATEGORY_SUBCATEGORIES") &&
+    script.includes("populateCuratedSubcategoryFilters") &&
+    script.includes("CURATED_SUBCATEGORY_BY_ID") &&
+    script.includes("validCuratedSubcategory"),
+    "All four curated subcategory chip filters must be interactive, URL-shareable and reflected in the active filter summary.");
 
 console.log("Catalogue tests passed: all entries are categorized, legacy taxonomy is normalized, all 14 category labels appear, and tools are separated from supporting resources.");
