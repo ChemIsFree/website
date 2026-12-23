@@ -652,7 +652,7 @@ async function installMockRoutes(page) {
             return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
                 .map(link => new URL(link.href).searchParams.get("id")).filter(Boolean) : [];
         });
-        const getVisibleResourceIds = () => page.evaluate(() => {
+        const getEarlyDiscoveryResourceIds = () => page.evaluate(() => {
             const section = Array.from(document.querySelectorAll(".catalogue-card-section"))
                 .find(item => item.querySelector(".catalogue-card-section-heading h3")?.textContent.trim() === "Libraries & datasets");
             return section ? Array.from(section.querySelectorAll(".catalogue-tool-card h3 a"))
@@ -674,7 +674,7 @@ async function installMockRoutes(page) {
             "The ligand-based target-prediction group should contain ChEMBL multitask prediction and SwissTargetPrediction.");
         assert.equal(new URL(page.url()).searchParams.get("subcategory"), "ligand-based-target-prediction");
         await page.locator('#target-identification-subcategory-filters [data-subcategory="target-and-disease-evidence-databases"]').click();
-        const targetEvidenceResourceIds = await getVisibleResourceIds();
+        const targetEvidenceResourceIds = await getEarlyDiscoveryResourceIds();
         assert.ok(targetEvidenceResourceIds.includes("drugbank") && targetEvidenceResourceIds.includes("uniprot"),
             "Target and disease evidence resources should be filtered with their matching subcategory.");
 
@@ -689,7 +689,7 @@ async function installMockRoutes(page) {
         assert.ok(predictionToolIds.includes("alphafold-3-server") && predictionToolIds.includes("boltz-2"),
             "The protein structure-prediction group should include AlphaFold Server and Boltz-2.");
         await page.locator('#protein-structures-subcategory-filters [data-subcategory="experimental-structure-archives-and-validation"]').click();
-        const structureArchiveIds = await getVisibleResourceIds();
+        const structureArchiveIds = await getEarlyDiscoveryResourceIds();
         assert.ok(structureArchiveIds.includes("rcsb-pdb") && structureArchiveIds.includes("emdb"),
             "Experimental structure archives should be filtered as supporting resources.");
 
@@ -711,7 +711,7 @@ async function installMockRoutes(page) {
             "CataList should lead the chemical structure and reaction drawing group.");
         assert.ok(drawingIds.includes("chemdraft") && drawingIds.includes("penzene"));
         await page.locator('#visualization-subcategory-filters [data-subcategory="nmr-data-and-processing-libraries"]').click();
-        const nmrLibraryIds = await getVisibleResourceIds();
+        const nmrLibraryIds = await getEarlyDiscoveryResourceIds();
         assert.ok(nmrLibraryIds.includes("spinlab") && nmrLibraryIds.includes("nmrglue") &&
             nmrLibraryIds.includes("makeshift"),
             "NMR supporting libraries should be filterable in the Visualization category.");
@@ -729,7 +729,7 @@ async function installMockRoutes(page) {
             cavityTools.includes("deeppocket"),
             "Cavity and pocket detection should contain its geometric and machine-learning tools.");
         await page.locator('#binding-pockets-subcategory-filters [data-subcategory="binding-site-benchmarks-and-curated-datasets"]').click();
-        const pocketDatasetIds = await getVisibleResourceIds();
+        const pocketDatasetIds = await getEarlyDiscoveryResourceIds();
         assert.ok(pocketDatasetIds.includes("cryptobench") && pocketDatasetIds.includes("lbs-comparison"),
             "Binding-site benchmarks should remain filterable as supporting resources.");
 
