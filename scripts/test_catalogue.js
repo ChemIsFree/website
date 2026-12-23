@@ -1070,8 +1070,8 @@ for (const [category, config] of Object.entries(earlyDiscoverySections)) {
     assert.ok(html.includes('id="' + category + '-subcategory-section"') &&
         html.includes('id="' + category + '-subcategory-filters"'),
         category + " subcategory filter controls are missing.");
-    assert.ok(script.includes(category + "_subcategory") &&
-        script.includes(category + "_priority"),
+    assert.ok(script.includes(config.field) &&
+        script.includes(config.field.replace("_subcategory", "_priority")),
         category + " subcategory filtering and ordering are not configured.");
 }
 const targetFtmap = tools.find(tool => tool.name === "FTMap");
