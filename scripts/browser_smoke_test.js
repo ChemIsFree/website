@@ -697,12 +697,12 @@ async function installMockRoutes(page) {
         await page.locator('[data-view="all"]').click();
         assert.ok(await page.locator("#visualization-subcategory-section").isVisible(),
             "Visualization and Drawing should display its subcategory filters.");
-        assert.equal(await page.locator("#visualization-subcategory-filters [data-subcategory]").count(), 11,
-            "Visualization and Drawing should show All plus ten subcategories.");
+        assert.equal(await page.locator("#visualization-subcategory-filters [data-subcategory]").count(), 12,
+            "Visualization and Drawing should show All plus eleven subcategories.");
         const visualizationIds = await getVisibleAppIds();
         assert.equal(visualizationIds[0], "catalist",
             "CataList should be the first application in the Visualization and Drawing list.");
-        for (const id of ["ketcher", "nmrium", "chemex", "multinmrfit"]) {
+        for (const id of ["ketcher", "nmrium", "chemex", "multinmrfit", "molve", "foldseek"]) {
             assert.ok(visualizationIds.includes(id), "Visualization should include " + id);
         }
         await page.locator('#visualization-subcategory-filters [data-subcategory="chemical-structure-and-reaction-drawing"]').click();
@@ -710,6 +710,14 @@ async function installMockRoutes(page) {
         assert.equal(drawingIds[0], "catalist",
             "CataList should lead the chemical structure and reaction drawing group.");
         assert.ok(drawingIds.includes("chemdraft") && drawingIds.includes("penzene"));
+        await page.locator('#visualization-subcategory-filters [data-subcategory="protein-structure-search-and-comparison"]').click();
+        const foldseekIds = await getVisibleAppIds();
+        assert.deepEqual(foldseekIds, ["foldseek"],
+            "The protein structure search and comparison group should isolate Foldseek.");
+        await page.locator('#visualization-subcategory-filters [data-subcategory="chemical-data-and-assay-visualization"]').click();
+        const chemicalVisualizationIds = await getVisibleAppIds();
+        assert.ok(chemicalVisualizationIds.includes("molve") && chemicalVisualizationIds.includes("datawarrior"),
+            "The chemical-data visualization group should contain MolVE and DataWarrior.");
         await page.locator('#visualization-subcategory-filters [data-subcategory="nmr-data-and-processing-libraries"]').click();
         const nmrLibraryIds = await getEarlyDiscoveryResourceIds();
         assert.ok(nmrLibraryIds.includes("spinlab") && nmrLibraryIds.includes("nmrglue") &&

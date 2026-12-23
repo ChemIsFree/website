@@ -1008,9 +1008,9 @@ assert.ok(script.includes('"nmr-spectroscopy-processing": ["visualization"]') &&
 
 const earlyDiscoverySections = {
     "target-identification": {
-        apps: 26, resources: 9, field: "target_identification_subcategory",
+        apps: 25, resources: 9, field: "target_identification_subcategory",
         counts: {
-            "target-evidence-and-biological-context": 10,
+            "target-evidence-and-biological-context": 9,
             "ligand-based-target-prediction": 15,
             "chemical-and-bioactivity-data-exploration": 1,
             "target-and-disease-evidence-databases": 5,
@@ -1030,18 +1030,19 @@ const earlyDiscoverySections = {
         }
     },
     "visualization": {
-        apps: 38, resources: 16, field: "visualization_subcategory",
+        apps: 40, resources: 16, field: "visualization_subcategory",
         counts: {
             "chemical-structure-and-reaction-drawing": 12,
             "molecular-and-protein-visualization": 14,
             "protein-ligand-interaction-visualization": 6,
             "nmr-spectroscopy-processing-and-analysis": 5,
-            "chemical-data-and-assay-visualization": 1,
+            "chemical-data-and-assay-visualization": 2,
             "molecular-visualization-libraries": 4,
             "nmr-data-and-processing-libraries": 3,
             "biological-and-screening-data-visualization": 6,
             "trajectory-and-structure-analysis-libraries": 1,
-            "structural-reference-resources": 2
+            "structural-reference-resources": 2,
+            "protein-structure-search-and-comparison": 1
         }
     },
     "binding-pockets": {
@@ -1093,6 +1094,17 @@ assert.equal(visualizationAppsOrdered[0].id, "catalist",
     "CataList must be the first Visualization and Drawing application.");
 assert.equal(featuredCatalogue.domains.visualization.tools[0], "catalist",
     "CataList must be first in the Visualization featured list.");
+const foldseekVisualization = tools.find(tool => tool.id === "foldseek");
+const molveVisualization = tools.find(tool => tool.id === "molve");
+assert.ok(foldseekVisualization && (foldseekVisualization.domain || []).includes("visualization") &&
+    foldseekVisualization.visualization_subcategory === "protein-structure-search-and-comparison",
+    "Foldseek should remain in Visualization under protein structure search and comparison.");
+assert.ok(molveVisualization && (molveVisualization.domain || []).includes("visualization") &&
+    molveVisualization.visualization_subcategory === "chemical-data-and-assay-visualization",
+    "MolVE should remain in Visualization under chemical-data visualization.");
+assert.ok((foldseekVisualization.domain || []).includes("protein-structures") &&
+    (foldseekVisualization.domain || []).includes("binding-pockets"),
+    "Foldseek should retain its Protein Structures and Binding Pockets memberships.");
 assert.ok(builder.includes('"target-identification": ("target_identification_subcategory"') &&
     builder.includes('"protein-structures": ("protein_structures_subcategory"') &&
     builder.includes('"visualization": ("visualization_subcategory"') &&

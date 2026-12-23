@@ -220,6 +220,10 @@
             [
                 "structural-reference-resources",
                 "J. Structural reference resources"
+            ],
+            [
+                "protein-structure-search-and-comparison",
+                "K. Protein structure search and comparison"
             ]
         ]
     },
