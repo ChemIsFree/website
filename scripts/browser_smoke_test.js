@@ -293,7 +293,8 @@ async function installMockRoutes(page) {
         assert.ok(pymolCode.some(code => code.includes("resn ATP") && code.includes("chain A")));
         assert.ok(pymolCode.some(code => code.includes("distance polar_contacts") && code.includes("mode=2")));
         assert.ok(pymolCode.some(code => code.includes("save binding_site_session.pse")));
-        assert.match(await tutorialPage.locator("#tutorial-rcsb-pdb").innerText(), /experimental ligand-bound structures/);
+        await tutorialPage.locator("#tutorial-rcsb-pdb summary").click();
+        assert.match(await tutorialPage.locator("#tutorial-rcsb-pdb").innerText(), /ligand-bound structure/);
 
         await tutorialPage.locator("#tutorial-search").fill("AiZynthFinder");
         assert.match(await tutorialPage.locator("#tutorial-count").innerText(), /1 of /,
