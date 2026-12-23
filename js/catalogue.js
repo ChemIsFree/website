@@ -109,6 +109,159 @@
     const ORGANIZATION_SUBCATEGORY_BY_ID = new Map(
         ORGANIZATION_SUBCATEGORIES.map(item => [item.id, item])
     );
+
+    const CURATED_CATEGORY_SUBCATEGORIES = {
+    "target-identification": {
+        field: "target_identification_subcategory",
+        priority: "target_identification_priority",
+        section: "#target-identification-subcategory-section",
+        container: "#target-identification-subcategory-filters",
+        "items": [
+            [
+                "target-evidence-and-biological-context",
+                "A. Target evidence, genetics and pathway context"
+            ],
+            [
+                "ligand-based-target-prediction",
+                "B. Ligand-based and chemogenomic target prediction"
+            ],
+            [
+                "chemical-and-bioactivity-data-exploration",
+                "C. Chemical and bioactivity data exploration"
+            ],
+            [
+                "target-and-disease-evidence-databases",
+                "D. Target, disease and pharmacology databases"
+            ],
+            [
+                "receptor-and-kinase-reference-resources",
+                "E. Receptor, kinase and ligand-binding resources"
+            ]
+        ]
+    },
+    "protein-structures": {
+        field: "protein_structures_subcategory",
+        priority: "protein_structures_priority",
+        section: "#protein-structures-subcategory-section",
+        container: "#protein-structures-subcategory-filters",
+        "items": [
+            [
+                "protein-structure-and-complex-prediction",
+                "A. Protein structure and complex prediction"
+            ],
+            [
+                "protein-antibody-and-peptide-design",
+                "B. Protein, antibody and peptide design"
+            ],
+            [
+                "structure-search-preparation-and-visualization",
+                "C. Structure search, preparation and visualization"
+            ],
+            [
+                "protein-complex-and-interface-modelling",
+                "D. Protein-complex, peptide-interface and DNA modelling"
+            ],
+            [
+                "experimental-structure-archives-and-validation",
+                "E. Experimental structure archives and validation"
+            ],
+            [
+                "predicted-and-comparative-protein-resources",
+                "F. Predicted and comparative protein resources"
+            ],
+            [
+                "specialized-protein-and-nucleic-acid-collections",
+                "G. Specialized protein and nucleic-acid collections"
+            ]
+        ]
+    },
+    "visualization": {
+        field: "visualization_subcategory",
+        priority: "visualization_priority",
+        section: "#visualization-subcategory-section",
+        container: "#visualization-subcategory-filters",
+        "items": [
+            [
+                "chemical-structure-and-reaction-drawing",
+                "A. Chemical structure and reaction drawing"
+            ],
+            [
+                "molecular-and-protein-visualization",
+                "B. Molecular and protein visualization"
+            ],
+            [
+                "protein-ligand-interaction-visualization",
+                "C. Protein–ligand interaction and pose visualization"
+            ],
+            [
+                "nmr-spectroscopy-processing-and-analysis",
+                "D. NMR spectroscopy processing and analysis"
+            ],
+            [
+                "chemical-data-and-assay-visualization",
+                "E. Chemical data and assay visualization"
+            ],
+            [
+                "molecular-visualization-libraries",
+                "F. Molecular visualization libraries"
+            ],
+            [
+                "nmr-data-and-processing-libraries",
+                "G. NMR data and processing libraries"
+            ],
+            [
+                "biological-and-screening-data-visualization",
+                "H. Biological and screening data visualization resources"
+            ],
+            [
+                "trajectory-and-structure-analysis-libraries",
+                "I. Trajectory and structure analysis libraries"
+            ],
+            [
+                "structural-reference-resources",
+                "J. Structural reference resources"
+            ]
+        ]
+    },
+    "binding-pockets": {
+        field: "binding_pockets_subcategory",
+        priority: "binding_pockets_priority",
+        section: "#binding-pockets-subcategory-section",
+        container: "#binding-pockets-subcategory-filters",
+        "items": [
+            [
+                "cavity-and-pocket-detection",
+                "A. Cavity and pocket detection"
+            ],
+            [
+                "cryptic-allosteric-and-dynamic-pockets",
+                "B. Cryptic, allosteric and dynamic pockets"
+            ],
+            [
+                "pocket-mapping-and-interface-analysis",
+                "C. Pocket mapping and interface analysis"
+            ],
+            [
+                "pocket-guided-docking-and-design",
+                "D. Pocket-guided docking and molecular design"
+            ],
+            [
+                "pocket-and-metal-site-databases",
+                "E. Pocket and metal-binding site databases"
+            ],
+            [
+                "binding-site-benchmarks-and-curated-datasets",
+                "F. Binding-site benchmarks and curated datasets"
+            ]
+        ]
+    }
+};
+    const CURATED_SUBCATEGORY_BY_ID = new Map(
+        Object.values(CURATED_CATEGORY_SUBCATEGORIES).flatMap(config =>
+            config.items.map(([id, label]) => [id, { id, label }])
+        )
+    );
+
     const state = { domain: "", subcategory: "", access: "", search: "", task: "", view: "featured" };
     let allTools = [];
     let featuredCatalogue = { domains: {} };
@@ -509,11 +662,13 @@
         return getViewTools()
             .filter(tool => !state.domain || getToolCategories(tool).includes(state.domain))
             .filter(tool => !state.subcategory ||
-                (state.domain === "libraries-datasets"
-                    ? tool.libraries_datasets_subcategory === state.subcategory
-                    : state.domain === "organization"
-                        ? tool.organization_subcategory === state.subcategory
-                        : isResourceInCurrentView(tool) ||
+                (CURATED_CATEGORY_SUBCATEGORIES[state.domain]
+                    ? tool[CURATED_CATEGORY_SUBCATEGORIES[state.domain].field] === state.subcategory
+                    : state.domain === "libraries-datasets"
+                        ? tool.libraries_datasets_subcategory === state.subcategory
+                        : state.domain === "organization"
+                            ? tool.organization_subcategory === state.subcategory
+                            : isResourceInCurrentView(tool) ||
                         (state.domain === "molecular-dynamics"
                             ? tool.molecular_dynamics_subcategory === state.subcategory
                             : state.domain === "cheminformatics"
@@ -531,6 +686,13 @@
                                                     : tool.structure_subcategory === state.subcategory)))
             .filter(tool => matchesAccess(tool, state.access))
             .sort((a, b) => {
+                const curatedConfig = CURATED_CATEGORY_SUBCATEGORIES[state.domain];
+                if (curatedConfig) {
+                    const priority = tool => Number.isFinite(Number(tool[curatedConfig.priority]))
+                        ? Number(tool[curatedConfig.priority]) : Number.MAX_SAFE_INTEGER;
+                    const orderDifference = priority(a) - priority(b);
+                    if (orderDifference) return orderDifference;
+                }
                 if (state.domain === "libraries-datasets" || state.domain === "organization") {
                     const field = state.domain === "organization" ? "organization_priority" : "libraries_datasets_priority";
                     const priority = tool => Number.isFinite(Number(tool[field]))
@@ -609,6 +771,36 @@
             const active = state.access === item.id;
             return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
                 '" data-access="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
+        }).join("");
+    }
+
+
+    function populateCuratedSubcategoryFilters(categoryId) {
+        const config = CURATED_CATEGORY_SUBCATEGORIES[categoryId];
+        if (!config) return;
+        const section = $(config.section);
+        const container = $(config.container);
+        if (!section || !container) return;
+        const visible = state.domain === categoryId;
+        section.hidden = !visible;
+        if (!visible) return;
+
+        const scoped = getViewTools()
+            .filter(tool => getToolCategories(tool).includes(categoryId))
+            .filter(tool => matchesAccess(tool, state.access));
+        const filters = [
+            { id: "", label: "All subcategories", count: scoped.length },
+            ...config.items.map(([id, label]) => ({
+                id,
+                label,
+                count: scoped.filter(tool => tool[config.field] === id).length
+            }))
+        ];
+        container.innerHTML = filters.map(item => {
+            const active = state.subcategory === item.id;
+            return '<button type="button" class="catalogue-chip' + (active ? ' is-active' : '') +
+                '" data-subcategory="' + escapeAttribute(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
                 escapeHtml(item.label) + ' <span>' + item.count.toLocaleString() + '</span></button>';
         }).join("");
     }
@@ -989,7 +1181,8 @@
             const parts = [state.view === "featured" ? "FEATURED SELECTION" : "ALL LISTED TOOLS"];
             if (state.domain) parts.push(CATEGORY_BY_ID.get(state.domain)?.label.toUpperCase() || "");
             if (state.subcategory) {
-                const subcategory = STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                const subcategory = CURATED_SUBCATEGORY_BY_ID.get(state.subcategory) ||
+                    STRUCTURE_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     MOLECULAR_DYNAMICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     CHEMINFORMATICS_SUBCATEGORY_BY_ID.get(state.subcategory) ||
                     DE_NOVO_DESIGN_SUBCATEGORY_BY_ID.get(state.subcategory) ||
@@ -1012,6 +1205,7 @@
         populateViewControls();
         populateCategoryFilters();
         populateAccessFilters();
+        Object.keys(CURATED_CATEGORY_SUBCATEGORIES).forEach(populateCuratedSubcategoryFilters);
         populateStructureSubcategoryFilters();
         populateMolecularDynamicsSubcategoryFilters();
         populateCheminformaticsSubcategoryFilters();
@@ -1052,6 +1246,14 @@
             if (!button) return;
             state.access = button.getAttribute("data-access") || "";
             renderAll();
+        });
+        Object.values(CURATED_CATEGORY_SUBCATEGORIES).forEach(config => {
+            $(config.container)?.addEventListener("click", event => {
+                const button = event.target.closest("[data-subcategory]");
+                if (!button) return;
+                state.subcategory = button.getAttribute("data-subcategory") || "";
+                renderAll();
+            });
         });
         $("#structure-subcategory-filters")?.addEventListener("click", event => {
             const button = event.target.closest("[data-subcategory]");
@@ -1140,6 +1342,9 @@
         state.view = params.get("view") || (state.domain ? "all" : "featured");
         if (!["featured", "all"].includes(state.view)) state.view = "featured";
         state.subcategory = params.get("subcategory") || "";
+        const validCuratedSubcategory =
+            Boolean(CURATED_CATEGORY_SUBCATEGORIES[state.domain] &&
+                CURATED_CATEGORY_SUBCATEGORIES[state.domain].items.some(([id]) => id === state.subcategory));
         const validStructureSubcategory =
             state.domain === "structure-based" && STRUCTURE_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validMolecularDynamicsSubcategory =
@@ -1160,7 +1365,7 @@
             state.domain === "libraries-datasets" && LIBRARIES_DATASETS_SUBCATEGORY_BY_ID.has(state.subcategory);
         const validOrganizationSubcategory =
             state.domain === "organization" && ORGANIZATION_SUBCATEGORY_BY_ID.has(state.subcategory);
-        if (!validStructureSubcategory && !validMolecularDynamicsSubcategory &&
+        if (!validCuratedSubcategory && !validStructureSubcategory && !validMolecularDynamicsSubcategory &&
             !validCheminformaticsSubcategory && !validDeNovoDesignSubcategory &&
             !validLigandBasedQsarSubcategory && !validAdmetPredictionSubcategory &&
             !validRetrosynthesisSubcategory && !validNomenclatureFormatConversionSubcategory &&
