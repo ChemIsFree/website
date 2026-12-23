@@ -270,6 +270,7 @@ async function installMockRoutes(page) {
         const tutorialResponse = await tutorialPage.goto(new URL("/tutorials.html", url).toString(), { waitUntil: "domcontentloaded" });
         assert.ok(tutorialResponse && tutorialResponse.ok(), "The Tutorials page should load as a standalone page.");
         assert.match(tutorialPage.url(), /\/tutorials\.html$/);
+        await tutorialPage.locator(".tutorial-core-card").first().waitFor({ state: "visible" });
         assert.equal(await tutorialPage.locator(".tutorial-core-card").count(), 6,
             "The top everyday-tool shelf should show six cross-cutting tools.");
         assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "PyMOL" }).count() === 1);
