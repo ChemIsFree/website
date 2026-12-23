@@ -718,6 +718,9 @@ async function installMockRoutes(page) {
         const chemicalVisualizationIds = await getVisibleAppIds();
         assert.ok(chemicalVisualizationIds.includes("molve") && chemicalVisualizationIds.includes("datawarrior"),
             "The chemical-data visualization group should contain MolVE and DataWarrior.");
+        const chemicalVisualizationResources = await getEarlyDiscoveryResourceIds();
+        assert.ok(chemicalVisualizationResources.includes("assayer-breeze"),
+            "BREEZE should appear as a supporting screening-analysis resource.");
         await page.locator('#visualization-subcategory-filters [data-subcategory="nmr-data-and-processing-libraries"]').click();
         const nmrLibraryIds = await getEarlyDiscoveryResourceIds();
         assert.ok(nmrLibraryIds.includes("spinlab") && nmrLibraryIds.includes("nmrglue") &&
