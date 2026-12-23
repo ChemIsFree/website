@@ -1028,13 +1028,13 @@ const earlyDiscoverySections = {
         }
     },
     "visualization": {
-        apps: 40, resources: 16, field: "visualization_subcategory",
+        apps: 40, resources: 17, field: "visualization_subcategory",
         counts: {
             "chemical-structure-and-reaction-drawing": 12,
             "molecular-and-protein-visualization": 14,
             "protein-ligand-interaction-visualization": 6,
             "nmr-spectroscopy-processing-and-analysis": 5,
-            "chemical-data-and-assay-visualization": 2,
+            "chemical-data-and-assay-visualization": 3,
             "molecular-visualization-libraries": 4,
             "nmr-data-and-processing-libraries": 3,
             "biological-and-screening-data-visualization": 6,
@@ -1094,6 +1094,10 @@ assert.equal(featuredCatalogue.domains.visualization.tools[0], "catalist",
     "CataList must be first in the Visualization featured list.");
 const foldseekVisualization = tools.find(tool => tool.id === "foldseek");
 const molveVisualization = tools.find(tool => tool.id === "molve");
+const breezeVisualization = tools.find(tool => tool.id === "assayer-breeze");
+assert.ok(breezeVisualization && breezeVisualization.catalogue === "resource" &&
+    breezeVisualization.visualization_subcategory === "chemical-data-and-assay-visualization",
+    "BREEZE should be retained as a supporting Visualization resource.");
 assert.ok(foldseekVisualization && (foldseekVisualization.domain || []).includes("visualization") &&
     foldseekVisualization.visualization_subcategory === "protein-structure-search-and-comparison",
     "Foldseek should remain in Visualization under protein structure search and comparison.");
