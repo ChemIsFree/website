@@ -123,7 +123,7 @@
     const relevant = EXTERNAL_SOURCES.filter(source => role === "all" || source.roles.includes(role));
     container.innerHTML = relevant.map(source => {
       const href = externalUrl(source, criteria);
-      const note = source.kind === "linkedin" ? "Search on LinkedIn ↗" : "Find matching listings ↗";
+      const note = source.kind === "linkedin" ? "Search on LinkedIn ↗" : "Find indexed matches ↗";
       return '<a class="careers-external-card" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
         "<strong>" + escapeHtml(source.name) + "</strong>" +
         "<span>" + escapeHtml(source.description) + "</span>" +
