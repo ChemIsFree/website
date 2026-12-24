@@ -273,9 +273,9 @@ async function installMockRoutes(page) {
         await tutorialPage.locator(".tutorial-core-card").first().waitFor({ state: "visible" });
         assert.equal(await tutorialPage.locator(".tutorial-core-card").count(), 6,
             "The top everyday-tool shelf should show six cross-cutting tools.");
-        assert.equal(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "PyMOL" }).count(), 1);
-        assert.equal(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "DataWarrior" }).count(), 1);
-        assert.equal(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "CataList" }).count(), 1);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "PyMOL" }).count(), 1);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "DataWarrior" }).count(), 1);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "CataList" }).count(), 1);
         assert.ok(await tutorialPage.locator(".tutorial-index-card").count() >= 71,
             "The tutorial library should contain all curated subcategory pathways.");
         assert.equal(await tutorialPage.locator("#tutorial-filters button").count(), 16,
