@@ -123,17 +123,11 @@ def fetch_json(url: str) -> Any:
 
 
 def api_url(source: dict[str, Any]) -> str:
-    adapter = source["adapter"].lower()
+    if source.get("adapter", "").lower() != "lever":
+        raise ValueError("Only Lever public postings are enabled without a separate partner agreement.")
+    host = source.get("api_host", "api.lever.co").strip()
     board = quote(str(source["board"]), safe="")
-    if adapter == "ashby":
-        return f"https://api.ashbyhq.com/posting-api/job-board/{board}"
-    if adapter == "greenhouse":
-        return f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=false"
-    if adapter == "lever":
-        host = source.get("api_host", "api.lever.co").strip()
-        return f"https://{host}/v0/postings/{board}?mode=json"
-    raise ValueError(f"Unsupported ATS adapter: {adapter}")
-
+    return f"https://{host}/v0/postings/{board}?mode=json&limit=100"
 
 def parse_datetime(value: Any, milliseconds: bool = False) -> str | None:
     if value in (None, ""):
@@ -186,79 +180,64 @@ def infer_workplace(job: dict[str, Any]) -> str:
     return "not_disclosed"
 
 
+COUNTRY_CODE_NAMES = {
+    "AT": "Austria", "BE": "Belgium", "BG": "Bulgaria", "CH": "Switzerland",
+    "CY": "Cyprus", "CZ": "Czech Republic", "DE": "Germany", "DK": "Denmark",
+    "EE": "Estonia", "ES": "Spain", "FI": "Finland", "FR": "France",
+    "GB": "United Kingdom", "GR": "Greece", "HR": "Croatia", "HU": "Hungary",
+    "IE": "Ireland", "IS": "Iceland", "IT": "Italy", "LT": "Lithuania",
+    "LU": "Luxembourg", "LV": "Latvia", "MT": "Malta", "NL": "Netherlands",
+    "NO": "Norway", "PL": "Poland", "PT": "Portugal", "RO": "Romania",
+    "SE": "Sweden", "SI": "Slovenia", "SK": "Slovakia", "TR": "Turkey",
+    "UA": "Ukraine", "US": "United States", "CA": "Canada", "AU": "Australia",
+    "NZ": "New Zealand", "SG": "Singapore", "JP": "Japan", "IN": "India"
+}
+
+
 def pick_location(job: dict[str, Any], adapter: str) -> str:
-    if adapter == "ashby":
-        locations = [job.get("location")]
-        locations.extend(
-            entry.get("location") for entry in job.get("secondaryLocations", [])
-            if isinstance(entry, dict)
-        )
-        return " · ".join(dict.fromkeys(str(value).strip() for value in locations if value))
-    if adapter == "greenhouse":
-        location = job.get("location") or {}
-        if isinstance(location, dict):
-            return str(location.get("name") or "")
-        return str(location or "")
-    if adapter == "lever":
-        categories = job.get("categories") or {}
-        return str(categories.get("location") or "")
-    return str(job.get("location") or "")
+    categories = job.get("categories") or {}
+    locations = [categories.get("location")]
+    for item in categories.get("allLocations", []) or []:
+        if isinstance(item, dict):
+            locations.append(item.get("location") or item.get("name"))
+        else:
+            locations.append(item)
+    return " · ".join(dict.fromkeys(str(value).strip() for value in locations if value))
 
 
-def pick_country(job: dict[str, Any], adapter: str) -> str:
-    if adapter == "ashby":
-        countries = []
-        address = job.get("address") or {}
-        postal = address.get("postalAddress") if isinstance(address, dict) else {}
-        if isinstance(postal, dict):
-            countries.append(postal.get("addressCountry"))
-        for entry in job.get("secondaryLocations", []):
-            if not isinstance(entry, dict):
-                continue
-            secondary_address = entry.get("address") or {}
-            if isinstance(secondary_address, dict):
-                countries.append(secondary_address.get("addressCountry"))
-        return " · ".join(dict.fromkeys(str(value).strip() for value in countries if value))
-    return ""
+def pick_country(job: dict[str, Any]) -> str:
+    country = str(job.get("country") or "").strip()
+    if not country:
+        return ""
+    return COUNTRY_CODE_NAMES.get(country.upper(), country)
 
 
-def pick_title(job: dict[str, Any], adapter: str) -> str:
-    if adapter == "lever":
-        return str(job.get("text") or job.get("title") or "").strip()
-    return str(job.get("title") or job.get("name") or "").strip()
+def pick_title(job: dict[str, Any]) -> str:
+    return str(job.get("text") or job.get("title") or "").strip()
 
 
-def pick_url(job: dict[str, Any], adapter: str) -> str:
-    if adapter == "greenhouse":
-        return str(job.get("absolute_url") or "")
-    if adapter == "lever":
-        return str(job.get("hostedUrl") or job.get("applyUrl") or "")
-    return str(job.get("jobUrl") or job.get("applyUrl") or "")
+def pick_url(job: dict[str, Any]) -> str:
+    return str(job.get("hostedUrl") or job.get("applyUrl") or "")
 
 
-def pick_source_items(payload: Any, adapter: str) -> list[dict[str, Any]]:
-    if adapter == "lever":
-        return payload if isinstance(payload, list) else []
-    if isinstance(payload, dict):
-        items = payload.get("jobs", [])
-        return items if isinstance(items, list) else []
-    return []
+def pick_source_items(payload: Any) -> list[dict[str, Any]]:
+    return payload if isinstance(payload, list) else []
 
 
 def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, old: dict[str, Any] | None = None) -> dict[str, Any] | None:
     adapter = source["adapter"].lower()
-    if adapter == "ashby" and job.get("isListed") is False:
+    if adapter != "lever":
         return None
-    title = pick_title(job, adapter)
-    url = pick_url(job, adapter)
+    title = pick_title(job)
+    url = pick_url(job)
     record_id = str(job.get("id") or url).strip()
     if not title or not url or not record_id:
         return None
 
     location = pick_location(job, adapter).strip()
-    department = str(job.get("department") or job.get("team") or "")
     categories = job.get("categories") if isinstance(job.get("categories"), dict) else {}
-    team = str(job.get("team") or categories.get("team") or "")
+    department = str(categories.get("department") or job.get("department") or "")
+    team = str(categories.get("team") or job.get("team") or "")
     context = " ".join([title, department, team, location, str(source.get("name") or "")])
     position_type = infer_position_type(context, source.get("name", ""))
     fields = infer_subcategories(context)
@@ -269,16 +248,9 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
         return None
 
     published = None
-    if adapter == "lever":
-        published = parse_datetime(job.get("createdAt"), milliseconds=True)
-    elif adapter == "greenhouse":
-        published = parse_datetime(job.get("first_published") or job.get("updated_at"))
-    else:
-        published = parse_datetime(job.get("publishedAt") or job.get("published_at"))
+    published = parse_datetime(job.get("createdAt"), milliseconds=True)
 
     workplace = infer_workplace(job)
-    if adapter == "lever" and workplace == "not_disclosed":
-        workplace = infer_workplace({"workplaceType": job.get("workplaceType")})
 
     stable_key = f"{source['id']}:{record_id}"
     digest = hashlib.sha256(stable_key.encode("utf-8")).hexdigest()[:20]
@@ -290,7 +262,7 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
         "position_type": position_type,
         "chemistry_subcategories": fields,
         "location": location or "Not specified by employer",
-        "country": pick_country(job, adapter),
+        "country": pick_country(job),
         "workplace_mode": workplace,
         "employment_type": str(job.get("employmentType") or categories.get("commitment") or ""),
         "department": department,
@@ -315,7 +287,7 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
 
 def extract_jobs(source: dict[str, Any]) -> list[dict[str, Any]]:
     payload = fetch_json(api_url(source))
-    return pick_source_items(payload, source["adapter"].lower())
+    return pick_source_items(payload)
 
 
 def deduplicate_by_url(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
