@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "description": "Employer job boards exposed through Ashby's public job-posting API. Board identifiers are taken from canonical public Ashby vacancy URLs. The collector stores concise vacancy metadata and links to the original listing; it does not copy full job descriptions.",
+  "public_api_sources": [
+    {
+      "id": "ashby-proxima",
+      "name": "Proxima",
+      "adapter": "ashby",
+      "board": "proxima",
+      "careers_url": "https://jobs.ashbyhq.com/proxima",
+      "evidence_url": "https://jobs.ashbyhq.com/proxima/aaeecf75-165d-4ebe-9a00-7a5d4d304810",
+      "enabled": true
+    },
+    {
+      "id": "ashby-axiom-bio",
+      "name": "Axiom Bio",
+      "adapter": "ashby",
+      "board": "axiombio",
+      "careers_url": "https://jobs.ashbyhq.com/axiombio",
+      "evidence_url": "https://jobs.ashbyhq.com/axiombio/71fc473a-1730-4293-95ba-bec8cf266406",
+      "enabled": true
+    },
+    {
+      "id": "ashby-topos-bio",
+      "name": "Topos Bio",
+      "adapter": "ashby",
+      "board": "toposbio",
+      "careers_url": "https://jobs.ashbyhq.com/toposbio",
+      "evidence_url": "https://jobs.ashbyhq.com/toposbio/6051dbc7-41d0-4fc0-b624-68252f91f180",
+      "enabled": true
+    },
+    {
+      "id": "ashby-inductive-bio",
+      "name": "Inductive Bio",
+      "adapter": "ashby",
+      "board": "inductive-bio",
+      "careers_url": "https://jobs.ashbyhq.com/inductive-bio",
+      "evidence_url": "https://jobs.ashbyhq.com/inductive-bio/b0e17d5e-b487-4856-8a47-311600d33280",
+      "enabled": true
+    },
+    {
+      "id": "ashby-ai-bio",
+      "name": "Stealth - AI x Bio",
+      "adapter": "ashby",
+      "board": "AI-bio",
+      "careers_url": "https://jobs.ashbyhq.com/AI-bio",
+      "evidence_url": "https://jobs.ashbyhq.com/AI-bio/9c6758bd-0acb-4cbf-8dfa-3262d102c07a",
+      "enabled": true
+    },
+    {
+      "id": "ashby-novogaia",
+      "name": "Novogaia",
+      "adapter": "ashby",
+      "board": "Novogaia",
+      "careers_url": "https://jobs.ashbyhq.com/Novogaia",
+      "evidence_url": "https://jobs.ashbyhq.com/Novogaia/e2b15d1e-d596-446e-9848-21df5df780a0",
+      "enabled": true
+    },
+    {
+      "id": "ashby-edison-scientific",
+      "name": "Edison Scientific",
+      "adapter": "ashby",
+      "board": "Edison Scientific",
+      "careers_url": "https://jobs.ashbyhq.com/Edison%20Scientific",
+      "evidence_url": "https://jobs.ashbyhq.com/Edison%20Scientific/f4387414-89f9-4170-b3e4-53e0b2656d6c",
+      "enabled": true
+    },
+    {
+      "id": "ashby-boltz",
+      "name": "Boltz",
+      "adapter": "ashby",
+      "board": "boltz",
+      "careers_url": "https://jobs.ashbyhq.com/boltz",
+      "evidence_url": "https://jobs.ashbyhq.com/boltz/4ccecd7e-3eda-4df7-8e98-cd1b3a6471a8",
+      "enabled": true
+    },
+    {
+      "id": "ashby-sandboxaq",
+      "name": "SandboxAQ",
+      "adapter": "ashby",
+      "board": "sandboxaq",
+      "careers_url": "https://jobs.ashbyhq.com/sandboxaq",
+      "evidence_url": "https://jobs.ashbyhq.com/sandboxaq/b33383d4-18c9-4eea-acab-6fdd713f5174",
+      "enabled": true
+    }
+  ]
+}
