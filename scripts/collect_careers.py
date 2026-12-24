@@ -122,12 +122,12 @@ def fetch_json(url: str) -> Any:
     raise RuntimeError(f"Could not retrieve {url}: {last_error}")
 
 
-def api_url(source: dict[str, Any]) -> str:
+def api_url(source: dict[str, Any], skip: int = 0, limit: int = 100) -> str:
     if source.get("adapter", "").lower() != "lever":
         raise ValueError("Only Lever public postings are enabled without a separate partner agreement.")
     host = source.get("api_host", "api.lever.co").strip()
     board = quote(str(source["board"]), safe="")
-    return f"https://{host}/v0/postings/{board}?mode=json&limit=100"
+    return f"https://{host}/v0/postings/{board}?mode=json&skip={skip}&limit={limit}"
 
 def parse_datetime(value: Any, milliseconds: bool = False) -> str | None:
     if value in (None, ""):
@@ -195,7 +195,7 @@ COUNTRY_CODE_NAMES = {
 
 
 def pick_location(job: dict[str, Any], adapter: str) -> str:
-    categories = job.get("categories") or {}
+    categories = job.get("categories") if isinstance(job.get("categories"), dict) else {}
     locations = [categories.get("location")]
     for item in categories.get("allLocations", []) or []:
         if isinstance(item, dict):
@@ -247,7 +247,6 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
     if not fields:
         return None
 
-    published = None
     published = parse_datetime(job.get("createdAt"), milliseconds=True)
 
     workplace = infer_workplace(job)
@@ -286,8 +285,21 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
 
 
 def extract_jobs(source: dict[str, Any]) -> list[dict[str, Any]]:
-    payload = fetch_json(api_url(source))
-    return pick_source_items(payload)
+    # Lever's public endpoint is paginated. Read every page rather than
+    # silently truncating employers with more than 100 active vacancies.
+    limit = 100
+    skip = 0
+    collected: list[dict[str, Any]] = []
+    for _ in range(100):
+        payload = fetch_json(api_url(source, skip=skip, limit=limit))
+        if not isinstance(payload, list):
+            raise RuntimeError("Lever returned an unexpected response instead of a postings list.")
+        page = [item for item in payload if isinstance(item, dict)]
+        collected.extend(page)
+        if len(payload) < limit:
+            return collected
+        skip += len(payload)
+    raise RuntimeError("Lever pagination exceeded the safety limit of 10,000 postings.")
 
 
 def deduplicate_by_url(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
