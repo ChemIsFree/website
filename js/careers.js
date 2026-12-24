@@ -54,21 +54,20 @@
   // into each destination through a native search URL or a domain-restricted
   // web search when a stable public search URL has not been verified.
   const EXTERNAL_SOURCES = [
-    { name: "EURAXESS", domain: "euraxess.ec.europa.eu/jobs", description: "European research vacancies, doctoral roles, fellowships and research staff.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "EFMC Job Portal", domain: "efmc.info/jobportal", description: "Medicinal chemistry and chemical biology jobs, PhDs and postdocs.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "FindAPhD", domain: "findaphd.com/phds", description: "Funded PhD projects and doctoral programmes.", roles: ["all", "phd"], kind: "site" },
-    { name: "Nature Careers", domain: "nature.com/naturecareers", description: "International scientific and academic positions.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "Science Careers", domain: "jobs.sciencecareers.org", description: "Research and science opportunities across disciplines.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "jobs.ac.uk", domain: "jobs.ac.uk/jobs", description: "University and higher-education jobs, including research roles.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "Academic Positions", domain: "academicpositions.com", description: "Academic, doctoral and research positions internationally.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "EuroPharmaJobs", domain: "europharmajobs.com", description: "Pharmaceutical and biotechnology jobs across Europe.", roles: ["all", "job", "academic", "internship"], kind: "site" },
-    { name: "ACS Career Navigator", domain: "acs.org/careers", description: "Chemistry career resources and job-search destinations.", roles: ["all", "job", "academic", "internship"], kind: "site" },
-    { name: "Chemistry World Jobs", domain: "chemistryworld.com", description: "Chemistry-sector careers and job-related opportunities.", roles: ["all", "job", "academic", "internship"], kind: "site" },
-    { name: "PhDScanner", domain: "phdscanner.com", description: "Additional discovery route for funded PhD positions.", roles: ["all", "phd"], kind: "site" },
-    { name: "PostdocScanner", domain: "postdocscanner.com", description: "Additional discovery route for postdoctoral positions.", roles: ["all", "postdoc"], kind: "site" },
-    { name: "Organic Chemistry Portal", domain: "organic-chemistry.org/jobs", description: "Organic and synthetic chemistry job listings.", roles: ["all", "phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["all", "phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" }
-  ];
+    { name: "EURAXESS", domain: "euraxess.ec.europa.eu/jobs", description: "European research vacancies, doctoral roles, fellowships and research staff.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
+    { name: "EFMC Job Portal", domain: "efmc.info/jobportal", description: "Medicinal chemistry and chemical biology jobs, PhDs and postdocs.", roles: ["phd", "postdoc", "job", "academic"], kind: "site" },
+    { name: "FindAPhD", domain: "findaphd.com/phds", description: "Funded PhD projects and doctoral programmes.", roles: ["phd"], kind: "site" },
+    { name: "Nature Careers", domain: "nature.com/naturecareers", description: "International scientific and academic positions.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
+    { name: "Science Careers", domain: "jobs.sciencecareers.org", description: "Research and science opportunities across disciplines.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
+    { name: "jobs.ac.uk", domain: "jobs.ac.uk/jobs", description: "University and higher-education jobs, including research roles.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
+    { name: "Academic Positions", domain: "academicpositions.com", description: "Academic, doctoral and research positions internationally.", roles: ["phd", "postdoc", "job", "academic"], kind: "site" },
+    { name: "EuroPharmaJobs", domain: "europharmajobs.com", description: "Pharmaceutical and biotechnology jobs across Europe.", roles: ["job", "academic", "internship"], kind: "site" },
+    { name: "ACS Career Navigator", domain: "acs.org/careers", description: "Chemistry career resources and job-search destinations.", roles: ["job", "academic", "internship"], kind: "site" },
+    { name: "Chemistry World Jobs", domain: "chemistryworld.com", description: "Chemistry-sector careers and job-related opportunities.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
+    { name: "PhDScanner", domain: "phdscanner.com", description: "Additional discovery route for funded PhD positions.", roles: ["phd"], kind: "site" },
+    { name: "PostdocScanner", domain: "postdocscanner.com", description: "Additional discovery route for postdoctoral positions.", roles: ["postdoc"], kind: "site" },
+    { name: "Organic Chemistry Portal", domain: "organic-chemistry.org/jobs", description: "Organic and synthetic chemistry job listings.", roles: ["phd", "postdoc", "job", "academic"], kind: "site" },
+    { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" };
 
   let allJobs = [];
   let sourceMetadata = null;
@@ -117,7 +116,7 @@
   function renderExternalSearches(criteria) {
     const container = $("#careers-external-searches");
     const role = criteria.role || "all";
-    const relevant = EXTERNAL_SOURCES.filter(source => source.roles.includes("all") || source.roles.includes(role));
+    const relevant = EXTERNAL_SOURCES.filter(source => role === "all" || source.roles.includes(role));
     container.innerHTML = relevant.map(source => {
       const href = externalUrl(source, criteria);
       const note = source.kind === "linkedin" ? "Search on LinkedIn ↗" : "Find matching listings ↗";
