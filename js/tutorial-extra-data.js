@@ -518,7 +518,7 @@
       codes:[{title:"Install and test GuacaMol",lang:"bash",code:"python -m venv .venv\nsource .venv/bin/activate  # Windows: .venv\\Scripts\\Activate.ps1\npip install guacamol rdkit pytest\npytest"},{title:"Generate standardised data",lang:"bash",code:"python -m guacamol.data.get_data -o ./guacamol_data",note:"The repository also provides pre-built datasets on Figshare. Use a fixed release when reproducing published scores."}],
       tips:["A benchmark score is meaningful only with the same benchmark definition, data split and preprocessing.","Do not tune to the test score or train on test molecules.","Report validity/uniqueness and failed-generation rate in addition to aggregate scores."],
       links:[{title:"GuacaMol repository and usage",url:"https://github.com/BenevolentAI/guacamol"},{title:"GuacaMol dataset releases",url:"https://figshare.com/projects/GuacaMol/56639"},{title:"Benchmark paper",url:"https://arxiv.org/abs/1811.09621"}]
-    }
+    },
     {
       id:"atlascbs",
       title:"AtlasCBS: explore chemico-biological space with ligand efficiency maps",
