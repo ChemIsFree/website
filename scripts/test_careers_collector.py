@@ -74,7 +74,8 @@ class CareersCollectorTests(unittest.TestCase):
                     "commitment": "Full-time"
                 },
                 "workplaceType": "Hybrid",
-                "isRemote": True
+                "isRemote": True,
+                "descriptionPlain": "This role applies computational chemistry, molecular docking, RDKit and QSAR to small-molecule drug discovery."
             },
             "2026-12-24T00:00:00Z"
         )
@@ -84,9 +85,20 @@ class CareersCollectorTests(unittest.TestCase):
         self.assertIn("Basel", record["location"])
         self.assertIn("Zurich", record["location"])
         self.assertIn("Medicinal chemistry & drug design", record["chemistry_subcategories"])
+        self.assertIn("Computational chemistry & cheminformatics", record["chemistry_subcategories"])
+        self.assertIn("RDKit", record["search_terms"])
+        self.assertNotIn("descriptionPlain", record, "Full vacancy descriptions must not be copied into the public dataset.")
         self.assertIsNotNone(record["published_at"])
         self.assertIsNone(record["deadline"])
         self.assertEqual(record["deadline_source"], "not_disclosed")
+
+    def test_description_is_cleaned_and_not_returned_as_a_record_field(self):
+        description = collector.description_for_classification({
+            "descriptionPlain": "<p>Use <strong>RDKit</strong> and molecular docking.</p>"
+        })
+        self.assertIn("RDKit", description)
+        self.assertNotIn("<p>", description)
+        self.assertNotIn("<strong>", description)
 
     def test_hybrid_flag_is_not_mislabeled_as_remote(self):
         self.assertEqual(
