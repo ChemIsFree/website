@@ -84,6 +84,8 @@ assert.match(careersJs, /linkedin\.com\/jobs\/search/);
 assert.match(careersJs, /google\.com\/search\?q=/);
 assert.match(careersJs, /CONTINENT_COUNTRIES/);
 assert.match(careersJs, /locationMatches/);
+assert.match(careersJs, /keywordMatches/);
+assert.match(careersJs, /safeHttpUrl/);
 assert.match(careersJs, /source_checked_at/);
 assert.match(careersCss, /careers-external-grid/);
 
@@ -93,8 +95,10 @@ for (const source of ["EURAXESS", "EFMC Job Portal", "FindAPhD", "Nature Careers
 
 assert.ok(careersSources.public_api_sources.length >= 5,
   "The initial employer registry should contain multiple verified public job-board feeds.");
-assert.ok(careersSources.public_api_sources.every(source => source.adapter === "ashby" && source.evidence_url),
-  "Every enabled initial employer source needs a verified public Ashby vacancy page as evidence.");
+assert.ok(careersSources.public_api_sources.every(source => ["ashby", "lever"].includes(source.adapter) && source.evidence_url),
+  "Every enabled employer source needs a verified public ATS vacancy page as evidence.");
+assert.ok(careersSources.public_api_sources.some(source => source.adapter === "lever"),
+  "Lever employer boards should be included when verified public listings are available.");
 assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
 assert.match(careersCollector, /api\.ashbyhq\.com\/posting-api\/job-board/);
 assert.match(careersCollector, /boards-api\.greenhouse\.io/);
