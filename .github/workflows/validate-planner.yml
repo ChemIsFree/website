@@ -60,6 +60,9 @@ jobs:
           node --check js/planner.js
           node --check js/catalogue.js
           node --check js/tool.js
+          node --check js/compare.js
+          node --check js/careers.js
+          node --check scripts/test_platform_features.js
           node --check scripts/browser_smoke_test.js
 
       - name: Test workflow dependencies, tutorial coverage, PDB hand-offs, featured-tool ranking and CataList priority
@@ -69,6 +72,16 @@ jobs:
       - name: Test dedicated tutorial pages and subcategory coverage
         working-directory: website
         run: node scripts/test_tutorial_library.js
+
+      - name: Test platform pages, comparison, exports and careers-source policy
+        working-directory: website
+        run: node scripts/test_platform_features.js
+
+      - name: Validate public ATS careers collector
+        working-directory: website
+        run: |
+          python -m py_compile scripts/collect_careers.py scripts/test_careers_collector.py
+          python scripts/test_careers_collector.py
 
       - name: Test concise catalogue data and filter contract
         working-directory: website
