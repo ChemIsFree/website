@@ -519,6 +519,24 @@
       tips:["A benchmark score is meaningful only with the same benchmark definition, data split and preprocessing.","Do not tune to the test score or train on test molecules.","Report validity/uniqueness and failed-generation rate in addition to aggregate scores."],
       links:[{title:"GuacaMol repository and usage",url:"https://github.com/BenevolentAI/guacamol"},{title:"GuacaMol dataset releases",url:"https://figshare.com/projects/GuacaMol/56639"},{title:"Benchmark paper",url:"https://arxiv.org/abs/1811.09621"}]
     }
+    {
+      id:"atlascbs",
+      title:"AtlasCBS: explore chemico-biological space with ligand efficiency maps",
+      area:"Visualization", subsection:"Biological and screening data visualisation resources", level:"Beginner", duration:"25–40 min",
+      summary:"Load target–ligand activity data, build ligand-efficiency maps and compare how potency, molecular size and polarity vary across a compound series.",
+      intro:"AtlasCBS maps compounds and affinity/activity data into two-dimensional ligand-efficiency planes. It can use ChEMBL, BindingDB and PDBbind data and can also accept a user-provided table. Treat the maps as an exploration aid: endpoint consistency and the underlying measurements still determine whether comparisons are meaningful.",
+      prerequisites:["A target with compound structures and affinity/activity values, or a built-in database/target available in AtlasCBS.","For your own file, prepare a semicolon-separated CSV with compound name, SMILES, affinity type (Ki, Kd or IC50) and affinity value in nM.","Do not mix affinity endpoints or assay conditions without a clear curation policy."],
+      steps:[
+        {title:"Open AtlasCBS and choose the map viewer",text:"Open the current AtlasCBS page linked by the project maintainers. Select Map viewer. Use the Help tab first if you need to confirm current browser support; the project has both JavaScript/HTML and legacy Java-applet viewer functionality."},
+        {title:"Choose a built-in target dataset",text:"In Map viewer, select a source such as ChEMBL, BindingDB or PDBbind, then select a target and affinity endpoint. For a first run, choose one target with several ligands and one endpoint (Ki, Kd or IC50)."},
+        {title:"Upload your own compound table",text:"For a private dataset, register/sign in if required, open the private database manager and upload the semicolon-separated CSV. Confirm that each row has name, SMILES, affinity type and a numeric affinity in nM; check that every structure parses."},
+        {title:"Build a ligand-efficiency map",text:"Choose X and Y variables in the Space Coordinates controls. Start with a complementary pair such as NSEI on X and nBEI on Y, which relates affinity to polarity and molecular size. Generate the map and inspect axis labels."},
+        {title:"Select, compare and save compounds",text:"Click points to display the compound name, SMILES, efficiency values and 2D structure. Use range filters or the Slope option to select related compounds; compare data sources or run similarity search where supported. Save the session if using the JavaScript viewer."}
+      ],
+      codes:[{title:"Example upload file",lang:"csv",code:"name;smiles;type;affinity\nCompound_A;CCO;Ki;120\nCompound_B;CCN;Ki;75\nCompound_C;CCOC;Ki;260",note:"Illustrative values only. Replace structures and affinity values with curated records. Keep one affinity endpoint and report its units consistently (the server expects nM)."}],
+      tips:["Use one target, species and affinity endpoint for an initial map; mixed Ki/Kd/IC50 values can distort rankings.","A point's position depends on both affinity and molecular size/polarity; it is not a direct binding-affinity axis.","The legacy Java-applet viewer exposes additional SMARTS/similarity features but may not run in modern browsers. Use features available in the JavaScript viewer and check Help for current compatibility.","Verify the source assay and inspect structures before treating a visually favourable region as a design recommendation."],
+      links:[{title:"AtlasCBS current project page",url:"https://caz.crystaledges.org/atlascbs/"},{title:"AtlasCBS application (current host listed by maintainers)",url:"https://intra.pasteur.uy/atlascbs/intro.jsp"},{title:"AtlasCBS methods paper",url:"https://link.springer.com/article/10.1007/s10822-012-9582-9"}]
+    },
   ];
   const existing = root.CHEMISFREE_TUTORIAL_DATA && root.CHEMISFREE_TUTORIAL_DATA.tutorials;
   if (!Array.isArray(existing)) throw new Error("CHEMISFREE_TUTORIAL_DATA must load before tutorial-extra-data.js");
