@@ -17,8 +17,15 @@ const toolJs = read("js/tool.js");
 const plannerHtml = read("planner.html");
 const plannerJs = read("js/planner.js");
 const careers = read("docs/careers-aggregator.md");
+const careersPage = read("careers.html");
+const careersJs = read("js/careers.js");
+const careersCss = read("css/careers.css");
+const careersCollector = read("scripts/collect_careers.py");
+const careersTests = read("scripts/test_careers_collector.py");
+const careersSources = JSON.parse(read("data/careers-sources.json"));
+const careersData = JSON.parse(read("data/careers.json"));
 
-for (const file of ["about.html", "compare.html", "playbooks.html", "css/platform-additions.css", "js/compare.js", "docs/careers-aggregator.md"]) {
+for (const file of ["about.html", "compare.html", "playbooks.html", "careers.html", "css/careers.css", "js/careers.js", "scripts/collect_careers.py", "scripts/test_careers_collector.py", "data/careers-sources.json", "data/careers.json", "css/platform-additions.css", "js/compare.js", "docs/careers-aggregator.md"]) {
   assert.ok(fs.existsSync(path.join(root, file)), "Missing platform feature file: " + file);
 }
 
@@ -66,5 +73,34 @@ assert.match(careers, /Academic Positions and jobs\.ac\.uk/);
 assert.match(careers, /Greenhouse, Lever and Ashby/);
 assert.match(careers, /0-3 days remaining/);
 assert.match(careers, /chemistry-first taxonomy/i);
+assert.match(careers, /LinkedIn Jobs search URL/i);
+assert.match(careers, /Google domain-restricted searches/i);
 
-console.log("Platform features valid: About/curation, verified tool metadata, tutorial hand-offs, six playbooks, tool comparison, workflow export/save/share, and careers-source policy.");
+assert.match(careersPage, /careers-search-form/);
+assert.match(careersPage, /careers-external-searches/);
+assert.match(careersPage, /careers-results/);
+assert.match(careersPage, /Last collection/i);
+assert.match(careersJs, /linkedin\.com\/jobs\/search/);
+assert.match(careersJs, /google\.com\/search\?q=/);
+assert.match(careersJs, /CONTINENT_COUNTRIES/);
+assert.match(careersJs, /locationMatches/);
+assert.match(careersJs, /source_checked_at/);
+assert.match(careersCss, /careers-external-grid/);
+
+for (const source of ["EURAXESS", "EFMC Job Portal", "FindAPhD", "Nature Careers", "Science Careers", "jobs.ac.uk", "Academic Positions", "EuroPharmaJobs", "ACS Career Navigator", "Chemistry World Jobs", "PhDScanner", "PostdocScanner", "Organic Chemistry Portal", "LinkedIn Jobs"]) {
+  assert.ok(careersJs.includes(source), "Missing external search source: " + source);
+}
+
+assert.ok(careersSources.public_api_sources.length >= 5,
+  "The initial employer registry should contain multiple verified public job-board feeds.");
+assert.ok(careersSources.public_api_sources.every(source => source.adapter === "ashby" && source.evidence_url),
+  "Every enabled initial employer source needs a verified public Ashby vacancy page as evidence.");
+assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
+assert.match(careersCollector, /api\.ashbyhq\.com\/posting-api\/job-board/);
+assert.match(careersCollector, /boards-api\.greenhouse\.io/);
+assert.match(careersCollector, /api\.lever\.co\/v0\/postings/);
+assert.match(careersCollector, /if not fields:/, "Unclassifiable roles from employer boards must not flood the chemistry job board.");
+assert.match(careersCollector, /successes == 0/, "A complete source outage must preserve the last successful data file.");
+assert.match(careersTests, /test_normalizes_ashby_vacancy_without_inventing_deadline/);
+
+console.log("Platform features valid: About/curation, tool metadata, tutorials, playbooks, comparisons, workflow export/share, and query-aware careers discovery.");
