@@ -15,20 +15,9 @@ A website being publicly visible, having a permissive-looking `robots.txt`, or b
 
 ### Automated public API sources
 
-The first implementation uses the **Ashby Public Job Posting API** and **Lever Postings API**, documented ways to retrieve published vacancies from a specific employer job board. Board identifiers in `data/careers-sources.json` were taken from canonical public vacancy URLs found during source verification.
+The initial automatic collector uses the **Lever Postings API** only. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
 
-Initial Ashby employer boards:
-- Proxima
-- Axiom Bio
-- Topos Bio
-- Inductive Bio
-- Stealth - AI x Bio
-- Novogaia
-- Edison Scientific
-- Boltz
-- SandboxAQ
-
-Initial Lever employer boards:
+Initial Lever employer boards, identified from canonical public job pages:
 - Tahoe Therapeutics
 - Kimia Therapeutics
 - Psivant Therapeutics
@@ -39,20 +28,28 @@ Initial Lever employer boards:
 - OTI Lumionics
 - GenBio AI
 
-A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Some boards contain roles outside chemistry; the collector only publishes records that can be classified from public title, department, team or location metadata. Each feed is checked independently. The registry is an auditable allow-list, not a crawler that discovers arbitrary websites.
+The board registry is an auditable allow-list, not a crawler that discovers arbitrary websites. A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Some boards contain roles outside chemistry; the collector publishes only records that can be classified from public title, department, team or location metadata. Lever listings are paginated so a large employer board is not silently truncated.
 
-The collector implements adapters for these documented public endpoints. The initial allow-list has verified Ashby and Lever boards; Greenhouse is ready as an adapter but no employer board is enabled until a specific canonical vacancy page and board identifier have been verified:
-- Greenhouse Job Board API: https://developers.greenhouse.io/job-board.html
+**Ashby is not used for automatic third-party collection.** Its Integration Partners guidance explicitly says that Ashby does not support tools that aggregate postings from its Public Job Postings API. Ashby points prospective partners toward dedicated partner job feeds and its integration-partner process. Until a partnership is approved, ChemIsFree provides query-specific searches on Ashby-hosted employer boards instead.
+
+**Greenhouse is also link-only for now.** Its Job Board API is documented as a way to export an organisation's jobs so that the employer can build its own careers site. We did not verify permission for an independent third-party aggregator to republish those listings. Use query-specific searches or obtain explicit permission first.
+
+Official API / partner references:
 - Lever Postings API: https://github.com/lever/postings-api
+- Ashby Integration Partners and dedicated partner job feeds: https://developers.ashbyhq.com/docs/integration-partners
 - Ashby Public Job Posting API: https://developers.ashbyhq.com/docs/public-job-posting-api
+- Greenhouse Job Board API: https://docs.greenhouse.io/job-board.html
 
-Use only public/listed records returned by the employer's board. Display only the concise metadata required for search and filtering, preserve the original application URL, and do not republish a full description unless an applicable agreement explicitly allows it.
+Only use Lever's public published postings in the current allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Any non-Lever adapter must stay disabled until a provider's partner process or written permission explicitly covers independent aggregation.
 
 ### External search / partner-request sources
 
 | Source | Current handling | Reason |
 |---|---|---|
 | LinkedIn Jobs | Native query-specific search link only | LinkedIn prohibits unauthorised crawlers, bots, scraping and copying of service data. Use only its official APIs or approved partner pathways if a future integration is obtained. |
+| Ashby-hosted employer boards | Query-specific search link; request approved partner feed | Ashby states it does not support aggregation from its Public Job Postings API and directs job-board partners to dedicated partner feeds / its integration-partner process. |
+| Greenhouse-hosted employer boards | Query-specific search link; request permission | The public Job Board API is documented for employers to build their own career sites; no independent third-party aggregation permission was verified. |
+| Lever-hosted employer boards | Query-specific search link in addition to the registered employer feeds | Lever explicitly states that publicly viewable published postings may be scraped by third parties. The nine registered employer boards are collected through its public API. |
 | EURAXESS | Query-specific external search link; request approved integration | EURAXESS provides a large public research vacancy search, but the reviewed material did not establish a general public third-party vacancy API or permission to republish its database. Its documented XML functionality is employer-side. |
 | EFMC Job Portal | Query-specific external search link; invite vacancy submissions and seek syndication | The portal is directly relevant to medicinal chemistry and chemical biology and accepts free job/PhD/postdoc submissions, subject to secretariat review. No public vacancy API was verified. |
 | FindAPhD | Query-specific external search link; request data agreement | FindAPhD CONNECT is an institution-facing integration for an institution's own listings, not a general-purpose public feed for external aggregators. |
@@ -72,6 +69,9 @@ Useful source references:
 - EFMC Job Portal and submission form: https://www.efmc.info/jobportal and https://www.efmc.info/medicinal-chemistry-job-form
 - FindAPhD CONNECT: https://knowledge.findauniversity.com/knowledge/findaphd/products/connect
 - Nature terms: https://www.nature.com/info/terms-and-conditions
+- Ashby integration partner process: https://developers.ashbyhq.com/docs/integration-partners
+- Greenhouse Job Board API: https://docs.greenhouse.io/job-board.html
+- Lever Postings API: https://github.com/lever/postings-api
 - Chemistry World RSS directory: https://www.chemistryworld.com/rss
 - Nature Careers search guidance: https://support.nature.com/en/support/solutions/articles/6000210956-search-for-vacancies-on-the-nature-careers-website
 - EuroPharmaJobs: https://www.europharmajobs.com/
@@ -107,6 +107,8 @@ Useful source references:
 - Biochemistry, structural biology and protein science
 - Pharmacology, toxicology and DMPK / ADME
 - Bioinformatics and scientific data science
+- Small-molecule drug discovery and development
+- Oligonucleotide and nucleic-acid chemistry
 - Quality, regulatory affairs and CMC
 
 A vacancy may map to multiple subcategories. Preserve the employer's original title, department and team alongside ChemIsFree's classification. Initial classification is keyword-based and should be treated as a discovery aid, not a scientific judgement; source metadata and original title remain visible.
@@ -163,14 +165,17 @@ The deadline colour is computed in the browser; it is not stored as permanent so
 
 When a user searches, the same keyword, position type, chemistry area and location are passed to:
 - a native LinkedIn Jobs search URL; and
-- domain-restricted searches for EURAXESS, EFMC, FindAPhD, Nature Careers, Science Careers, jobs.ac.uk, Academic Positions, EuroPharmaJobs, ACS Career Navigator, Chemistry World, PhDScanner, PostdocScanner and Organic Chemistry Portal.
+- domain-restricted searches for EURAXESS, EFMC, FindAPhD, Nature Careers, Science Careers, jobs.ac.uk, Academic Positions, EuroPharmaJobs, ACS Career Navigator, Chemistry World, PhDScanner, PostdocScanner, Organic Chemistry Portal, Ashby-hosted employer boards and Greenhouse-hosted employer boards.
+- a supplementary domain-restricted Lever search, so users can discover Lever-hosted employers beyond the nine currently registered boards.
 
 This is a discovery fallback, not an assertion that the external platform supports a direct query API. If a provider documents a stable native query URL in future, its link builder can be updated independently.
 
 ## Expansion and contribution
 
 - Add an employer ATS board only after confirming the company's canonical public vacancy page and corresponding documented provider endpoint.
-- Expand the allow-list with additional verified Greenhouse boards; continue adding Lever and Ashby employers only after their canonical public job pages and board identifiers are checked.
+- Expand the allow-list with additional Lever employer boards after confirming their canonical public postings pages.
+- Apply to Ashby's dedicated partner-feed programme before considering Ashby collection.
+- Request explicit permission / partner access before using Greenhouse data in an independent aggregator.
 - Contact EFMC, EURAXESS, FindAPhD, Nature Careers and other specialist platforms about data-sharing/partner feeds.
 - Invite universities, research groups and employers to submit their own vacancies, with source URL, explicit deadline and review before publication.
 - Measure coverage against real external searches before claiming completeness. Never market the board as indexing every vacancy on the internet.
