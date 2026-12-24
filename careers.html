@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Careers in Chemistry — ChemIsFree</title>
+  <meta name="description" content="Find chemistry, medicinal chemistry, computational chemistry, PhD and postdoctoral opportunities. Search verified employer listings and targeted searches across specialist career platforms.">
+  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/platform-additions.css?v=1">
+  <link rel="stylesheet" href="css/careers.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="site-wordmark"><span class="wordmark-main">ChemIsFree</span><span class="wordmark-dot"></span></a>
+    <nav class="main-nav">
+      <a href="tools.html">Explore</a>
+      <a href="planner.html">Workflow Builder</a>
+      <a href="tutorials.html">Tutorials</a>
+      <a href="careers.html" aria-current="page">Careers</a>
+      <a href="playbooks.html">Playbooks</a>
+      <a href="compare.html">Compare</a>
+      <a href="about.html">About</a>
+      <a href="contribute.html">Contribute</a>
+    </nav>
+  </div>
+</header>
+
+<main class="careers-page">
+  <section class="careers-hero">
+    <div class="container">
+      <p class="eyebrow">CHEMISTRY / DRUG DISCOVERY / RESEARCH</p>
+      <div class="careers-hero-grid">
+        <div>
+          <h1>Find your next<br><em>research role.</em></h1>
+          <p class="careers-hero-intro">A chemistry-first search across employer career pages and specialist research platforms. Search once, then carry the same query into external job boards.</p>
+        </div>
+        <div class="careers-hero-aside">
+          <span class="careers-index">CAREERS / 001</span>
+          <p>PhD · Postdoc · Academia · Industry</p>
+          <span>CHEMISTRY-FIRST DISCOVERY</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="careers-search-section">
+    <div class="container">
+      <div class="careers-section-heading">
+        <div><p class="eyebrow">01 / DEFINE YOUR SEARCH</p><h2>One search.<br>Relevant places.</h2></div>
+        <p>Search the vacancies collected from participating employers, then open equivalent searches on LinkedIn and specialist platforms. External results remain on their original websites.</p>
+      </div>
+
+      <form id="careers-search-form" class="careers-search-form">
+        <div class="careers-search-main">
+          <label for="careers-keyword">KEYWORDS OR JOB TITLE</label>
+          <input id="careers-keyword" name="keyword" type="search" placeholder="e.g. computational chemist, medicinal chemistry, QSAR…" autocomplete="off">
+        </div>
+        <div class="careers-search-filters">
+          <div>
+            <label for="careers-role">POSITION TYPE</label>
+            <select id="careers-role" name="role">
+              <option value="all">All opportunities</option>
+              <option value="phd">PhD / Doctoral</option>
+              <option value="postdoc">Postdoctoral</option>
+              <option value="job">Industry and research jobs</option>
+              <option value="academic">Academic / research staff</option>
+              <option value="internship">Internship / Graduate</option>
+            </select>
+          </div>
+          <div>
+            <label for="careers-field">CHEMISTRY AREA</label>
+            <select id="careers-field" name="field">
+              <option value="">All chemistry areas</option>
+              <option value="computational chemistry cheminformatics molecular modelling">Computational chemistry &amp; cheminformatics</option>
+              <option value="medicinal chemistry drug design">Medicinal chemistry &amp; drug design</option>
+              <option value="organic synthetic chemistry">Organic &amp; synthetic chemistry</option>
+              <option value="analytical chemistry spectroscopy">Analytical chemistry &amp; spectroscopy</option>
+              <option value="chemical biology">Chemical biology</option>
+              <option value="pharmaceutical sciences pharmaceutics formulation">Pharmaceutical sciences &amp; formulation</option>
+              <option value="DMPK ADME pharmacology toxicology">DMPK, ADME &amp; pharmacology</option>
+              <option value="materials polymer nanomaterials">Materials, polymers &amp; nanochemistry</option>
+              <option value="physical theoretical quantum chemistry">Physical, theoretical &amp; quantum chemistry</option>
+              <option value="process chemistry CMC scale up">Process chemistry &amp; CMC</option>
+              <option value="catalysis reaction engineering">Catalysis &amp; reaction engineering</option>
+            </select>
+          </div>
+          <div>
+            <label for="careers-location">LOCATION</label>
+            <input id="careers-location" name="location" type="text" placeholder="e.g. Europe, Germany, London…">
+          </div>
+          <div>
+            <label for="careers-workplace">WORKPLACE</label>
+            <select id="careers-workplace" name="workplace">
+              <option value="all">Any arrangement</option>
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="onsite">On-site</option>
+            </select>
+          </div>
+        </div>
+        <div class="careers-search-actions">
+          <button type="submit" class="button button-primary">Search opportunities <span aria-hidden="true">→</span></button>
+          <button type="reset" id="careers-reset" class="careers-reset">Clear filters</button>
+          <span id="careers-search-summary" aria-live="polite">Search collected employer vacancies and external sources.</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="careers-results-section">
+    <div class="container">
+      <div class="careers-results-heading">
+        <div><p class="eyebrow">02 / EMPLOYER LISTINGS</p><h2>Collected vacancies</h2></div>
+        <div id="careers-data-status" class="careers-data-status" aria-live="polite">Checking the latest collection…</div>
+      </div>
+      <div class="careers-results-meta">
+        <span id="careers-results-count">Loading vacancies…</span>
+        <span>Direct links to the original employer vacancy</span>
+      </div>
+      <div id="careers-results" class="careers-results" aria-live="polite">
+        <p class="careers-loading">Loading collected vacancies…</p>
+      </div>
+      <p class="careers-quality-note">A vacancy appears here only when it is returned by a registered employer's public job-board feed. A listing's presence does not guarantee that the employer is still accepting applications; always confirm the details on the original vacancy page. Deadlines are shown only when explicitly supplied or verified.</p>
+    </div>
+  </section>
+
+  <section class="careers-external-section">
+    <div class="container">
+      <div class="careers-section-heading">
+        <div><p class="eyebrow">03 / SEARCH BEYOND THE INDEX</p><h2>More places<br>to look.</h2></div>
+        <p>These links reuse your ChemIsFree keywords, position type, chemistry area and location. They open targeted searches on external platforms; ChemIsFree does not copy their search results or imply that those vacancies have been independently verified.</p>
+      </div>
+      <div id="careers-external-searches" class="careers-external-grid">
+        <p class="careers-loading">Preparing matching searches…</p>
+      </div>
+      <p class="careers-external-footnote">Some platforms may require an account, may personalise their results or may interpret search terms differently. Refine the filters on the destination website as needed.</p>
+    </div>
+  </section>
+
+  <section class="careers-method-section">
+    <div class="container careers-method-grid">
+      <div><p class="eyebrow">TRANSPARENT COVERAGE</p><h2>Useful listings.<br>Honest boundaries.</h2></div>
+      <div>
+        <p>Automated listings are collected only from registered, public employer job-board APIs. Platforms without a verified feed or permission for third-party republication are provided as search links instead. We do not scrape LinkedIn or reproduce listings from restricted job boards.</p>
+        <p>Sources are checked daily. Each collected vacancy retains its source, employer application link and collection timestamp. If a source fails, its existing records are retained and labelled with their last successful check rather than silently removed.</p>
+        <div class="careers-method-links">
+          <a href="https://github.com/ChemIsFree/website/blob/main/docs/careers-aggregator.md" target="_blank" rel="noopener noreferrer">Collection method and source policy ↗</a>
+          <a href="https://github.com/ChemIsFree/website/issues/new?title=Careers%20source%20suggestion&body=Source%20name%3A%0ASource%20URL%3A%0APublic%20API%20or%20feed%20(if%20known)%3A%0APermission%20or%20terms%20evidence%3A" target="_blank" rel="noopener noreferrer">Suggest a job source ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand"><a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a><p>Open chemistry.<br>Open knowledge.</p></div>
+    <div class="footer-links">
+      <div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflow Builder</a><a href="tutorials.html">Tutorials</a><a href="careers.html">Careers</a></div>
+      <div><span>COMMUNITY</span><a href="about.html">About</a><a href="contribute.html">Contribute</a></div>
+      <div><span>CODE</span><a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    </div>
+  </div>
+  <div class="container footer-bottom"><span>© 2026 ChemIsFree</span><span>Open chemistry. Open opportunity.</span></div>
+</footer>
+<script src="js/careers.js?v=1"></script>
+</body>
+</html>
