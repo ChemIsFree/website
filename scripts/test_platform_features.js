@@ -84,7 +84,7 @@ assert.match(careers, /may be scraped by third parties/i);
 assert.match(careersPage, /careers-search-form/);
 assert.match(careersPage, /careers-external-searches/);
 assert.match(careersPage, /careers-results/);
-assert.match(careersPage, /Last collection/i);
+assert.match(careersJs, /Last collection/i);
 assert.match(careersJs, /linkedin\.com\/jobs\/search/);
 assert.match(careersJs, /google\.com\/search\?q=/);
 assert.match(careersJs, /chemistryjobs\.acs\.org/);
