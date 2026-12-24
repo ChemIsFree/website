@@ -11,6 +11,7 @@ The output intentionally omits full job descriptions and unverified deadlines.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import sys
@@ -163,6 +164,42 @@ def infer_subcategories(text: str) -> list[str]:
     return [label for label, terms in FIELD_KEYWORDS.items() if any(term in value for term in terms)]
 
 
+SEARCH_SKILL_TERMS = (
+    "RDKit", "Python", "R", "QSAR", "QSPR", "molecular docking",
+    "virtual screening", "molecular dynamics", "free-energy perturbation",
+    "FEP", "CADD", "cheminformatics", "molecular modelling",
+    "molecular modeling", "structure-based drug design", "ligand-based drug design",
+    "machine learning", "deep learning", "AI drug discovery", "ADMET",
+    "HPLC", "UPLC", "LC-MS", "LC-MS/MS", "mass spectrometry", "NMR",
+    "chromatography", "analytical development", "solid-phase synthesis",
+    "oligonucleotide synthesis", "siRNA", "peptide synthesis", "GMP", "CMC",
+    "formulation", "process development", "catalysis", "polymer chemistry"
+)
+
+
+def description_for_classification(job: dict[str, Any]) -> str:
+    """Read public vacancy text for classification only; never publish it."""
+    fields = [
+        job.get("descriptionPlain"),
+        job.get("openingPlain"),
+        job.get("additionalPlain"),
+        job.get("description"),
+        job.get("opening"),
+    ]
+    list_text = []
+    for item in job.get("lists", []) or []:
+        if isinstance(item, dict):
+            list_text.extend([str(item.get("text") or ""), str(item.get("content") or "")])
+    raw = " ".join(str(value) for value in fields + list_text if value)
+    raw = re.sub(r"<[^>]*>", " ", raw)
+    return re.sub(r"\\s+", " ", html.unescape(raw)).strip()
+
+
+def extract_skill_terms(text: str) -> list[str]:
+    lowered = text.lower()
+    return [term for term in SEARCH_SKILL_TERMS if term.lower() in lowered]
+
+
 def infer_workplace(job: dict[str, Any]) -> str:
     # The published workplaceType is authoritative when present; use a
     # remote boolean only as a fallback for other compatible source schemas.
@@ -232,12 +269,12 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
     categories = job.get("categories") if isinstance(job.get("categories"), dict) else {}
     department = str(categories.get("department") or job.get("department") or "")
     team = str(categories.get("team") or job.get("team") or "")
-    context = " ".join([title, department, team, location, str(source.get("name") or "")])
-    position_type = infer_position_type(context, source.get("name", ""))
-    fields = infer_subcategories(context)
-    # This is a chemistry/drug-discovery board, not a mirror of every role
-    # offered by a registered employer. Omit roles that cannot be classified
-    # from their public title, team, department or location metadata.
+    metadata_context = " ".join([title, department, team, location])
+    classification_text = " ".join([metadata_context, description_for_classification(job)])
+    position_type = infer_position_type(metadata_context, source.get("name", ""))
+    fields = infer_subcategories(classification_text)
+    # Public vacancy text is used only to classify and index chemistry-specific
+    # skills. It is not retained or republished in the generated vacancy data.
     if not fields:
         return None
 
@@ -260,7 +297,9 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
         "employment_type": str(job.get("employmentType") or categories.get("commitment") or ""),
         "department": department,
         "team": team,
-        "search_terms": [str(source.get("name") or ""), department, team],
+        "search_terms": list(dict.fromkeys(
+            [str(source.get("name") or ""), department, team] + fields + extract_skill_terms(classification_text)
+        )),
         "source_id": source["id"],
         "source_name": source["name"],
         "source_record_id": record_id,
