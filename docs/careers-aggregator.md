@@ -1,50 +1,79 @@
-# ChemIsFree Careers Aggregator - implementation blueprint
+# ChemIsFree Careers Search — collection and source policy
 
-## Product goal
+## Product behaviour
 
-A chemistry-first discovery platform for funded PhD positions, postdoctoral fellowships, academic research roles and industry jobs across chemistry, pharmaceutical science and drug discovery. It should reduce fragmented searching without claiming that every vacancy on the internet is indexed.
+The Careers page combines two complementary discovery routes:
 
-The primary record should be a concise, searchable summary with a direct link to the employer's original vacancy. Do not copy complete job descriptions unless the source agreement explicitly permits republication.
+1. **Collected employer vacancies** from registered, public job-board APIs. These are concise vacancy records with a direct employer application link, source provenance and collection timestamp.
+2. **Query-specific external searches** for platforms whose listings are not available through a verified public feed or approved republication agreement. ChemIsFree passes the user's keywords, role type, chemistry area and location into those searches. LinkedIn receives a native Jobs search URL; other providers use a domain-restricted web search until a stable, documented provider search URL or approved integration is verified.
 
-## Feasibility and source policy
+External search results remain on their original platforms. They are not represented as ChemIsFree-verified vacancy cards.
 
-The engineering difficulty is moderate; source permissions, coverage, reliable dates and maintenance are the harder parts.
+## Access and permission model
 
-### Source access modes
+A website being publicly visible, having a permissive-looking `robots.txt`, or being technically easy to parse does not itself grant permission to republish job listings. ChemIsFree does not bypass login walls, anti-bot controls, rate limits or access restrictions. We do not copy complete job descriptions. Before adding a source to automated collection, record its official API/feed documentation or written permission and review any applicable provider and employer terms.
 
-- public_api: documented public job-board API, used only for publicly listed postings and within the provider's terms. Candidate adapters: Greenhouse Job Board API, Lever Postings API and Ashby Public Job Posting API.
-- partner_feed: source owner or employer supplies an approved feed, export or integration. Prefer this for EURAXESS, university portals and job-board partners.
-- link_only: show a search link to the original platform; do not harvest or republish its listing content.
-- manual_submission: employer or community member submits a vacancy with a source URL; verify before publishing and expire automatically.
+### Automated public API sources
 
-### Source-specific rules
+The first implementation uses the **Ashby Public Job Posting API**, which is documented for retrieving published vacancies from a specific employer job board. Board identifiers in `data/careers-sources.json` were taken from canonical public Ashby vacancy URLs found during source verification.
 
-- LinkedIn: link out to user-run searches only. Do not crawl, scrape, automate, copy or republish LinkedIn listings. LinkedIn's prohibited-software guidance expressly bans crawlers and scraping.
-- FindAPhD: use a written data agreement or a provider-approved integration. FindAPhD CONNECT is documented as an institution-facing integration for an institution's own listings; it is not assumed to be a general-purpose vacancy extraction API.
-- Academic Positions and jobs.ac.uk: keep as link-only sources unless written permission for aggregation and republication is obtained; their published terms restrict copying/reuse of site material.
-- EURAXESS: the vacancy database is updated daily. Its published XML feed documentation describes employer-side submission/import, not a general public search API. Request a permitted data integration or use link-out search until one is agreed.
-- Greenhouse, Lever and Ashby: implement adapters for their documented public posting APIs. Display only public/listed posts, preserve employer attribution and the canonical application link. Confirm provider and employer terms before adding a company board to the registry.
-- Workday and other enterprise career portals: do not rely on undocumented endpoints or bypass controls. Use an official partner interface, employer-provided feed, documented API or link-only search.
+Initial employer boards:
+- Proxima
+- Axiom Bio
+- Topos Bio
+- Inductive Bio
+- Stealth - AI x Bio
+- Novogaia
+- Edison Scientific
+- Boltz
+- SandboxAQ
 
-Official references:
-- LinkedIn prohibited software: https://www.linkedin.com/help/linkedin/answer/a1341387/prohibited-software-and-extensions
-- Greenhouse Job Board API: https://docs.greenhouse.io/job-board.html
-- Lever Postings API: https://hire.lever.co/developer/documentation
-- Ashby public job board API: https://developers.ashbyhq.com/docs/public-job-posting-api
-- EURAXESS vacancies: https://eures.europa.eu/eures-services/help-and-support_en
+A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Each feed is checked independently. The registry is an auditable allow-list, not a crawler that discovers arbitrary websites.
+
+The collector also implements adapters for the documented public endpoints below, but no Greenhouse or Lever employer board is enabled until a specific board URL has been verified and added to the registry:
+- Greenhouse Job Board API: https://developers.greenhouse.io/job-board.html
+- Lever Postings API: https://github.com/lever/postings-api
+- Ashby Public Job Posting API: https://developers.ashbyhq.com/docs/public-job-posting-api
+
+Use only public/listed records returned by the employer's board. Display only the concise metadata required for search and filtering, preserve the original application URL, and do not republish a full description unless an applicable agreement explicitly allows it.
+
+### External search / partner-request sources
+
+| Source | Current handling | Reason |
+|---|---|---|
+| LinkedIn Jobs | Native query-specific search link only | LinkedIn prohibits unauthorised crawlers, bots, scraping and copying of service data. Use only its official APIs or approved partner pathways if a future integration is obtained. |
+| EURAXESS | Query-specific external search link; request approved integration | EURAXESS provides a large public research vacancy search, but the reviewed material did not establish a general public third-party vacancy API or permission to republish its database. Its documented XML functionality is employer-side. |
+| EFMC Job Portal | Query-specific external search link; invite vacancy submissions and seek syndication | The portal is directly relevant to medicinal chemistry and chemical biology and accepts free job/PhD/postdoc submissions, subject to secretariat review. No public vacancy API was verified. |
+| FindAPhD | Query-specific external search link; request data agreement | FindAPhD CONNECT is an institution-facing integration for an institution's own listings, not a general-purpose public feed for external aggregators. |
+| Nature Careers | Query-specific external search link; request permission | The terms reviewed prohibit systematic extraction, scraping or harvesting at scale and reproduction/redistribution outside permitted use. |
+| Science Careers | Query-specific external search link; request integration | No public vacancy feed or third-party republication permission was verified. |
+| jobs.ac.uk | Query-specific external search link; verify any advertised RSS before use | No current third-party vacancy feed with clear republication permission was verified. |
+| Academic Positions | Query-specific external search link; request permission | No approved external vacancy feed was verified. |
+| EuroPharmaJobs | Query-specific external search link; request permission | Its public search page is useful for European pharma vacancies, but no public API/feed or republication permission was verified. |
+| ACS Career Navigator / C&EN Jobs | Query-specific external search link | A chemistry career resource; no third-party vacancy feed or republication permission was verified. |
+| Chemistry World Careers | Query-specific external search link | Chemistry World publishes RSS feeds for its editorial content, including a Careers feed. The feed was not verified as an individual vacancy feed, and RSS availability alone does not grant republication rights. |
+| PhDScanner / PostdocScanner | Query-specific external search link | Useful discovery benchmarks; no public API or republication permission was verified. |
+| Organic Chemistry Portal Jobs | Query-specific external search link | A specialist discovery route; no public vacancy feed or republication permission was verified. |
+
+Useful source references:
+- LinkedIn prohibited software and approved pathways: https://www.linkedin.com/help/linkedin/answer/a1341387/prohibited-software-and-extensions
+- EURAXESS vacancy search: https://euraxess.ec.europa.eu/jobs/search
+- EFMC Job Portal and submission form: https://www.efmc.info/jobportal and https://www.efmc.info/medicinal-chemistry-job-form
 - FindAPhD CONNECT: https://knowledge.findauniversity.com/knowledge/findaphd/products/connect
-- Academic Positions terms: https://academicpositions.com/terms-of-use
-- jobs.ac.uk terms: https://www.jobs.ac.uk/legal/terms-and-conditions
+- Nature terms: https://www.nature.com/info/terms-and-conditions
+- Chemistry World RSS directory: https://www.chemistryworld.com/rss
+- Nature Careers search guidance: https://support.nature.com/en/support/solutions/articles/6000210956-search-for-vacancies-on-the-nature-careers-website
+- EuroPharmaJobs: https://www.europharmajobs.com/
+
+**Permission status is intentionally conservative.** A source stays link-only unless its own documentation or a written agreement supports automated access and the intended display/reuse. A search link may still take users to the platform's public search experience or a domain-restricted search for matching indexed pages.
 
 ## Chemistry-first taxonomy
 
 ### Position type
-- Funded PhD / doctoral researcher
-- Industrial PhD / doctoral network
+- Funded PhD / doctoral researcher / industrial PhD
 - Postdoctoral researcher / fellow
-- Research associate / research assistant
-- Staff scientist / core-facility scientist
-- Academic faculty / lecturer (include only chemistry-relevant roles)
+- Research associate / research assistant / staff scientist
+- Academic faculty / lecturer (chemistry-relevant roles)
 - Industry scientist / research scientist
 - Medicinal chemist / synthetic chemist / analytical chemist
 - Computational scientist / cheminformatician / molecular modeller
@@ -69,75 +98,72 @@ Official references:
 - Bioinformatics and scientific data science
 - Quality, regulatory affairs and CMC
 
-A vacancy may map to multiple subcategories. Preserve the source's original department and job title alongside ChemIsFree's classification.
+A vacancy may map to multiple subcategories. Preserve the employer's original title, department and team alongside ChemIsFree's classification. Initial classification is keyword-based and should be treated as a discovery aid, not a scientific judgement; source metadata and original title remain visible.
 
 ## Normalised vacancy schema
 
 Required fields:
-- id: stable ID derived from source ID and employer
-- title
-- organisation
-- position_type
-- chemistry_subcategories[]
-- location_label
-- country_code when known
-- workplace_mode: onsite, hybrid, remote, field, not_disclosed
-- source_id and source_name
-- source_record_id
-- canonical_url and apply_url
-- first_seen_at, last_seen_at and source_checked_at
-- publication_date only when explicitly supplied
-- deadline only when explicitly supplied or verified from the original advert
-- deadline_source: structured_field, verified_page, not_disclosed
-- status: open, closed, expired, withdrawn, unverified
+- `id`: stable hash derived from source ID and employer record ID
+- `title`, `organisation`, `position_type`
+- `chemistry_subcategories[]`
+- `location`, `country` only when explicitly available
+- `workplace_mode`: remote, hybrid, onsite, not_disclosed
+- `employment_type`, `department`, `team` where supplied
+- `source_id`, `source_name`, `source_record_id`
+- `source_url`, `canonical_url`, `apply_url`
+- `first_seen_at`, `last_seen_at`, `source_checked_at`
+- `published_at` only when the source explicitly supplies it
+- `deadline` only when explicitly supplied or verified from the original advert
+- `deadline_source`: structured_field, verified_page, not_disclosed
+- `status`: open, unverified, withdrawn
 
-Optional fields when the employer/source explicitly provides them:
-- description excerpt, contract type, salary range/currency, funding/stipend, duration, visa eligibility, remote constraints, language requirements, required qualifications, application materials, contact/PI and project identifiers.
+Do not infer a deadline from the publication date, a typical hiring period or an expired search result. Do not classify a role as fully remote from a location string alone. No full job-description text is copied into the initial feed.
 
-Do not infer a closing date from the publication date, a typical hiring period or an expired search result. Do not classify a role as fully remote from a location string alone.
+## Collection and deployment schedule
+
+1. GitHub Actions runs the allow-listed collectors once per day; manual dispatch is available.
+2. Each source is fetched through its provider's public job-board endpoint with a timeout and bounded retries.
+3. Normalise title, organisation, location, role, chemistry subcategory, workplace type and explicit publication date.
+4. Deduplicate exact canonical application URLs; keep source provenance where records converge.
+5. On one successful feed response that no longer includes a previously indexed role, mark it unverified. Only mark it withdrawn after a second successful consecutive miss. A failed request never closes jobs.
+6. If all registered sources fail, exit without overwriting the last successful data file.
+7. Commit the updated `data/careers.json`. The existing site deployment workflow republishes this static data on its next scheduled build.
+8. The page shows the last collection date, successful/total feed count and per-listing source-check date.
 
 ## Deadline presentation
 
-All dates are stored in ISO 8601 form. Display the exact closing date and remaining time in the visitor's local time zone when the source provides a time; if only a date is provided, state that it is a date-only deadline.
+All dates are stored in ISO 8601 form. Display the exact closing date and remaining time in the visitor's local time zone when a time is supplied; if only a date is provided, state that it is date-only.
 
 - Green: more than 7 days remaining.
-- Orange: 4-7 days remaining.
-- Red: 0-3 days remaining.
-- Grey / no badge: no confirmed deadline published.
-- Expired: remove from active results or move to an archive; never show as open.
+- Orange: 4–7 days remaining.
+- Red: 0–3 days remaining.
+- Grey: no confirmed deadline.
+- Expired: excluded from active results.
 
-The red state should be triggered for 72 hours or less, not for an estimated date. Keep the colour accompanied by text and the exact date for accessibility.
+The deadline colour is computed in the browser; it is not stored as permanent source data. The original vacancy page remains authoritative.
 
-## Update and quality-control pipeline
+## User-facing filters and external searches
 
-1. Run scheduled ingestion at least every 48 hours; daily is preferred for active sources.
-2. Fetch only approved sources and only listed/public jobs.
-3. Normalise title, organisation, country, location, workplace mode, role type and dates.
-4. Deduplicate using source ID/canonical URL first, then conservative title + organisation + location matching. Keep source provenance for merged records.
-5. Confirm the original application page is still live. Mark removed/closed jobs as withdrawn after a second check or explicit source closure.
-6. Recalculate deadline status at render time; never store the colour as permanent data.
-7. Record source check timestamps and ingestion errors; show stale-source warnings rather than silently presenting old listings.
-8. Keep an audit trail for corrections and manual submissions.
+- Keyword / role title
+- Position type: PhD, postdoc, industry job, academic/research staff, internship
+- Chemistry subcategory
+- Location text (country, region, city or continent)
+- Workplace mode: remote, hybrid or on-site
 
-## User-facing filters
+When a user searches, the same keyword, position type, chemistry area and location are passed to:
+- a native LinkedIn Jobs search URL; and
+- domain-restricted searches for EURAXESS, EFMC, FindAPhD, Nature Careers, Science Careers, jobs.ac.uk, Academic Positions, EuroPharmaJobs, ACS Career Navigator, Chemistry World, PhDScanner, PostdocScanner and Organic Chemistry Portal.
 
-- Position type: PhD, Postdoc, industry, academic/research staff, internship/technician.
-- Chemistry subcategory: multi-select.
-- Location: continent, country, region/city; allow remote-only and relocation-friendly filters.
-- Workplace: remote, hybrid, on-site, not disclosed.
-- Deadline: any, closing soon, no deadline stated.
-- Funding/salary: funded only, salary disclosed, salary range.
-- Experience: student, early-career, experienced.
-- Source: employer, university, research institute, job board.
+This is a discovery fallback, not an assertion that the external platform supports a direct query API. If a provider documents a stable native query URL in future, its link builder can be updated independently.
 
-## Initial release strategy
+## Expansion and contribution
 
-1. Launch the schema, source registry and deadline logic with a small set of approved employer ATS feeds.
-2. Add chemistry-focused university and institute portals with permission or published feeds.
-3. Contact FindAPhD, EURAXESS, Nature Careers and other aggregators for permitted integrations.
-4. Offer link-only searches for platforms whose terms prohibit republishing.
-5. Expand large pharmaceutical employers one verified careers portal at a time; never label a source as covered until its feed is tested.
+- Add an employer ATS board only after confirming the company's canonical public vacancy page and corresponding documented provider endpoint.
+- Expand to Greenhouse and Lever boards after employer verification.
+- Contact EFMC, EURAXESS, FindAPhD, Nature Careers and other specialist platforms about data-sharing/partner feeds.
+- Invite universities, research groups and employers to submit their own vacancies, with source URL, explicit deadline and review before publication.
+- Measure coverage against real external searches before claiming completeness. Never market the board as indexing every vacancy on the internet.
 
-## Existing services and differentiation
+## Differentiation
 
-There are already daily or broad academic/research job aggregators, including PhDScanner / PostdocScanner, SciFind and Owlindex. ChemIsFree should not claim that no alternatives exist. Its potential distinction is a chemistry-first taxonomy spanning academic and industry roles, clear source provenance, deadline quality, remote/on-site and geographic filters, and direct connection to relevant scientific fields and career-stage guidance.
+ChemIsFree's potential distinction is a chemistry-first taxonomy spanning academic and industry roles, clear source provenance, deadline quality, remote/on-site and geographic filters, and direct connection to relevant scientific fields and career-stage guidance. The platform should prefer a smaller current and traceable dataset over a large, stale or unlawfully copied repository.
