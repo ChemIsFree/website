@@ -203,6 +203,21 @@ async function installMockRoutes(page) {
             /releases\/download\/v1\.0\.0\/CataList\.exe/);
         assert.equal(await page.locator(".workflow-step-card").count(), 6,
             "Automatically inserted dependencies must be deduplicated.");
+        for (const control of ["workflow-download-markdown", "workflow-download-json", "workflow-save-device", "workflow-load-device", "workflow-copy-share"]) {
+            assert.ok(await page.locator("#" + control).isVisible(), "Missing workflow action: " + control);
+        }
+        const jsonDownloadPromise = page.waitForEvent("download");
+        await page.locator("#workflow-download-json").click();
+        const jsonDownload = await jsonDownloadPromise;
+        assert.equal(jsonDownload.suggestedFilename(), "chemisfree-workflow.json");
+        const markdownDownloadPromise = page.waitForEvent("download");
+        await page.locator("#workflow-download-markdown").click();
+        const markdownDownload = await markdownDownloadPromise;
+        assert.equal(markdownDownload.suggestedFilename(), "chemisfree-workflow.md");
+        await page.locator("#workflow-save-device").click();
+        assert.equal(await page.locator("#workflow-save-device").innerText(), "Saved");
+        assert.ok(await page.evaluate(() => Boolean(localStorage.getItem("chemisfree.savedWorkflow.v1"))),
+            "Saving a workflow should persist a local snapshot in the browser.");
         await page.locator("#workflow-results").scrollIntoViewIfNeeded();
         await page.screenshot({
             path: path.join(artifactDirectory, "planner-preview-generated-workflow.png"),
@@ -847,6 +862,15 @@ async function installMockRoutes(page) {
             "The citation panel should sit beside the resources panel.");
         assert.equal(await page.locator(".tool-info-availability").count(), 1,
             "Information and availability should be consolidated into one section.");
+        const metadataText = await page.locator(".tool-info-availability").innerText();
+        assert.match(metadataText, /GPU requirement/i);
+        assert.match(metadataText, /Maintenance status/i);
+        assert.match(metadataText, /ChemIsFree verification/i);
+        assert.match(metadataText, /Last checked/i);
+        await page.locator(".tool-detail-practical-panel").waitFor();
+        await page.locator(".tool-detail-related-panel").waitFor();
+        assert.ok(await page.locator('.tool-detail-practical-panel a[href*="tutorial.html?id="]').count() === 1,
+            "Tool profiles should link directly to their canonical tutorial when one exists.");
         assert.equal(await page.locator(".tool-detail-main").count(), 0,
             "The old long two-column detail layout should be removed.");
         assert.equal(await page.locator(".tool-section h2").filter({ hasText: /^About$/ }).count(), 0,
@@ -874,9 +898,38 @@ async function installMockRoutes(page) {
             animations: "disabled"
         });
 
-        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur across planner, catalogue, homepage and detail pages.");
+        const aboutResponse = await page.goto(new URL("/about.html", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(aboutResponse && aboutResponse.ok(), "The About and curation page should load.");
+        assert.match(await page.locator(".platform-hero h1").innerText(), /Open tools/i);
+        assert.ok(await page.getByText("Verification is not endorsement").isVisible());
 
-        console.log("Chromium smoke test passed: guided planner, 14 categories, clickable access badges, featured-first catalogue with full-registry toggle, separate resource sections, compact detail pages, and mobile layout.");
+        const playbooksResponse = await page.goto(new URL("/playbooks.html", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(playbooksResponse && playbooksResponse.ok(), "The research playbooks page should load.");
+        assert.equal(await page.locator(".playbook-card").count(), 6);
+        assert.ok(await page.locator('.playbook-card a[href*="objectives="]').count() === 6);
+
+        const compareResponse = await page.goto(new URL("/compare.html?ids=gnina,autodock-vina", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(compareResponse && compareResponse.ok(), "The comparison page should load.");
+        await page.locator(".compare-table").waitFor();
+        assert.equal(await page.locator(".compare-table thead th").count(), 3,
+            "The side-by-side matrix should show two tool columns and one criterion column.");
+        await page.locator("#compare-clear").click();
+        await page.locator("#compare-search").fill("GNINA");
+        await page.locator('[data-add-tool="gnina"]').click();
+        await page.locator("#compare-search").fill("AutoDock Vina");
+        await page.locator('[data-add-tool="autodock-vina"]').click();
+        assert.equal(await page.locator(".compare-table thead th").count(), 3,
+            "Researchers should be able to build a comparison from catalogue search.");
+
+        const sharedPlanResponse = await page.goto(new URL("/planner.html?objectives=protein-structure,docking&approach=structure-based", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(sharedPlanResponse && sharedPlanResponse.ok(), "A playbook/share URL should reopen the Workflow Builder.");
+        await page.locator("#workflow-results").waitFor({ state: "visible" });
+        assert.ok(await page.locator(".workflow-step-card").count() >= 2,
+            "A shared workflow URL should restore selections and regenerate the plan.");
+
+        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur across planner, catalogue, homepage, detail, About, playbook and comparison pages.");
+
+        console.log("Chromium smoke test passed: catalogue, tutorials, tool metadata, related tools, playbooks, tool comparison, shareable workflow configurations, and workflow exports.");
     } finally {
         if (browser) await browser.close();
         await new Promise((resolve) => server.close(resolve));
