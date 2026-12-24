@@ -2,6 +2,7 @@
   "use strict";
 
   const data = window.CHEMISFREE_TUTORIAL_DATA;
+  const taxonomy = window.CHEMISFREE_TUTORIAL_TAXONOMY || [];
   const coreRoot = document.getElementById("tutorial-core-tools");
   const grid = document.getElementById("tutorial-grid");
   const filters = document.getElementById("tutorial-filters");
@@ -16,7 +17,12 @@
   }
 
   function toolName(tutorial) {
-    return String(tutorial.title || tutorial.toolId || "Tool").split(":")[0].trim();
+    const title = String(tutorial.title || tutorial.toolId || "Tool");
+    return title.indexOf(":") >= 0 ? title.split(":")[0].trim() : title;
+  }
+
+  function tutorialById(id) {
+    return (data.tutorials || []).find(function (item) { return item.id === id; }) || null;
   }
 
   function renderCoreTools() {
@@ -36,28 +42,49 @@
     }).join("");
   }
 
-  function renderCard(tutorial) {
-    const name = toolName(tutorial);
-    const searchable = [tutorial.title, tutorial.summary, tutorial.area, tutorial.subsection, name].join(" ").toLowerCase();
-    return '<article class="tutorial-index-card" data-area="' + escapeHtml(tutorial.area) +
-      '" data-search="' + escapeHtml(searchable) + '">' +
-      '<div class="tutorial-index-card-meta"><span>' + escapeHtml(tutorial.area || "Tutorial") +
+  function renderSubcategoryCard(entry) {
+    const tutorial = tutorialById(entry.tutorialId);
+    if (!tutorial) return "";
+    const searchText = [
+      entry.category, entry.subcategory, entry.toolName,
+      tutorial.title, tutorial.summary, tutorial.area
+    ].join(" ").toLowerCase();
+    return '<article class="tutorial-index-card" data-area="' + escapeHtml(entry.category) +
+      '" data-search="' + escapeHtml(searchText) + '">' +
+      '<div class="tutorial-index-card-meta"><span>' + escapeHtml(entry.category) +
       '</span><span>' + escapeHtml(tutorial.level || "Beginner") +
       '</span><span>' + escapeHtml(tutorial.duration || "20 min") + '</span></div>' +
-      '<h3>' + escapeHtml(tutorial.title) + '</h3>' +
+      '<p class="tutorial-index-subcategory">' + escapeHtml(entry.subcategory) + '</p>' +
+      '<h3>' + escapeHtml(entry.toolName) + '</h3>' +
       '<p class="tutorial-index-summary">' + escapeHtml(tutorial.summary || "") + '</p>' +
-      '<p class="tutorial-index-subsection">' + escapeHtml(tutorial.subsection || "Practical guide") + '</p>' +
       '<a class="tutorial-index-link" href="tutorial.html?id=' + encodeURIComponent(tutorial.id) +
-      '">Open dedicated guide <span aria-hidden="true">→</span></a>' +
+      '">Open practical guide <span aria-hidden="true">→</span></a>' +
+      '</article>';
+  }
+
+  function renderAdditionalCard(tutorial) {
+    const name = toolName(tutorial);
+    const searchText = [tutorial.title, tutorial.summary, tutorial.area, tutorial.subsection, name].join(" ").toLowerCase();
+    return '<article class="tutorial-index-card tutorial-index-card-additional" data-area="' + escapeHtml(tutorial.area || "Additional guides") +
+      '" data-search="' + escapeHtml(searchText) + '">' +
+      '<div class="tutorial-index-card-meta"><span>ADDITIONAL GUIDE</span><span>' + escapeHtml(tutorial.level || "Beginner") +
+      '</span><span>' + escapeHtml(tutorial.duration || "20 min") + '</span></div>' +
+      '<p class="tutorial-index-subcategory">' + escapeHtml(tutorial.subsection || tutorial.area || "Practical guide") + '</p>' +
+      '<h3>' + escapeHtml(name) + '</h3>' +
+      '<p class="tutorial-index-summary">' + escapeHtml(tutorial.summary || "") + '</p>' +
+      '<a class="tutorial-index-link" href="tutorial.html?id=' + encodeURIComponent(tutorial.id) +
+      '">Open practical guide <span aria-hidden="true">→</span></a>' +
       '</article>';
   }
 
   function renderFilters() {
+    const areas = Array.from(new Set(taxonomy.map(function (entry) { return entry.category; })));
     filters.innerHTML = '<button type="button" class="is-active" data-area="all" aria-pressed="true">All tutorials</button>' +
-      (data.categories || []).map(function (area) {
+      areas.map(function (area) {
         return '<button type="button" data-area="' + escapeHtml(area) + '" aria-pressed="false">' +
           escapeHtml(area) + '</button>';
-      }).join("");
+      }).join("") +
+      '<button type="button" data-area="Additional guides" aria-pressed="false">Additional guides</button>';
   }
 
   function activeArea() {
@@ -70,25 +97,39 @@
     const area = activeArea();
     let visible = 0;
     grid.querySelectorAll(".tutorial-index-card").forEach(function (card) {
-      const areaMatch = area === "all" || card.getAttribute("data-area") === area;
+      const cardArea = card.getAttribute("data-area");
+      const areaMatch = area === "all" ||
+        (area === "Additional guides" && card.classList.contains("tutorial-index-card-additional")) ||
+        cardArea === area;
       const searchMatch = !query || (card.getAttribute("data-search") || "").includes(query) ||
         (card.textContent || "").toLowerCase().includes(query);
       const show = areaMatch && searchMatch;
       card.hidden = !show;
       if (show) visible += 1;
     });
-    count.textContent = visible + " of " + (data.tutorials || []).length + " guides";
+    count.textContent = visible + " of " + grid.querySelectorAll(".tutorial-index-card").length + " guide entries";
     empty.hidden = visible !== 0;
   }
 
   function init() {
-    if (!data || !Array.isArray(data.tutorials)) {
+    if (!data || !Array.isArray(data.tutorials) || !Array.isArray(taxonomy)) {
       grid.innerHTML = '<p class="tutorial-empty">Tutorial content could not be loaded. Please refresh the page.</p>';
       return;
     }
+    const missing = taxonomy.filter(function (entry) { return !tutorialById(entry.tutorialId); });
+    if (missing.length) {
+      grid.innerHTML = '<p class="tutorial-empty">Some curated tutorial links are unavailable. Please check the tutorial data.</p>';
+      return;
+    }
+
     renderCoreTools();
     renderFilters();
-    grid.innerHTML = data.tutorials.map(renderCard).join("");
+
+    const indexedIds = new Set(taxonomy.map(function (entry) { return entry.tutorialId; }));
+    const subcategoryCards = taxonomy.map(renderSubcategoryCard).join("");
+    const additional = data.tutorials.filter(function (item) { return !indexedIds.has(item.id); });
+    const additionalCards = additional.map(renderAdditionalCard).join("");
+    grid.innerHTML = subcategoryCards + additionalCards;
     applyFilters();
 
     filters.addEventListener("click", function (event) {
