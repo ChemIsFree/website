@@ -82,6 +82,87 @@
       "careers_url": "https://jobs.ashbyhq.com/sandboxaq",
       "evidence_url": "https://jobs.ashbyhq.com/sandboxaq/b33383d4-18c9-4eea-acab-6fdd713f5174",
       "enabled": true
+    },
+    {
+      "id": "lever-tahoe-therapeutics",
+      "name": "Tahoe Therapeutics",
+      "adapter": "lever",
+      "board": "tahoebio-ai",
+      "careers_url": "https://jobs.lever.co/tahoebio-ai",
+      "evidence_url": "https://jobs.lever.co/tahoebio-ai/8c046850-87dd-432c-80ab-37a88db46167",
+      "enabled": true
+    },
+    {
+      "id": "lever-kimia-therapeutics",
+      "name": "Kimia Therapeutics",
+      "adapter": "lever",
+      "board": "kimiatherapeutics",
+      "careers_url": "https://jobs.lever.co/kimiatherapeutics",
+      "evidence_url": "https://jobs.lever.co/kimiatherapeutics/26c52f3f-337d-4e48-ab2e-09110878fbe1",
+      "enabled": true
+    },
+    {
+      "id": "lever-psivant",
+      "name": "Psivant Therapeutics",
+      "adapter": "lever",
+      "board": "psivant",
+      "careers_url": "https://jobs.lever.co/psivant",
+      "evidence_url": "https://jobs.lever.co/psivant/2890b4b0-3439-48a8-8f6a-31db0a9c4e18",
+      "enabled": true
+    },
+    {
+      "id": "lever-enveda",
+      "name": "Enveda",
+      "adapter": "lever",
+      "board": "enveda",
+      "careers_url": "https://jobs.lever.co/enveda",
+      "evidence_url": "https://jobs.lever.co/enveda/8f897021-ff62-45ea-b7bd-1eaabb099088",
+      "enabled": true
+    },
+    {
+      "id": "lever-august-bioservices",
+      "name": "August Bioservices",
+      "adapter": "lever",
+      "board": "AugustBioservices",
+      "careers_url": "https://jobs.lever.co/AugustBioservices",
+      "evidence_url": "https://jobs.lever.co/AugustBioservices/93b866de-1bbf-43e1-a1d3-1d38e049d3a7",
+      "enabled": true
+    },
+    {
+      "id": "lever-alector",
+      "name": "Alector",
+      "adapter": "lever",
+      "board": "alector",
+      "careers_url": "https://jobs.lever.co/alector",
+      "evidence_url": "https://jobs.lever.co/alector/8e8a8455-15e0-49b7-9e89-99dc3dd62ed6",
+      "enabled": true
+    },
+    {
+      "id": "lever-retro",
+      "name": "Retro Biosciences",
+      "adapter": "lever",
+      "board": "retro",
+      "careers_url": "https://jobs.lever.co/retro",
+      "evidence_url": "https://jobs.lever.co/retro/b08b7509-e28f-45b5-aa9f-779624d79b18",
+      "enabled": true
+    },
+    {
+      "id": "lever-oti-lumionics",
+      "name": "OTI Lumionics",
+      "adapter": "lever",
+      "board": "otilumionics",
+      "careers_url": "https://jobs.lever.co/otilumionics",
+      "evidence_url": "https://jobs.lever.co/otilumionics/7cc71878-63e7-472c-b761-bad71f64ace6",
+      "enabled": true
+    },
+    {
+      "id": "lever-genbio",
+      "name": "GenBio AI",
+      "adapter": "lever",
+      "board": "genbio",
+      "careers_url": "https://jobs.lever.co/genbio",
+      "evidence_url": "https://jobs.lever.co/genbio/e52b49d7-5809-431e-ad13-b5aae4eee961",
+      "enabled": true
     }
   ]
 }
