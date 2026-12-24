@@ -47,7 +47,7 @@ Only use Lever's public published postings in the current allow-list. Keep origi
 | Source | Current handling | Reason |
 |---|---|---|
 | LinkedIn Jobs | Native query-specific search link only | LinkedIn prohibits unauthorised crawlers, bots, scraping and copying of service data. Use only its official APIs or approved partner pathways if a future integration is obtained. |
-| Ashby-hosted employer boards | Query-specific search link; request approved partner feed | Ashby states it does not support aggregation from its Public Job Postings API and directs job-board partners to dedicated partner feeds / its integration-partner process. |
+| Ashby-hosted employer boards | Query-specific search link; request approved partner feed | Ashby explicitly says "We don't support tools that aggregate postings from our Job Postings API." and directs job-board partners to dedicated partner feeds / its integration-partner process. |
 | Greenhouse-hosted employer boards | Query-specific search link; request permission | The public Job Board API is documented for employers to build their own career sites; no independent third-party aggregation permission was verified. |
 | Lever-hosted employer boards | Query-specific search link in addition to the registered employer feeds | Lever explicitly states that publicly viewable published postings may be scraped by third parties. The nine registered employer boards are collected through its public API. |
 | EURAXESS | Query-specific external search link; request approved integration | EURAXESS provides a large public research vacancy search, but the reviewed material did not establish a general public third-party vacancy API or permission to republish its database. Its documented XML functionality is employer-side. |
