@@ -22,6 +22,34 @@
     internship: "chemistry internship graduate placement"
   };
 
+  const CONTINENT_COUNTRIES = {
+    europe: [
+      "albania", "andorra", "austria", "belarus", "belgium", "bosnia",
+      "bulgaria", "croatia", "cyprus", "czechia", "czech republic",
+      "denmark", "estonia", "finland", "france", "germany", "greece",
+      "hungary", "iceland", "ireland", "italy", "kosovo", "latvia",
+      "liechtenstein", "lithuania", "luxembourg", "malta", "moldova",
+      "monaco", "montenegro", "netherlands", "north macedonia", "norway",
+      "poland", "portugal", "romania", "russia", "san marino", "serbia",
+      "slovakia", "slovenia", "spain", "sweden", "switzerland", "turkey",
+      "ukraine", "united kingdom", "great britain", "england", "scotland",
+      "wales", "vatican"
+    ],
+    "north america": ["united states", "usa", "canada", "mexico"],
+    "south america": ["argentina", "bolivia", "brazil", "chile", "colombia", "ecuador", "peru", "uruguay", "venezuela"],
+    asia: ["china", "india", "japan", "south korea", "singapore", "taiwan", "israel", "saudi arabia", "united arab emirates", "uae", "thailand", "malaysia", "indonesia", "pakistan", "bangladesh", "vietnam"],
+    africa: ["south africa", "egypt", "morocco", "tunisia", "kenya", "nigeria", "ghana", "ethiopia"],
+    oceania: ["australia", "new zealand"]
+  };
+
+  const LOCATION_ALIASES = {
+    uk: ["uk", "united kingdom", "great britain", "england", "scotland", "wales"],
+    usa: ["usa", "united states", "united states of america", "us"],
+    us: ["usa", "united states", "united states of america", "us"],
+    "the netherlands": ["netherlands", "the netherlands", "holland"],
+    "south korea": ["south korea", "republic of korea"]
+  };
+
   // These are outbound discovery links, not feeds. Search terms are carried
   // into each destination through a native search URL or a domain-restricted
   // web search when a stable public search URL has not been verified.
