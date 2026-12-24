@@ -113,7 +113,7 @@
       links:[{title:"iupac-name web application",url:"https://iupac-name.cheminfo.org/"},{title:"About and basic guide",url:"https://iupac-name.cheminfo.org/about"}]
     },
     {
-      id:"chembl-multitask", toolId:"chembl",
+      id:"chembl-multitask",
       title:"ChEMBL multitask model: predict a panel of possible protein targets",
       area:"Target Identification", subsection:"Ligand-based target prediction", level:"Intermediate", duration:"25–40 min",
       summary:"Submit a molecule to the ChEMBL multitask neural network and review ranked target hypotheses with model limitations.",
