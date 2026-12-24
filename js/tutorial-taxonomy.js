@@ -86,5 +86,4 @@
     {category:"Libraries & Datasets",subcategory:"Structure-based benchmarks",toolName:"PDBbind",tutorialId:"pdbbind"},
     {category:"Libraries & Datasets",subcategory:"Generative and reaction datasets",toolName:"GuacaMol",tutorialId:"guacamol"}
   ];
-  root.CHEMISFREE_TUTORIAL_TAXONOMY = extra;
 })(typeof window !== "undefined" ? window : globalThis);
