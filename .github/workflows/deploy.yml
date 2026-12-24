@@ -12,6 +12,15 @@ on:
   schedule:
     - cron: "17 * * * *"
 
+  # Publish the static vacancy database immediately after the daily collector finishes.
+  workflow_run:
+    workflows:
+      - Collect ChemIsFree Careers Listings
+    types:
+      - completed
+    branches:
+      - main
+
   # Optional immediate rebuild from the Actions tab
   workflow_dispatch:
 
