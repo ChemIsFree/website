@@ -139,17 +139,17 @@ const navigationPages = [
 ];
 for (const page of navigationPages) {
   const pageHtml = read(page);
-  const navMatch = pageHtml.match(/<nav\\b[^>]*>[\\s\\S]*?<\\/nav>/i);
+  const navMatch = pageHtml.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/i);
   assert.ok(navMatch, page + " must contain the shared primary navigation.");
-  const links = [...navMatch[0].matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)].map(match => {
-    const href = (match[1].match(/\\bhref=["']([^"']+)["']/i) || [])[1];
-    const label = match[2].replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim();
+  const links = [...navMatch[0].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(match => {
+    const href = (match[1].match(/\bhref=["']([^"']+)["']/i) || [])[1];
+    const label = match[2].replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
     return [href, label];
   });
   assert.deepEqual(links, expectedNavigation, page + " must have the same menu items, order and destinations.");
   assert.match(navMatch[0], /class=["']nav-donate["']/i, page + " must display the Donate button.");
 }
-assert.match(read("css/style.css"), /\\.main-nav a\\[aria-current="page"\\]/);
-assert.match(read("css/style.css"), /flex-wrap:\\s*wrap/);
+assert.match(read("css/style.css"), /\.main-nav a\[aria-current="page"\]/);
+assert.match(read("css/style.css"), /flex-wrap:\s*wrap/);
 
 console.log("Platform features valid: About/curation, tool metadata, tutorials, playbooks, comparisons, workflow export/share, and query-aware careers discovery and consistent site navigation.");
