@@ -167,6 +167,15 @@
     });
   }
 
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(String(value || ""));
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
   function prettyDate(value) {
     if (!value) return "";
     const date = new Date(value);
@@ -197,7 +206,7 @@
     const checked = prettyDate(job.source_checked_at);
     const tags = Array.isArray(job.chemistry_subcategories) ? job.chemistry_subcategories.slice(0, 3) : [];
     const source = job.source_name || "Employer feed";
-    const destination = job.apply_url || job.canonical_url;
+    const destination = safeHttpUrl(job.apply_url || job.canonical_url);
     const deadline = deadlineBadge(job.deadline);
     const safeDestination = escapeHtml(destination || "#");
     return '<article class="career-job-card"><div class="career-job-main">' +
