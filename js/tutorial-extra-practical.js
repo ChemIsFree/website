@@ -186,7 +186,7 @@
       {actions:["Download standardised train/validation/test files and verify hashes where supplied."],expected:"Benchmark data are ready."},
       {actions:["Choose distribution-learning or goal-directed benchmark.","Read scoring definitions and keep them unchanged."],expected:"Benchmark type fits the generator."},
       {actions:["Implement the generator interface and test a small SMILES batch.","Run official assessment and save scores, seed and data version."],expected:"A reproducible benchmark report is generated."}
-    ]
+    ],
     "atlascbs": [
       {actions:["Open the AtlasCBS project page and follow its current application link.","Open Map viewer; read the Help tab if the interface asks you to choose between JavaScript/HTML and legacy Java applet modes."],expected:"The map viewer is open and its supported features are clear."},
       {actions:["Choose ChEMBL, BindingDB or PDBbind as the source, then select one target and one affinity endpoint.","For your first map, avoid mixing Ki, Kd and IC50 records."],expected:"A target-specific compound/activity dataset is loaded."},
