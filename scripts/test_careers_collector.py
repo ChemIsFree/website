@@ -55,7 +55,7 @@ class CareersCollectorTests(unittest.TestCase):
             {
                 "id": "posting-2",
                 "text": "Principal Scientist, Medicinal Chemistry",
-                "hostedUrl": "https://jobs.lever.co/example/ posting-2",
+                "hostedUrl": "https://jobs.lever.co/example/posting-2",
                 "createdAt": 1797760000000,
                 "categories": {"location": "Boston, MA", "team": "Medicinal Chemistry"},
                 "workplaceType": "On-site"
