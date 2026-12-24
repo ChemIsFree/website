@@ -151,6 +151,34 @@ async function installMockRoutes(page) {
 
         const response = await page.goto(url, { waitUntil: "domcontentloaded" });
         assert.ok(response && response.ok(), "The planner page should load.");
+
+        const expectedNav = [
+            ["tools.html", "Explore"],
+            ["planner.html", "Workflow Builder"],
+            ["tutorials.html", "Tutorials"],
+            ["careers.html", "Careers"],
+            ["playbooks.html", "Playbooks"],
+            ["compare.html", "Compare"],
+            ["index.html#categories", "Categories"],
+            ["about.html", "About"],
+            ["contribute.html", "Contribute"],
+            ["#", "Donate"]
+        ];
+        for (const routeName of [
+            "index.html", "tools.html", "tool.html", "planner.html", "tutorials.html",
+            "tutorial.html", "careers.html", "playbooks.html", "compare.html",
+            "about.html", "contribute.html"
+        ]) {
+            const navResponse = await page.goto(new URL("/" + routeName, url).toString(), { waitUntil: "domcontentloaded" });
+            assert.ok(navResponse && navResponse.ok(), routeName + " should load.");
+            const navItems = await page.locator(".main-nav a").evaluateAll(anchors =>
+                anchors.map(anchor => [anchor.getAttribute("href"), anchor.textContent.trim()])
+            );
+            assert.deepEqual(navItems, expectedNav, routeName + " should expose the same navigation links in the same order.");
+            assert.ok(await page.locator(".main-nav a.nav-donate").isVisible(),
+                routeName + " should show the Donate button.");
+        }
+        await page.goto(url, { waitUntil: "domcontentloaded" });
         assert.equal(await page.locator('input[name="objective"]').count(), 19,
             "The workflow builder should expose all 19 selectable objectives.");
         assert.equal(await page.locator('input[name="asset"]').count(), 8,
