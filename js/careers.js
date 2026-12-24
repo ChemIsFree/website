@@ -67,7 +67,8 @@
     { name: "PhDScanner", domain: "phdscanner.com", description: "Additional discovery route for funded PhD positions.", roles: ["phd"], kind: "site" },
     { name: "PostdocScanner", domain: "postdocscanner.com", description: "Additional discovery route for postdoctoral positions.", roles: ["postdoc"], kind: "site" },
     { name: "Organic Chemistry Portal", domain: "organic-chemistry.org/jobs", description: "Organic and synthetic chemistry job listings.", roles: ["phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" };
+    { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" }
+  ];
 
   let allJobs = [];
   let sourceMetadata = null;
