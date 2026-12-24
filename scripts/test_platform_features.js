@@ -78,7 +78,7 @@ assert.match(careers, /0.3 days remaining/);
 assert.match(careers, /chemistry-first taxonomy/i);
 assert.match(careers, /LinkedIn Jobs search URL/i);
 assert.match(careers, /Google domain-restricted searches/i);
-assert.match(careers, /does not support tools that aggregate postings/i);
+assert.match(careers, /don't support tools that aggregate postings/i);
 assert.match(careers, /may be scraped by third parties/i);
 
 assert.match(careersPage, /careers-search-form/);
@@ -104,12 +104,13 @@ assert.ok(careersSources.public_api_sources.length >= 5,
   "The initial employer registry should contain multiple verified public job-board feeds.");
 assert.ok(careersSources.public_api_sources.every(source => source.adapter === "lever" && source.evidence_url),
   "The active collector must use Lever's explicitly third-party-accessible published postings API.");
-assert.equal(careersSources.public_api_sources.length, 9,
-  "The initial active registry should contain the nine employer Lever boards that were verified.");
+assert.equal(careersSources.public_api_sources.length, 15,
+  "The initial active registry should contain the fifteen employer Lever boards that were verified.");
 assert.match(careersCollector, /Only Lever public postings are enabled/);
 assert.match(careersCollector, /api\.lever\.co\/v0\/postings/);
 assert.match(careersCollector, /pagination exceeded/);
 assert.match(careersCollector, /description_for_classification/);
+assert.match(careersCollector, /html\.unescape/);
 assert.match(careersCollector, /descriptionPlain/);
 assert.match(careersCollector, /extract_skill_terms/);
 assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
