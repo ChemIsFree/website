@@ -174,7 +174,7 @@
       postdoc: ["postdoctoral", "post-doctoral", "post doc", "postdoc"],
       phd: ["doctoral", "doctorate", "phd"]
     };
-    return query.split(/\\s+/).filter(Boolean).every(token => {
+    return query.split(/\s+/).filter(Boolean).every(token => {
       if (text.includes(token)) return true;
       return (aliases[token] || []).some(variant => text.includes(variant));
     });
@@ -186,7 +186,7 @@
     return allJobs.filter(job => {
       if (job.status && !["open", "unverified"].includes(String(job.status).toLowerCase())) return false;
       if (job.deadline) {
-        const deadline = new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(job.deadline) ? job.deadline + "T23:59:59" : job.deadline);
+        const deadline = new Date(/^\d{4}-\d{2}-\d{2}$/.test(job.deadline) ? job.deadline + "T23:59:59" : job.deadline);
         if (!Number.isNaN(deadline.getTime()) && deadline.getTime() < Date.now()) return false;
       }
       if (!roleMatches(job, criteria.role)) return false;
@@ -194,7 +194,7 @@
       const text = jobSearchText(job);
       if (!keywordMatches(job, keyword)) return false;
       if (field && !text.includes(field)) {
-        const requestedTerms = field.split(/\\s+/).filter(Boolean);
+        const requestedTerms = field.split(/\s+/).filter(Boolean);
         if (!requestedTerms.some(term => text.includes(term))) return false;
       }
       if (!locationMatches(job, criteria.location)) return false;
