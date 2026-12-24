@@ -921,15 +921,35 @@ async function installMockRoutes(page) {
         assert.equal(await page.locator(".compare-table thead th").count(), 3,
             "Researchers should be able to build a comparison from catalogue search.");
 
+        const careersResponse = await page.goto(new URL("/careers.html", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(careersResponse && careersResponse.ok(), "The Careers page should load.");
+        await page.locator("#careers-keyword").fill("computational chemist");
+        await page.locator("#careers-role").selectOption("job");
+        await page.locator("#careers-location").fill("Europe");
+        await page.locator("#careers-search-form button[type='submit']").click();
+        const linkedinCard = page.locator(".careers-external-card").filter({ hasText: "LinkedIn Jobs" });
+        const linkedinUrl = new URL(await linkedinCard.getAttribute("href"));
+        assert.match(linkedinUrl.searchParams.get("keywords") || "", /computational chemist/i,
+            "LinkedIn search must carry the ChemIsFree keywords.");
+        assert.equal(linkedinUrl.searchParams.get("location"), "Europe",
+            "LinkedIn search must carry the ChemIsFree location.");
+        const efmcCard = page.locator(".careers-external-card").filter({ hasText: "EFMC Job Portal" });
+        const efmcUrl = await efmcCard.getAttribute("href");
+        assert.match(decodeURIComponent(efmcUrl), /computational chemist/i);
+        assert.match(decodeURIComponent(efmcUrl), /Europe/i,
+            "External specialist-platform searches must reuse the user's search terms and location.");
+        assert.ok(await page.locator(".careers-results").isVisible(),
+            "Collected employer vacancies should have a dedicated results area.");
+
         const sharedPlanResponse = await page.goto(new URL("/planner.html?objectives=protein-structure,docking&approach=structure-based", url).toString(), { waitUntil: "domcontentloaded" });
         assert.ok(sharedPlanResponse && sharedPlanResponse.ok(), "A playbook/share URL should reopen the Workflow Builder.");
         await page.locator("#workflow-results").waitFor({ state: "visible" });
         assert.ok(await page.locator(".workflow-step-card").count() >= 2,
             "A shared workflow URL should restore selections and regenerate the plan.");
 
-        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur across planner, catalogue, homepage, detail, About, playbook and comparison pages.");
+        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur across planner, catalogue, homepage, detail, About, playbook, comparison and Careers pages.");
 
-        console.log("Chromium smoke test passed: catalogue, tutorials, tool metadata, related tools, playbooks, tool comparison, shareable workflow configurations, and workflow exports.");
+        console.log("Chromium smoke test passed: catalogue, tutorials, tool metadata, playbooks, comparison, workflow sharing/exports, and query-aware Careers searches.");
     } finally {
         if (browser) await browser.close();
         await new Promise((resolve) => server.close(resolve));
