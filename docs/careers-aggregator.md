@@ -15,9 +15,9 @@ A website being publicly visible, having a permissive-looking `robots.txt`, or b
 
 ### Automated public API sources
 
-The first implementation uses the **Ashby Public Job Posting API**, which is documented for retrieving published vacancies from a specific employer job board. Board identifiers in `data/careers-sources.json` were taken from canonical public Ashby vacancy URLs found during source verification.
+The first implementation uses the **Ashby Public Job Posting API** and **Lever Postings API**, documented ways to retrieve published vacancies from a specific employer job board. Board identifiers in `data/careers-sources.json` were taken from canonical public vacancy URLs found during source verification.
 
-Initial employer boards:
+Initial Ashby employer boards:
 - Proxima
 - Axiom Bio
 - Topos Bio
@@ -28,9 +28,20 @@ Initial employer boards:
 - Boltz
 - SandboxAQ
 
-A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Each feed is checked independently. The registry is an auditable allow-list, not a crawler that discovers arbitrary websites.
+Initial Lever employer boards:
+- Tahoe Therapeutics
+- Kimia Therapeutics
+- Psivant Therapeutics
+- Enveda
+- August Bioservices
+- Alector
+- Retro Biosciences
+- OTI Lumionics
+- GenBio AI
 
-The collector also implements adapters for the documented public endpoints below, but no Greenhouse or Lever employer board is enabled until a specific board URL has been verified and added to the registry:
+A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Some boards contain roles outside chemistry; the collector only publishes records that can be classified from public title, department, team or location metadata. Each feed is checked independently. The registry is an auditable allow-list, not a crawler that discovers arbitrary websites.
+
+The collector implements adapters for these documented public endpoints. The initial allow-list has verified Ashby and Lever boards; Greenhouse is ready as an adapter but no employer board is enabled until a specific canonical vacancy page and board identifier have been verified:
 - Greenhouse Job Board API: https://developers.greenhouse.io/job-board.html
 - Lever Postings API: https://github.com/lever/postings-api
 - Ashby Public Job Posting API: https://developers.ashbyhq.com/docs/public-job-posting-api
@@ -159,7 +170,7 @@ This is a discovery fallback, not an assertion that the external platform suppor
 ## Expansion and contribution
 
 - Add an employer ATS board only after confirming the company's canonical public vacancy page and corresponding documented provider endpoint.
-- Expand to Greenhouse and Lever boards after employer verification.
+- Expand the allow-list with additional verified Greenhouse boards; continue adding Lever and Ashby employers only after their canonical public job pages and board identifiers are checked.
 - Contact EFMC, EURAXESS, FindAPhD, Nature Careers and other specialist platforms about data-sharing/partner feeds.
 - Invite universities, research groups and employers to submit their own vacancies, with source URL, explicit deadline and review before publication.
 - Measure coverage against real external searches before claiming completeness. Never market the board as indexing every vacancy on the internet.
