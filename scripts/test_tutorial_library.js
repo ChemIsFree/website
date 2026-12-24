@@ -39,14 +39,14 @@ assert.equal(new Set(taxonomy.map((entry) => entry.category)).size, 14, "Expecte
 
 const byId = new Map(data.tutorials.map((tutorial) => [tutorial.id, tutorial]));
 const missingTargets = taxonomy.filter((entry) => !byId.has(entry.tutorialId));
-assert.deepEqual(missingTargets, [], "Every taxonomy entry must point to a tutorial");
+assert.equal(missingTargets.length, 0, "Every taxonomy entry must point to a tutorial");
 
 const duplicateSubcategories = taxonomy.filter((entry, index) =>
   taxonomy.findIndex((other) =>
     other.category === entry.category && other.subcategory === entry.subcategory
   ) !== index
 );
-assert.deepEqual(duplicateSubcategories, [], "Category/subcategory pairs must be unique");
+assert.equal(duplicateSubcategories.length, 0, "Category/subcategory pairs must be unique");
 
 const invalidTutorials = [];
 for (const tutorial of data.tutorials) {
@@ -66,15 +66,15 @@ for (const tutorial of data.tutorials) {
     }
   }
 }
-assert.deepEqual(invalidTutorials, [], "Every tutorial step needs actions and an expected checkpoint");
+assert.equal(invalidTutorials.length, 0, "Every tutorial step needs actions and an expected checkpoint");
 
 const badCategories = taxonomy.filter((entry) => !data.categories.includes(entry.category));
-assert.deepEqual(badCategories, [], "Taxonomy categories must exist in the tutorial category filter");
+assert.equal(badCategories.length, 0, "Taxonomy categories must exist in the tutorial category filter");
 
 const missingCoreGuides = (data.coreToolIds || []).filter((toolId) =>
   !data.tutorials.some((tutorial) => tutorial.toolId === toolId)
 );
-assert.deepEqual(missingCoreGuides, [], "Every general-use tool must have a tutorial");
+assert.equal(missingCoreGuides.length, 0, "Every general-use tool must have a tutorial");
 
 const uniqueCuratedGuides = new Set(taxonomy.map((entry) => entry.tutorialId));
 const additionalGuides = data.tutorials.filter((tutorial) => !uniqueCuratedGuides.has(tutorial.id));
