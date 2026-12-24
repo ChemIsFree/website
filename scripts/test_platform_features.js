@@ -67,11 +67,14 @@ assert.match(plannerJs, /restoreSharedWorkflow/);
 assert.match(plannerJs, /qualityChecks/);
 assert.match(plannerJs, /recommendedTools/);
 
-assert.match(careers, /LinkedIn: link out to user-run searches only/i);
+assert.match(careers, /LinkedIn Jobs \| Native query-specific search link only/i);
 assert.match(careers, /FindAPhD/);
-assert.match(careers, /Academic Positions and jobs\.ac\.uk/);
-assert.match(careers, /Greenhouse, Lever and Ashby/);
-assert.match(careers, /0-3 days remaining/);
+assert.match(careers, /Academic Positions/);
+assert.match(careers, /jobs\.ac\.uk/);
+assert.match(careers, /Ashby is not used for automatic third-party collection/i);
+assert.match(careers, /Greenhouse is also link-only/i);
+assert.match(careers, /Lever Postings API/i);
+assert.match(careers, /0.3 days remaining/);
 assert.match(careers, /chemistry-first taxonomy/i);
 assert.match(careers, /LinkedIn Jobs search URL/i);
 assert.match(careers, /Google domain-restricted searches/i);
@@ -107,6 +110,7 @@ assert.match(careersCollector, /pagination exceeded/);
 assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
 assert.match(careersCollector, /if not fields:/, "Unclassifiable roles from employer boards must not flood the chemistry job board.");
 assert.match(careersCollector, /successes == 0/, "A complete source outage must preserve the last successful data file.");
-assert.match(careersTests, /test_normalizes_ashby_vacancy_without_inventing_deadline/);
+assert.match(careersTests, /test_normalizes_lever_vacancy/);
+assert.match(careersTests, /test_paginates_until_the_last_partial_page/);
 
 console.log("Platform features valid: About/curation, tool metadata, tutorials, playbooks, comparisons, workflow export/share, and query-aware careers discovery.");
