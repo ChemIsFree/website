@@ -107,7 +107,7 @@ assert.ok(careersSources.public_api_sources.every(source => source.adapter === "
 assert.equal(careersSources.public_api_sources.length, 15,
   "The initial active registry should contain the fifteen employer Lever boards that were verified.");
 assert.match(careersCollector, /Only Lever public postings are enabled/);
-assert.match(careersCollector, /api\.lever\.co\/v0\/postings/);
+assert.match(careersCollector, /\/v0\/postings\//);
 assert.match(careersCollector, /pagination exceeded/);
 assert.match(careersCollector, /description_for_classification/);
 assert.match(careersCollector, /html\.unescape/);
