@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Collect public employer vacancies from documented ATS job-board APIs.
 
-Supported adapters:
-- Ashby Public Job Posting API
-- Greenhouse Job Board API
-- Lever Postings API
+Supported adapter:
+- Lever Postings API (public published postings; third-party scraping is expressly documented as permitted by Lever)
 
 This is API-based collection, not HTML scraping. The registry contains only
 employer boards whose canonical public listing pages have been checked.
@@ -166,8 +164,8 @@ def infer_subcategories(text: str) -> list[str]:
 
 
 def infer_workplace(job: dict[str, Any]) -> str:
-    # workplaceType is authoritative: Ashby documents isRemote=true for both
-    # Remote and Hybrid, so checking the boolean first would mislabel hybrid.
+    # The published workplaceType is authoritative when present; use a
+    # remote boolean only as a fallback for other compatible source schemas.
     raw = " ".join(str(job.get(key) or "") for key in ("workplaceType", "workplace_type", "locationType")).lower()
     if "hybrid" in raw:
         return "hybrid"
@@ -218,10 +216,6 @@ def pick_title(job: dict[str, Any]) -> str:
 
 def pick_url(job: dict[str, Any]) -> str:
     return str(job.get("hostedUrl") or job.get("applyUrl") or "")
-
-
-def pick_source_items(payload: Any) -> list[dict[str, Any]]:
-    return payload if isinstance(payload, list) else []
 
 
 def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, old: dict[str, Any] | None = None) -> dict[str, Any] | None:
