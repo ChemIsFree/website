@@ -172,8 +172,8 @@ def infer_subcategories(text: str) -> list[str]:
 
 
 def infer_workplace(job: dict[str, Any]) -> str:
-    if job.get("isRemote") is True or job.get("remote") is True:
-        return "remote"
+    # workplaceType is authoritative: Ashby documents isRemote=true for both
+    # Remote and Hybrid, so checking the boolean first would mislabel hybrid.
     raw = " ".join(str(job.get(key) or "") for key in ("workplaceType", "workplace_type", "locationType")).lower()
     if "hybrid" in raw:
         return "hybrid"
@@ -181,10 +181,19 @@ def infer_workplace(job: dict[str, Any]) -> str:
         return "remote"
     if "on-site" in raw or "onsite" in raw or "on site" in raw:
         return "onsite"
+    if job.get("isRemote") is True or job.get("remote") is True:
+        return "remote"
     return "not_disclosed"
 
 
 def pick_location(job: dict[str, Any], adapter: str) -> str:
+    if adapter == "ashby":
+        locations = [job.get("location")]
+        locations.extend(
+            entry.get("location") for entry in job.get("secondaryLocations", [])
+            if isinstance(entry, dict)
+        )
+        return " · ".join(dict.fromkeys(str(value).strip() for value in locations if value))
     if adapter == "greenhouse":
         location = job.get("location") or {}
         if isinstance(location, dict):
@@ -194,6 +203,23 @@ def pick_location(job: dict[str, Any], adapter: str) -> str:
         categories = job.get("categories") or {}
         return str(categories.get("location") or "")
     return str(job.get("location") or "")
+
+
+def pick_country(job: dict[str, Any], adapter: str) -> str:
+    if adapter == "ashby":
+        countries = []
+        address = job.get("address") or {}
+        postal = address.get("postalAddress") if isinstance(address, dict) else {}
+        if isinstance(postal, dict):
+            countries.append(postal.get("addressCountry"))
+        for entry in job.get("secondaryLocations", []):
+            if not isinstance(entry, dict):
+                continue
+            secondary_address = entry.get("address") or {}
+            if isinstance(secondary_address, dict):
+                countries.append(secondary_address.get("addressCountry"))
+        return " · ".join(dict.fromkeys(str(value).strip() for value in countries if value))
+    return ""
 
 
 def pick_title(job: dict[str, Any], adapter: str) -> str:
@@ -221,6 +247,8 @@ def pick_source_items(payload: Any, adapter: str) -> list[dict[str, Any]]:
 
 def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, old: dict[str, Any] | None = None) -> dict[str, Any] | None:
     adapter = source["adapter"].lower()
+    if adapter == "ashby" and job.get("isListed") is False:
+        return None
     title = pick_title(job, adapter)
     url = pick_url(job, adapter)
     record_id = str(job.get("id") or url).strip()
@@ -262,7 +290,7 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
         "position_type": position_type,
         "chemistry_subcategories": fields,
         "location": location or "Not specified by employer",
-        "country": "",
+        "country": pick_country(job, adapter),
         "workplace_mode": workplace,
         "employment_type": str(job.get("employmentType") or categories.get("commitment") or ""),
         "department": department,
