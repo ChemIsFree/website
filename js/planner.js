@@ -11,6 +11,7 @@
   let cataloguePromise = null;
   let selectedChemblTarget = null;
   let chemblDownloadBusy = false;
+  let currentWorkflow = null;
 
   const codeExamples = {
     "pocket-analysis": {
@@ -315,6 +316,33 @@
       return renderTask(task, catalogue.tools, catalogue.featured, context.preference, new Set(context.assets), context.approach);
     }).join("");
 
+    currentWorkflow = {
+      schemaVersion: 1,
+      generatedAt: new Date().toISOString(),
+      generator: "ChemIsFree Workflow Builder",
+      context: context,
+      steps: plan.map(function (task) {
+        const ranked = engine.rankTools(task, catalogue.tools, catalogue.featured, context.preference);
+        return {
+          id: task.id, order: task.step, group: task.group || "Workflow",
+          title: task.title, summary: task.summary, requested: Boolean(task.requested),
+          prerequisiteReason: task.reason || "", inputs: task.inputs || "",
+          actions: Array.isArray(task.steps) ? task.steps : [],
+          qualityChecks: Array.isArray(task.tips) ? task.tips : [],
+          outputs: Array.isArray(task.outputs) ? task.outputs : [],
+          quickStart: task.quickStart || "",
+          recommendedTools: ranked.slice(0, 5).map(function (tool) {
+            return {
+              id: tool.id, name: tool.name, website: safeUrl(tool.website),
+              repository: safeUrl(tool.repository), documentation: safeUrl(tool.documentation),
+              interface: asArray(tool.interface), gpu: tool.gpu || "unknown",
+              installation: asArray(tool.installation)
+            };
+          })
+        };
+      })
+    };
+
     results.innerHTML = '<div class="workflow-results-heading"><div><p class="eyebrow">02 / GENERATED WORKFLOW</p>' +
       '<h2>Your project,<br>step by step.</h2></div><div class="workflow-summary">' +
       '<div class="workflow-summary-item"><strong>Target / context</strong><span>' + escapeHtml(target) + '</span></div>' +
@@ -328,6 +356,17 @@
       requested + ' selected objective' + (requested === 1 ? "" : "s") + ' and ' + automatic + ' automatically added prerequisite' + (automatic === 1 ? "" : "s") +
       '. The plan is ordered to minimise backtracking. Each tool card uses the live featured catalogue metadata for official links, interface and installation route.</p>' +
       '<div class="workflow-plan">' + tasksHtml + '</div>' +
+      '<section class="workflow-export-panel" aria-label="Save and export workflow">' +
+        '<div class="workflow-export-copy"><strong>Keep this research plan</strong>' +
+          '<p>Download a reproducible snapshot, save it in this browser or copy a link. Share links include the project context entered above.</p></div>' +
+        '<div class="workflow-export-actions">' +
+          '<button type="button" id="workflow-download-markdown">Download Markdown</button>' +
+          '<button type="button" id="workflow-download-json">Download JSON</button>' +
+          '<button type="button" id="workflow-save-device">Save on this device</button>' +
+          '<button type="button" id="workflow-load-device">Load saved</button>' +
+          '<button type="button" id="workflow-copy-share">Copy share link</button>' +
+        '</div>' +
+      '</section>' +
       '<div class="workflow-form-footer"><p>Review every structure, model assumption and experimental protocol before use.</p>' +
       '<div><button type="button" class="workflow-reset-button" id="edit-workflow-answers">← Edit selections</button>' +
       '<a class="button button-secondary" href="tools.html">Explore all tools ↗</a></div></div>';
@@ -335,6 +374,125 @@
     results.hidden = false;
     wireChemblFinder();
     wireCodeButtons();
+    wireWorkflowActions();
+  }
+
+  function downloadWorkflowFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = filename;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function workflowMarkdown(workflow) {
+    const context = workflow.context || {};
+    const lines = [
+      "# " + (context.target ? "Research workflow: " + context.target : "ChemIsFree research workflow"),
+      "", "- Generated: " + workflow.generatedAt,
+      "- Organism: " + (context.species || "Not specified"),
+      "- Approach: " + (context.approach || "Not specified"),
+      "- Tool preference: " + (context.preference || "Not specified"),
+      "- Project type: " + (context.project || "Not specified"),
+      "- Selected objectives: " + (context.objectives || []).join(", "),
+      "- Existing inputs: " + ((context.assets || []).join(", ") || "None marked"),
+      "", "> Planning aid only. Validate every method, structure, model and experimental protocol independently.", ""
+    ];
+    (workflow.steps || []).forEach(function (step, index) {
+      lines.push("## " + (index + 1) + ". " + step.title, "", step.summary || "");
+      if (step.prerequisiteReason) lines.push("", "Automatically added prerequisite: " + step.prerequisiteReason);
+      if (step.inputs) lines.push("", "**Input:** " + step.inputs);
+      if (step.actions.length) { lines.push("", "**Actions**"); step.actions.forEach(item => lines.push("- " + item)); }
+      if (step.qualityChecks.length) { lines.push("", "**Quality checks**"); step.qualityChecks.forEach(item => lines.push("- " + item)); }
+      if (step.outputs.length) { lines.push("", "**Expected outputs**"); step.outputs.forEach(item => lines.push("- " + item)); }
+      if (step.recommendedTools.length) {
+        lines.push("", "**Recommended tools**");
+        step.recommendedTools.forEach(tool => {
+          const links = [tool.website, tool.repository, tool.documentation].filter(Boolean).join(" | ");
+          lines.push("- " + tool.name + (links ? " — " + links : ""));
+        });
+      }
+      lines.push("");
+    });
+    lines.push("---", "Generated by ChemIsFree — https://github.com/ChemIsFree/website");
+    return lines.join("\n");
+  }
+
+  function buildWorkflowShareUrl(workflow) {
+    const context = workflow.context || {};
+    const params = new URLSearchParams();
+    ["objectives", "assets"].forEach(key => { if (context[key] && context[key].length) params.set(key, context[key].join(",")); });
+    ["target", "species", "project", "approach", "preference"].forEach(key => { if (context[key]) params.set(key, context[key]); });
+    return window.location.origin + window.location.pathname + "?" + params.toString();
+  }
+
+  function wireWorkflowActions() {
+    const markdown = document.getElementById("workflow-download-markdown");
+    const json = document.getElementById("workflow-download-json");
+    const save = document.getElementById("workflow-save-device");
+    const load = document.getElementById("workflow-load-device");
+    const share = document.getElementById("workflow-copy-share");
+    markdown.addEventListener("click", function () {
+      if (currentWorkflow) downloadWorkflowFile("chemisfree-workflow.md", workflowMarkdown(currentWorkflow), "text/markdown");
+    });
+    json.addEventListener("click", function () {
+      if (currentWorkflow) downloadWorkflowFile("chemisfree-workflow.json", JSON.stringify(currentWorkflow, null, 2), "application/json");
+    });
+    save.addEventListener("click", function () {
+      if (!currentWorkflow) return;
+      try { localStorage.setItem("chemisfree.savedWorkflow.v1", JSON.stringify(currentWorkflow)); save.textContent = "Saved"; }
+      catch (error) { save.textContent = "Storage unavailable"; }
+    });
+    load.addEventListener("click", function () {
+      try {
+        const saved = JSON.parse(localStorage.getItem("chemisfree.savedWorkflow.v1") || "null");
+        if (!saved || !saved.context) { load.textContent = "No saved workflow"; return; }
+        applyWorkflowContext(saved.context); form.requestSubmit();
+      } catch (error) { load.textContent = "Could not load"; }
+    });
+    share.addEventListener("click", async function () {
+      if (!currentWorkflow) return;
+      const privateContext = Boolean(currentWorkflow.context.target || currentWorkflow.context.species);
+      if (privateContext && !window.confirm("The share link includes the project context you entered. Do not share it if that information is confidential. Continue?")) return;
+      const url = buildWorkflowShareUrl(currentWorkflow);
+      try { await navigator.clipboard.writeText(url); share.textContent = "Link copied"; }
+      catch (error) { window.prompt("Copy this workflow link:", url); }
+    });
+  }
+
+  function applyWorkflowContext(context) {
+    const setValue = function (selector, value) {
+      const field = form.querySelector(selector);
+      if (field && value !== undefined && value !== null) field.value = value;
+    };
+    setValue('[name="target"]', context.target || "");
+    setValue('[name="species"]', context.species || "");
+    setValue('[name="project"]', context.project || "small-molecule");
+    ["preference", "approach"].forEach(function (name) {
+      const value = context[name];
+      if (!value) return;
+      form.querySelectorAll('input[name="' + name + '"]').forEach(input => { input.checked = input.value === value; });
+    });
+    form.querySelectorAll('input[name="objective"], input[name="asset"]').forEach(function (input) {
+      const values = input.name === "objective" ? (context.objectives || []) : (context.assets || []);
+      input.checked = values.includes(input.value);
+    });
+    updateSelectionStatus();
+  }
+
+  function restoreSharedWorkflow() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("objectives")) return;
+    applyWorkflowContext({
+      objectives: params.get("objectives").split(",").filter(Boolean),
+      assets: (params.get("assets") || "").split(",").filter(Boolean),
+      target: params.get("target") || "", species: params.get("species") || "",
+      project: params.get("project") || "small-molecule",
+      approach: params.get("approach") || "mixed",
+      preference: params.get("preference") || "balanced"
+    });
+    form.requestSubmit();
   }
 
   async function fetchChemblJson(url, timeoutMs) {
