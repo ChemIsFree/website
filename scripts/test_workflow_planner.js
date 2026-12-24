@@ -118,9 +118,9 @@ assert.ok(byId("qsar").tips.some((tip) => tip.includes("Random splits")));
 assert.ok(byId("synthesis").tips.some((tip) => tip.includes("does not demonstrate yield")));
 
 assert.ok(html.includes('class="workflow-tool-shelf"') &&
-    html.includes('tutorials.html#tutorial-pymol') &&
-    html.includes('tutorials.html#tutorial-datawarrior') &&
-    html.includes('tutorials.html#tutorial-catalist'),
+    html.includes('tutorial.html?id=pymol') &&
+    html.includes('tutorial.html?id=datawarrior') &&
+    html.includes('tutorial.html?id=catalist'),
     "The workflow builder must expose cross-cutting general-use tools with tutorial links.");
 assert.ok(html.includes('href="tutorials.html"') &&
     html.includes('src="js/tutorial-data.js?v=1"'),
@@ -162,18 +162,19 @@ assert.ok(workflowData.includes('"rcsb-pdb"') &&
     workflowData.includes("Search each shortlisted target in RCSB PDB") &&
     workflowData.includes("co-crystallised"),
     "Workflow target prediction/sourcing must explicitly include PDB structure discovery and ligand context.");
-assert.ok(planner.includes('tutorials.html#tutorial-') &&
+assert.ok(planner.includes('tutorial.html?id=') &&
     planner.includes('window.CHEMISFREE_TUTORIAL_DATA'),
     "Generated tool recommendations must link to relevant tool tutorials.");
 assert.ok(css.includes(".workflow-tool-shelf") && css.includes("position:sticky"),
     "General-use tools must be presented in a sticky shelf above the workflow selector.");
 
 const tutorialCss = read("css/tutorials.css");
-const tutorialJs = read("js/tutorials.js");
-assert.ok(tutorialCss.includes(".tutorial-card") && tutorialCss.includes("@media"),
-    "Tutorial cards require responsive styles.");
-assert.ok(tutorialJs.includes("data-copy-code") && tutorialJs.includes("applyFilters"),
-    "Tutorials must support copyable code and client-side filtering.");
+const tutorialIndexJs = read("js/tutorials.js");
+const tutorialPageRenderer = read("js/tutorial-page.js");
+assert.ok(tutorialCss.includes(".tutorial-index-card") && tutorialCss.includes("@media"),
+    "The tutorial index requires responsive guide-card styles.");
+assert.ok(tutorialPageRenderer.includes("data-copy-code") && tutorialIndexJs.includes("applyFilters"),
+    "Dedicated guide pages must support copyable examples and the library must support client-side filtering.");
 assert.ok(tutorialData.coreToolIds.includes("pymol-open-source") &&
     tutorialData.coreToolIds.includes("datawarrior") &&
     tutorialData.coreToolIds.includes("catalist"),
