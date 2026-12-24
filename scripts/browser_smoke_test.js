@@ -264,7 +264,7 @@ async function installMockRoutes(page) {
         assert.match(await page.locator("#chembl-download-status").innerText(), /Downloaded 3 activity observations/);
         assert.deepEqual(pageErrors, [], "No JavaScript errors should occur while using the planner.");
 
-        // Dedicated tutorial library: core toolbox, searchable categories and practical PyMOL examples.
+        // Dedicated tutorial library: core toolbox, category index and practical detail pages.
         const tutorialPage = await context.newPage();
         tutorialPage.on("pageerror", (error) => pageErrors.push(error.message));
         const tutorialResponse = await tutorialPage.goto(new URL("/tutorials.html", url).toString(), { waitUntil: "domcontentloaded" });
@@ -273,43 +273,49 @@ async function installMockRoutes(page) {
         await tutorialPage.locator(".tutorial-core-card").first().waitFor({ state: "visible" });
         assert.equal(await tutorialPage.locator(".tutorial-core-card").count(), 6,
             "The top everyday-tool shelf should show six cross-cutting tools.");
-        assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "PyMOL" }).count() === 1);
-        assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "DataWarrior" }).count() === 1);
-        assert.ok(await tutorialPage.locator(".tutorial-core-card").filter({ hasText: "CataList" }).count() === 1);
-        assert.ok(await tutorialPage.locator(".tutorial-card").count() >= 35,
-            "The first tutorial library should contain guides across the featured catalogue.");
-        assert.equal(await tutorialPage.locator("#tutorial-filters button").count(), 15,
-            "The tutorial library should provide All plus the 14 catalogue areas.");
-        assert.ok(await tutorialPage.locator("#tutorial-card-pymol").count() === 0,
-            "Tutorial detail IDs use the tutorial- prefix.");
-        const pymolCard = tutorialPage.locator("#tutorial-pymol");
-        assert.equal(await pymolCard.count(), 1);
-        await pymolCard.locator("summary").click();
-        assert.equal(await pymolCard.evaluate(node => node.open), true);
-        assert.ok(await pymolCard.locator(".tutorial-code-block").count() >= 5,
-            "The beginner PyMOL guide should include multiple copyable code examples.");
-        const pymolCode = await pymolCard.locator(".tutorial-code-block code").allInnerTexts();
-        assert.ok(pymolCode.some(code => code.includes("fetch 4hhb")));
-        assert.ok(pymolCode.some(code => code.includes("align (") && code.includes("cealign")));
-        assert.ok(pymolCode.some(code => code.includes("resn ATP") && code.includes("chain A")));
-        assert.ok(pymolCode.some(code => code.includes("distance polar_contacts") && code.includes("mode=2")));
-        assert.ok(pymolCode.some(code => code.includes("save binding_site_session.pse")));
-        await tutorialPage.locator("#tutorial-rcsb-pdb summary").click();
-        assert.match(await tutorialPage.locator("#tutorial-rcsb-pdb").innerText(), /ligand-bound structure/);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "PyMOL" }).count(), 1);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "DataWarrior" }).count(), 1);
+        assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "CataList" }).count(), 1);
+        assert.ok(await tutorialPage.locator(".tutorial-index-card").count() >= 71,
+            "The tutorial library should contain all curated subcategory pathways.");
+        assert.equal(await tutorialPage.locator("#tutorial-filters button").count(), 16,
+            "The tutorial library should provide All, 14 categories and Additional guides.");
+        assert.ok(await tutorialPage.locator('.tutorial-core-card a[href="tutorial.html?id=pymol"]').count() === 1,
+            "The PyMOL general-use card should open its dedicated guide.");
 
         await tutorialPage.locator("#tutorial-search").fill("AiZynthFinder");
-        assert.match(await tutorialPage.locator("#tutorial-count").innerText(), /^[1-9][0-9]* OF 42 TUTORIALS$/i,
-            "Tutorial search should filter the guide cards by tool name.");
-        assert.equal(await tutorialPage.locator("#tutorial-aizynthfinder").isVisible(), true);
-        assert.equal(await tutorialPage.locator("#tutorial-pymol").isVisible(), false);
+        assert.equal(await tutorialPage.locator(".tutorial-index-card:visible").count(), 1,
+            "Tutorial search should filter the guide entries by tool name.");
+        assert.ok(await tutorialPage.locator('.tutorial-index-card:visible a[href="tutorial.html?id=aizynthfinder"]').count() === 1);
         await tutorialPage.locator("#tutorial-search").fill("");
         await tutorialPage.locator('#tutorial-filters button[data-area="Retrosynthesis"]').click();
-        assert.equal(await tutorialPage.locator(".tutorial-card:visible").count(), 2,
+        assert.equal(await tutorialPage.locator(".tutorial-index-card:visible").count(), 2,
             "Retrosynthesis filter should show AiZynthFinder and RetroBioCat guides.");
-        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur on the Tutorials page.");
+        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur on the Tutorials index.");
 
-        await tutorialPage.locator("#tutorial-filters button[data-area='all']").click();
-        await tutorialPage.locator("#tutorial-search").fill("");
+        const pymolResponse = await tutorialPage.goto(new URL("/tutorial.html?id=pymol", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(pymolResponse && pymolResponse.ok(), "The dedicated PyMOL guide should load.");
+        await tutorialPage.locator("#guide-steps .guide-step").first().waitFor();
+        assert.match(await tutorialPage.locator("#guide-title").innerText(), /PyMOL/);
+        assert.equal(await tutorialPage.locator("#guide-steps .guide-step").count(), 7,
+            "The PyMOL page should show the complete step-by-step workflow.");
+        assert.ok(await tutorialPage.locator(".guide-code-block").count() >= 5,
+            "The beginner PyMOL guide should include multiple copyable code examples.");
+        const pymolCode = await tutorialPage.locator(".guide-code-block code").allInnerTexts();
+        assert.ok(pymolCode.some(code => code.includes("fetch 4hhb")));
+        assert.ok(pymolCode.some(code => code.includes("cealign")));
+        assert.ok(pymolCode.some(code => code.includes("distance polar_contacts")));
+        assert.ok(pymolCode.some(code => code.includes("save binding_site_session.pse")));
+        assert.ok(await tutorialPage.locator("[data-copy-code]").count() >= 5,
+            "Each PyMOL code panel should expose a copy action.");
+
+        const rcsbResponse = await tutorialPage.goto(new URL("/tutorial.html?id=rcsb-pdb", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(rcsbResponse && rcsbResponse.ok(), "The dedicated RCSB PDB guide should load.");
+        assert.match(await tutorialPage.locator("#guide-title").innerText(), /RCSB PDB/);
+        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur on dedicated tutorial pages.");
+
+        await tutorialPage.goto(new URL("/tutorials.html", url).toString(), { waitUntil: "domcontentloaded" });
+        await tutorialPage.locator(".tutorial-index-card").first().waitFor();
         await tutorialPage.screenshot({
             path: path.join(artifactDirectory, "planner-preview-tutorials.png"),
             fullPage: true,

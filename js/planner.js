@@ -215,7 +215,7 @@
       : null;
     let links = externalLink("Official site", website) + externalLink("Repository", repository) + externalLink("Documentation", documentation);
     if (!links) links = '<span class="workflow-tool-unavailable">No verified external link is recorded in the catalogue.</span>';
-    if (tutorial) links += '<a href="tutorials.html#tutorial-' + encodeURIComponent(tutorial.id) + '">Open tutorial ↗</a>';
+    if (tutorial) links += '<a href="tutorial.html?id=' + encodeURIComponent(tutorial.id) + '">Open tutorial ↗</a>';
 
     let catalist = "";
     if (task.id === "reagent-management" && tool.id === "catalist") {

@@ -2,13 +2,13 @@
   "use strict";
 
   const data = window.CHEMISFREE_TUTORIAL_DATA;
+  const taxonomy = window.CHEMISFREE_TUTORIAL_TAXONOMY || [];
   const coreRoot = document.getElementById("tutorial-core-tools");
   const grid = document.getElementById("tutorial-grid");
   const filters = document.getElementById("tutorial-filters");
   const search = document.getElementById("tutorial-search");
   const count = document.getElementById("tutorial-count");
   const empty = document.getElementById("tutorial-empty");
-  let catalogue = [];
 
   function escapeHtml(value) {
     return String(value === undefined || value === null ? "" : value)
@@ -16,126 +16,85 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
 
-  function safeUrl(value) {
-    const candidate = Array.isArray(value) ? value.find(Boolean) : value;
-    if (!candidate) return "";
-    try {
-      const url = new URL(String(candidate));
-      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-    } catch (error) {
-      return "";
-    }
+  function toolName(tutorial) {
+    const title = String(tutorial.title || tutorial.toolId || "Tool");
+    return title.indexOf(":") >= 0 ? title.split(":")[0].trim() : title;
   }
 
-  function link(label, url) {
-    const safe = safeUrl(url);
-    return safe ? '<a href="' + escapeHtml(safe) + '" target="_blank" rel="noopener noreferrer">' +
-      escapeHtml(label) + ' ↗</a>' : "";
-  }
-
-  function toolFor(id) {
-    return catalogue.find(function (tool) { return String(tool.id) === String(id); }) || null;
-  }
-
-  function toolLinks(tutorial, tool) {
-    const links = [];
-    if (tool) {
-      const website = safeUrl(tool.website);
-      const repository = safeUrl(tool.repository);
-      const documentation = safeUrl(tool.documentation);
-      if (website) links.push(link("Official site", website));
-      if (repository && repository !== website) links.push(link("Repository", repository));
-      if (documentation && documentation !== website && documentation !== repository) links.push(link("Documentation", documentation));
-      links.push('<a href="tool.html?id=' + encodeURIComponent(tool.id) + '">ChemIsFree tool profile ↗</a>');
-    }
-    (tutorial.links || []).forEach(function (item) {
-      const html = link(item.title, item.url);
-      if (html) links.push(html);
-    });
-    return Array.from(new Set(links)).join("");
+  function tutorialById(id) {
+    return (data.tutorials || []).find(function (item) { return item.id === id; }) || null;
   }
 
   function renderCoreTools() {
     const ids = data.coreToolIds || [];
-    const tutorials = data.tutorials || [];
+    const coreTutorialIds = {
+      "pymol-open-source": "pymol",
+      "datawarrior": "datawarrior",
+      "catalist": "catalist",
+      "rcsb-pdb": "rcsb-pdb",
+      "open-babel": "openbabel",
+      "knime": "knime"
+    };
     coreRoot.innerHTML = ids.map(function (id) {
-      const tool = toolFor(id);
-      const tutorial = tutorials.find(function (item) { return item.toolId === id; });
+      const tutorial = (data.tutorials || []).find(function (item) {
+        return item.id === coreTutorialIds[id];
+      }) || (data.tutorials || []).find(function (item) { return item.toolId === id; });
       if (!tutorial) return "";
-      const name = tool ? tool.name : tutorial.title;
-      const description = tool ? tool.description : tutorial.summary;
+      const name = toolName(tutorial);
       return '<article class="tutorial-core-card">' +
         '<p class="tutorial-core-kicker">GENERAL-USE TOOL</p>' +
         '<h3>' + escapeHtml(name) + '</h3>' +
-        '<p>' + escapeHtml(description) + '</p>' +
-        '<div class="tutorial-core-actions"><a href="tutorials.html#tutorial-' + encodeURIComponent(tutorial.id) + '">Read beginner guide ↗</a>' +
-        (tool ? '<a href="tool.html?id=' + encodeURIComponent(tool.id) + '">Tool profile ↗</a>' : "") +
+        '<p>' + escapeHtml(tutorial.summary || "") + '</p>' +
+        '<div class="tutorial-core-actions">' +
+        '<a href="tutorial.html?id=' + encodeURIComponent(tutorial.id) + '">Open practical guide ↗</a>' +
+        '<a href="tool.html?id=' + encodeURIComponent(id) + '">Tool profile ↗</a>' +
         '</div></article>';
     }).join("");
   }
 
-  function renderStep(step, index) {
-    const stepTitle = step && step.title ? step.title : "Step " + (index + 1);
-    const stepText = step && step.text ? step.text : "";
-    return '<li class="tutorial-step"><span class="tutorial-step-index">' +
-      String(index + 1).padStart(2, "0") + '</span><div><h4>' + escapeHtml(stepTitle) +
-      '</h4><p>' + escapeHtml(stepText) + '</p></div></li>';
-  }
-
-  function renderCode(code, tutorialId, index) {
-    const codeId = "tutorial-code-" + tutorialId + "-" + index;
-    return '<section class="tutorial-code-block"><div class="tutorial-code-head"><span>' +
-      escapeHtml(code.title || "EXAMPLE") + (code.lang ? ' · ' + escapeHtml(code.lang.toUpperCase()) : "") +
-      '</span><button type="button" class="tutorial-copy-button" data-copy-code="' + escapeHtml(codeId) + '">Copy</button></div>' +
-      '<pre><code id="' + escapeHtml(codeId) + '">' + escapeHtml(code.code || "") + '</code></pre>' +
-      (code.note ? '<p class="tutorial-code-note">' + escapeHtml(code.note) + '</p>' : "") +
-      '</section>';
-  }
-
-  function renderTutorial(tutorial) {
-    const tool = toolFor(tutorial.toolId);
-    const toolName = tool ? tool.name : tutorial.toolId;
-    const steps = (tutorial.steps || []).map(renderStep).join("");
-    const prerequisites = (tutorial.prerequisites || []).map(function (item) {
-      return "<li>" + escapeHtml(item) + "</li>";
-    }).join("");
-    const tips = (tutorial.tips || []).map(function (item) {
-      return "<li>" + escapeHtml(item) + "</li>";
-    }).join("");
-    const codes = (tutorial.codes || []).map(function (item, index) {
-      return renderCode(item, tutorial.id, index);
-    }).join("");
-    const resourceLinks = toolLinks(tutorial, tool);
-    const featuredClass = tutorial.featured ? " tutorial-card-featured" : "";
-
-    return '<details class="tutorial-card' + featuredClass + '" id="tutorial-' + escapeHtml(tutorial.id) +
-      '" data-area="' + escapeHtml(tutorial.area) + '" data-search="' +
-      escapeHtml([tutorial.title, tutorial.summary, tutorial.area, tutorial.subsection, toolName].join(" ").toLowerCase()) + '">' +
-      '<summary class="tutorial-card-summary"><div class="tutorial-card-heading">' +
-      '<div class="tutorial-card-meta"><span>' + escapeHtml(tutorial.area) + '</span><span>' + escapeHtml(tutorial.level || "Beginner") +
+  function renderSubcategoryCard(entry) {
+    const tutorial = tutorialById(entry.tutorialId);
+    if (!tutorial) return "";
+    const searchText = [
+      entry.category, entry.subcategory, entry.toolName,
+      tutorial.title, tutorial.summary, tutorial.area
+    ].join(" ").toLowerCase();
+    return '<article class="tutorial-index-card" data-area="' + escapeHtml(entry.category) +
+      '" data-search="' + escapeHtml(searchText) + '">' +
+      '<div class="tutorial-index-card-meta"><span>' + escapeHtml(entry.category) +
+      '</span><span>' + escapeHtml(tutorial.level || "Beginner") +
       '</span><span>' + escapeHtml(tutorial.duration || "20 min") + '</span></div>' +
-      '<h3>' + escapeHtml(tutorial.title) + '</h3><p>' + escapeHtml(tutorial.summary) + '</p>' +
-      '<small class="tutorial-subcategory">' + escapeHtml(tutorial.subsection || "Practical guide") + '</small></div>' +
-      '<span class="tutorial-open-label">Open tutorial <span aria-hidden="true">＋</span></span></summary>' +
-      '<div class="tutorial-detail">' +
-      '<div class="tutorial-detail-intro"><p>' + escapeHtml(tutorial.intro || "") + '</p>' +
-      (tool ? '<div class="tutorial-associated-tool"><strong>' + escapeHtml(toolName) + '</strong><span>Catalogue interface: ' +
-        escapeHtml(Array.isArray(tool.interface) ? tool.interface.join(" · ") : "See profile") + '</span></div>' : "") +
-      '</div>' +
-      (prerequisites ? '<section class="tutorial-detail-section"><h4>Before you start</h4><ul class="tutorial-prereq-list">' + prerequisites + '</ul></section>' : "") +
-      '<section class="tutorial-detail-section"><h4>Step-by-step guide</h4><ol class="tutorial-steps">' + steps + '</ol></section>' +
-      (codes ? '<section class="tutorial-detail-section"><h4>Copyable examples</h4>' + codes + '</section>' : "") +
-      (tips ? '<section class="tutorial-detail-section tutorial-tips-section"><h4>Practical tips and common pitfalls</h4><ul>' + tips + '</ul></section>' : "") +
-      (resourceLinks ? '<section class="tutorial-detail-section tutorial-resources"><h4>Official resources and related tools</h4><div>' + resourceLinks + '</div></section>' : "") +
-      '</div></details>';
+      '<p class="tutorial-index-subcategory">' + escapeHtml(entry.subcategory) + '</p>' +
+      '<h3>' + escapeHtml(entry.toolName) + '</h3>' +
+      '<p class="tutorial-index-summary">' + escapeHtml(tutorial.summary || "") + '</p>' +
+      '<a class="tutorial-index-link" href="tutorial.html?id=' + encodeURIComponent(tutorial.id) +
+      '">Open practical guide <span aria-hidden="true">→</span></a>' +
+      '</article>';
+  }
+
+  function renderAdditionalCard(tutorial) {
+    const name = toolName(tutorial);
+    const searchText = [tutorial.title, tutorial.summary, tutorial.area, tutorial.subsection, name].join(" ").toLowerCase();
+    return '<article class="tutorial-index-card tutorial-index-card-additional" data-area="' + escapeHtml(tutorial.area || "Additional guides") +
+      '" data-search="' + escapeHtml(searchText) + '">' +
+      '<div class="tutorial-index-card-meta"><span>ADDITIONAL GUIDE</span><span>' + escapeHtml(tutorial.level || "Beginner") +
+      '</span><span>' + escapeHtml(tutorial.duration || "20 min") + '</span></div>' +
+      '<p class="tutorial-index-subcategory">' + escapeHtml(tutorial.subsection || tutorial.area || "Practical guide") + '</p>' +
+      '<h3>' + escapeHtml(name) + '</h3>' +
+      '<p class="tutorial-index-summary">' + escapeHtml(tutorial.summary || "") + '</p>' +
+      '<a class="tutorial-index-link" href="tutorial.html?id=' + encodeURIComponent(tutorial.id) +
+      '">Open practical guide <span aria-hidden="true">→</span></a>' +
+      '</article>';
   }
 
   function renderFilters() {
-    const areas = data.categories || [];
+    const areas = Array.from(new Set(taxonomy.map(function (entry) { return entry.category; })));
     filters.innerHTML = '<button type="button" class="is-active" data-area="all" aria-pressed="true">All tutorials</button>' +
       areas.map(function (area) {
-        return '<button type="button" data-area="' + escapeHtml(area) + '" aria-pressed="false">' + escapeHtml(area) + '</button>';
-      }).join("");
+        return '<button type="button" data-area="' + escapeHtml(area) + '" aria-pressed="false">' +
+          escapeHtml(area) + '</button>';
+      }).join("") +
+      '<button type="button" data-area="Additional guides" aria-pressed="false">Additional guides</button>';
   }
 
   function activeArea() {
@@ -147,74 +106,40 @@
     const query = search.value.trim().toLowerCase();
     const area = activeArea();
     let visible = 0;
-    grid.querySelectorAll(".tutorial-card").forEach(function (card) {
-      const areaMatch = area === "all" || card.getAttribute("data-area") === area;
+    grid.querySelectorAll(".tutorial-index-card").forEach(function (card) {
+      const cardArea = card.getAttribute("data-area");
+      const areaMatch = area === "all" ||
+        (area === "Additional guides" && card.classList.contains("tutorial-index-card-additional")) ||
+        cardArea === area;
       const searchMatch = !query || (card.getAttribute("data-search") || "").includes(query) ||
         (card.textContent || "").toLowerCase().includes(query);
       const show = areaMatch && searchMatch;
       card.hidden = !show;
       if (show) visible += 1;
     });
-    count.textContent = visible + " of " + (data.tutorials || []).length + " tutorials";
+    count.textContent = visible + " of " + grid.querySelectorAll(".tutorial-index-card").length + " guide entries";
     empty.hidden = visible !== 0;
   }
 
-  function openDeepLink() {
-    const id = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
-    if (!id) return;
-    const target = document.getElementById(id);
-    if (target && target.tagName.toLowerCase() === "details") {
-      target.open = true;
-      window.setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
-    }
-  }
-
-  async function copyCode(button) {
-    const code = document.getElementById(button.getAttribute("data-copy-code"));
-    if (!code) return;
-    const previous = button.textContent;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(code.textContent);
-      } else {
-        const area = document.createElement("textarea");
-        area.value = code.textContent;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        const success = document.execCommand("copy");
-        area.remove();
-        if (!success) throw new Error("Clipboard unavailable");
-      }
-      button.textContent = "Copied";
-    } catch (error) {
-      button.textContent = "Select code";
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
-    window.setTimeout(function () { button.textContent = previous; }, 1800);
-  }
-
-  async function init() {
-    if (!data || !Array.isArray(data.tutorials)) {
+  function init() {
+    if (!data || !Array.isArray(data.tutorials) || !Array.isArray(taxonomy)) {
       grid.innerHTML = '<p class="tutorial-empty">Tutorial content could not be loaded. Please refresh the page.</p>';
       return;
     }
-    try {
-      const response = await fetch("data/tools.json", { cache: "no-cache" });
-      if (response.ok) catalogue = await response.json();
-    } catch (error) {
-      catalogue = [];
+    const missing = taxonomy.filter(function (entry) { return !tutorialById(entry.tutorialId); });
+    if (missing.length) {
+      grid.innerHTML = '<p class="tutorial-empty">Some curated tutorial links are unavailable. Please check the tutorial data.</p>';
+      return;
     }
 
     renderCoreTools();
     renderFilters();
-    grid.innerHTML = data.tutorials.map(renderTutorial).join("");
+
+    const indexedIds = new Set(taxonomy.map(function (entry) { return entry.tutorialId; }));
+    const subcategoryCards = taxonomy.map(renderSubcategoryCard).join("");
+    const additional = data.tutorials.filter(function (item) { return !indexedIds.has(item.id); });
+    const additionalCards = additional.map(renderAdditionalCard).join("");
+    grid.innerHTML = subcategoryCards + additionalCards;
     applyFilters();
 
     filters.addEventListener("click", function (event) {
@@ -228,22 +153,6 @@
       applyFilters();
     });
     search.addEventListener("input", applyFilters);
-    grid.addEventListener("click", function (event) {
-      const button = event.target.closest("[data-copy-code]");
-      if (button) {
-        event.preventDefault();
-        event.stopPropagation();
-        copyCode(button);
-      }
-    });
-    grid.addEventListener("toggle", function (event) {
-      if (event.target && event.target.matches("details.tutorial-card") && event.target.open) {
-        const id = event.target.id;
-        if (id) history.replaceState(null, "", "#" + id);
-      }
-    }, true);
-    window.addEventListener("hashchange", openDeepLink);
-    openDeepLink();
   }
 
   init();

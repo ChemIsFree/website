@@ -48,7 +48,13 @@ jobs:
         working-directory: website
         run: |
           node --check js/tutorial-data.js
+          node --check js/tutorial-extra-data.js
+          node --check js/tutorial-practical.js
+          node --check js/tutorial-extra-practical.js
+          node --check js/tutorial-taxonomy.js
+          node --check js/tutorial-page.js
           node --check js/tutorials.js
+          node --check scripts/test_tutorial_library.js
           node --check js/workflow-data.js
           node --check js/workflow-engine.js
           node --check js/planner.js
@@ -59,6 +65,10 @@ jobs:
       - name: Test workflow dependencies, tutorial coverage, PDB hand-offs, featured-tool ranking and CataList priority
         working-directory: website
         run: node scripts/test_workflow_planner.js
+
+      - name: Test dedicated tutorial pages and subcategory coverage
+        working-directory: website
+        run: node scripts/test_tutorial_library.js
 
       - name: Test concise catalogue data and filter contract
         working-directory: website
