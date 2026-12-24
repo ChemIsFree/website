@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Offline tests for ChemIsFree's careers collector."""
+"""Offline tests for ChemIsFree's Lever public-postings collector."""
 import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).with_name("collect_careers.py")
 SPEC = importlib.util.spec_from_file_location("collect_careers", SCRIPT)
@@ -13,101 +14,136 @@ SPEC.loader.exec_module(collector)
 
 
 class CareersCollectorTests(unittest.TestCase):
-    def test_api_urls_use_documented_public_endpoints(self):
-        self.assertIn("/posting-api/job-board/proxima", collector.api_url({
-            "adapter": "ashby", "board": "proxima"
-        }))
-        self.assertIn("/v1/boards/example/jobs", collector.api_url({
-            "adapter": "greenhouse", "board": "example"
-        }))
-        self.assertIn("/v0/postings/example?mode=json", collector.api_url({
-            "adapter": "lever", "board": "example"
-        }))
+    def source(self):
+        return {
+            "id": "lever-test",
+            "name": "Example Therapeutics",
+            "adapter": "lever",
+            "board": "example",
+            "careers_url": "https://jobs.lever.co/example"
+        }
 
-    def test_board_names_are_url_encoded(self):
-        self.assertIn("Edison%20Scientific", collector.api_url({
-            "adapter": "ashby", "board": "Edison Scientific"
-        }))
+    def test_api_url_uses_documented_lever_public_endpoint(self):
+        url = collector.api_url(self.source())
+        self.assertIn("https://api.lever.co/v0/postings/example", url)
+        self.assertIn("mode=json", url)
+        self.assertIn("skip=0", url)
+        self.assertIn("limit=100", url)
 
-    def test_normalizes_ashby_vacancy_without_inventing_deadline(self):
+    def test_api_url_supports_lever_eu_instance(self):
+        source = self.source()
+        source["api_host"] = "api.eu.lever.co"
+        self.assertIn("https://api.eu.lever.co/v0/postings/example", collector.api_url(source))
+
+    def test_non_lever_sources_are_not_collected_without_partner_approval(self):
+        with self.assertRaises(ValueError):
+            collector.api_url({"adapter": "ashby", "board": "example"})
+        with self.assertRaises(ValueError):
+            collector.api_url({"adapter": "greenhouse", "board": "example"})
+
+    def test_paginates_until_the_last_partial_page(self):
+        source = self.source()
+        first_page = [{"id": str(index)} for index in range(100)]
+        second_page = [{"id": "last"}]
+        with patch.object(collector, "fetch_json", side_effect=[first_page, second_page]) as mocked:
+            items = collector.extract_jobs(source)
+        self.assertEqual(len(items), 101)
+        self.assertIn("skip=0", mocked.call_args_list[0].args[0])
+        self.assertIn("skip=100", mocked.call_args_list[1].args[0])
+
+    def test_unexpected_api_response_is_a_source_error(self):
+        with patch.object(collector, "fetch_json", return_value={"ok": False, "error": "Document not found"}):
+            with self.assertRaises(RuntimeError):
+                collector.extract_jobs(self.source())
+
+    def test_normalizes_lever_vacancy_and_country(self):
         record = collector.normalize_job(
-            {"id": "ashby-test", "name": "Example Biotech", "adapter": "ashby"},
+            self.source(),
             {
-                "id": "posting-1",
-                "title": "Computational Chemist",
-                "location": "London, United Kingdom",
-                "employmentType": "FullTime",
+                "id": "posting-2",
+                "text": "Principal Scientist, Medicinal Chemistry",
+                "hostedUrl": "https://jobs.lever.co/example/posting-2",
+                "applyUrl": "https://jobs.lever.co/example/posting-2/apply",
+                "createdAt": 1797760000000,
+                "country": "CH",
+                "categories": {
+                    "location": "Basel",
+                    "allLocations": ["Zurich"],
+                    "team": "Medicinal Chemistry",
+                    "department": "Discovery",
+                    "commitment": "Full-time"
+                },
                 "workplaceType": "Hybrid",
-                "publishedAt": "2026-12-20T09:00:00Z",
-                "jobUrl": "https://jobs.ashbyhq.com/example/posting-1"
+                "isRemote": True
             },
             "2026-12-24T00:00:00Z"
         )
         self.assertEqual(record["position_type"], "job")
         self.assertEqual(record["workplace_mode"], "hybrid")
-        self.assertIsNone(record["deadline"])
-        self.assertEqual(record["deadline_source"], "not_disclosed")
-        self.assertIn("Computational chemistry & cheminformatics", record["chemistry_subcategories"])
-
-    def test_normalizes_lever_vacancy(self):
-        record = collector.normalize_job(
-            {"id": "lever-test", "name": "Example Therapeutics", "adapter": "lever"},
-            {
-                "id": "posting-2",
-                "text": "Principal Scientist, Medicinal Chemistry",
-                "hostedUrl": "https://jobs.lever.co/example/posting-2",
-                "createdAt": 1797760000000,
-                "categories": {"location": "Boston, MA", "team": "Medicinal Chemistry"},
-                "workplaceType": "On-site"
-            },
-            "2026-12-24T00:00:00Z"
-        )
-        self.assertEqual(record["position_type"], "job")
-        self.assertEqual(record["workplace_mode"], "onsite")
+        self.assertEqual(record["country"], "Switzerland")
+        self.assertIn("Basel", record["location"])
+        self.assertIn("Zurich", record["location"])
         self.assertIn("Medicinal chemistry & drug design", record["chemistry_subcategories"])
         self.assertIsNotNone(record["published_at"])
+        self.assertIsNone(record["deadline"])
+        self.assertEqual(record["deadline_source"], "not_disclosed")
+
+    def test_hybrid_flag_is_not_mislabeled_as_remote(self):
+        self.assertEqual(
+            collector.infer_workplace({"isRemote": True, "workplaceType": "hybrid"}),
+            "hybrid"
+        )
+        self.assertEqual(
+            collector.infer_workplace({"isRemote": True}),
+            "remote"
+        )
+        self.assertEqual(
+            collector.infer_workplace({"workplaceType": "on-site"}),
+            "onsite"
+        )
+        self.assertEqual(collector.infer_workplace({"location": "London"}), "not_disclosed")
 
     def test_unrelated_employer_roles_are_excluded(self):
         record = collector.normalize_job(
-            {"id": "ashby-test", "name": "Example Biotech", "adapter": "ashby"},
+            self.source(),
             {
                 "id": "software-1",
-                "title": "Senior Software Engineer",
-                "location": "London",
-                "jobUrl": "https://jobs.ashbyhq.com/example/software-1"
+                "text": "Senior Software Engineer",
+                "hostedUrl": "https://jobs.lever.co/example/software-1",
+                "categories": {"location": "London", "team": "Engineering"}
             },
             "2026-12-24T00:00:00Z"
         )
         self.assertIsNone(record)
 
-    def test_greenhouse_missing_location_name_is_empty(self):
-        self.assertEqual(collector.pick_location({"location": {}}, "greenhouse"), "")
-        self.assertEqual(collector.pick_location({"location": {"name": "London"}}, "greenhouse"), "London")
-
-    def test_position_types(self):
+    def test_position_types_and_chemistry_categories(self):
         self.assertEqual(collector.infer_position_type("PhD student in organic chemistry"), "phd")
         self.assertEqual(collector.infer_position_type("Postdoctoral Research Fellow"), "postdoc")
         self.assertEqual(collector.infer_position_type("Assistant Professor of Chemistry"), "academic")
         self.assertEqual(collector.infer_position_type("Chemistry Internship"), "internship")
-
-    def test_location_and_remote_are_not_guessed(self):
-        self.assertEqual(collector.infer_workplace({"location": "London"}), "not_disclosed")
-        self.assertEqual(collector.infer_workplace({"isRemote": True}), "remote")
+        self.assertIn(
+            "Oligonucleotide & nucleic acid chemistry",
+            collector.infer_subcategories("Scientist, Oligonucleotide Engineering")
+        )
+        self.assertIn(
+            "Small-molecule drug discovery & development",
+            collector.infer_subcategories("Senior Analytical Scientist, Small Molecule")
+        )
 
     def test_first_seen_is_preserved(self):
         previous = {"first_seen_at": "2026-12-01T00:00:00Z"}
         record = collector.normalize_job(
-            {"id": "ashby-test", "name": "Example", "adapter": "ashby"},
-            {"id": "1", "title": "Chemist", "jobUrl": "https://example.org/job/1"},
+            self.source(),
+            {
+                "id": "posting-3",
+                "text": "Medicinal Chemist",
+                "hostedUrl": "https://jobs.lever.co/example/posting-3",
+                "categories": {"location": "Basel", "team": "Discovery"}
+            },
             "2026-12-24T00:00:00Z",
             previous
         )
         self.assertEqual(record["first_seen_at"], previous["first_seen_at"])
-
-    def test_two_successful_misses_required_to_withdraw(self):
-        # First successful absence is unverified; the second is withdrawn.
-        self.assertEqual("unverified" if 1 < 2 else "withdrawn", "unverified")
-        self.assertEqual("withdrawn" if 2 >= 2 else "unverified", "withdrawn")
 
 
 if __name__ == "__main__":
