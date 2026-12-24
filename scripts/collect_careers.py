@@ -73,6 +73,17 @@ FIELD_KEYWORDS: dict[str, tuple[str, ...]] = {
     "Catalysis & reaction engineering": (
         "catalysis", "catalyst", "reaction engineering"
     ),
+    "Biochemistry, structural biology & protein science": (
+        "structural biology", "protein science", "protein structure",
+        "protein engineering", "biochemistry", "cryo-em", "cryo em"
+    ),
+    "Bioinformatics & scientific data science": (
+        "bioinformatics", "computational biology", "biomedical data science",
+        "scientific data science", "biological data science"
+    ),
+    "Inorganic & organometallic chemistry": (
+        "inorganic chem", "organometallic", "coordination chemistry"
+    ),
 }
 
 
@@ -169,7 +180,9 @@ def infer_workplace(job: dict[str, Any]) -> str:
 def pick_location(job: dict[str, Any], adapter: str) -> str:
     if adapter == "greenhouse":
         location = job.get("location") or {}
-        return str(location.get("name") if isinstance(location, dict) else location or "")
+        if isinstance(location, dict):
+            return str(location.get("name") or "")
+        return str(location or "")
     if adapter == "lever":
         categories = job.get("categories") or {}
         return str(categories.get("location") or "")
@@ -214,8 +227,11 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
     context = " ".join([title, department, team, location, str(source.get("name") or "")])
     position_type = infer_position_type(context, source.get("name", ""))
     fields = infer_subcategories(context)
+    # This is a chemistry/drug-discovery board, not a mirror of every role
+    # offered by a registered employer. Omit roles that cannot be classified
+    # from their public title, team, department or location metadata.
     if not fields:
-        fields = ["Chemistry-related role (classification pending)"]
+        return None
 
     published = None
     if adapter == "lever":
