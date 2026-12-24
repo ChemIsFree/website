@@ -52,7 +52,7 @@ for (const feature of [
   "workflow-download-markdown", "workflow-download-json", "workflow-save-device",
   "workflow-load-device", "workflow-copy-share"
 ]) {
-  assert.ok(plannerHtml.includes(feature), "Missing workflow control: " + feature);
+  assert.ok(plannerJs.includes(feature), "Missing workflow control renderer: " + feature);
 }
 assert.match(plannerJs, /chemisfree\.savedWorkflow\.v1/);
 assert.match(plannerJs, /buildWorkflowShareUrl/);
