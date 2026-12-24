@@ -165,7 +165,7 @@ def infer_subcategories(text: str) -> list[str]:
 
 
 SEARCH_SKILL_TERMS = (
-    "RDKit", "Python", "R", "QSAR", "QSPR", "molecular docking",
+    "RDKit", "Python", "QSAR", "QSPR", "molecular docking",
     "virtual screening", "molecular dynamics", "free-energy perturbation",
     "FEP", "CADD", "cheminformatics", "molecular modelling",
     "molecular modeling", "structure-based drug design", "ligand-based drug design",
@@ -192,7 +192,7 @@ def description_for_classification(job: dict[str, Any]) -> str:
             list_text.extend([str(item.get("text") or ""), str(item.get("content") or "")])
     raw = " ".join(str(value) for value in fields + list_text if value)
     raw = re.sub(r"<[^>]*>", " ", raw)
-    return re.sub(r"\\s+", " ", html.unescape(raw)).strip()
+    return re.sub(r"\s+", " ", html.unescape(raw)).strip()
 
 
 def extract_skill_terms(text: str) -> list[str]:
