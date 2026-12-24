@@ -925,17 +925,25 @@ async function installMockRoutes(page) {
         assert.ok(careersResponse && careersResponse.ok(), "The Careers page should load.");
         await page.locator("#careers-keyword").fill("computational chemist");
         await page.locator("#careers-role").selectOption("job");
+        await page.locator("#careers-field").selectOption("computational chemistry cheminformatics molecular modelling");
         await page.locator("#careers-location").fill("Europe");
         await page.locator("#careers-search-form button[type='submit']").click();
         const linkedinCard = page.locator(".careers-external-card").filter({ hasText: "LinkedIn Jobs" });
         const linkedinUrl = new URL(await linkedinCard.getAttribute("href"));
-        assert.match(linkedinUrl.searchParams.get("keywords") || "", /computational chemist/i,
+        const linkedInKeywords = linkedinUrl.searchParams.get("keywords") || "";
+        assert.match(linkedInKeywords, /computational chemist/i,
             "LinkedIn search must carry the ChemIsFree keywords.");
+        assert.match(linkedInKeywords, /computational chemistry/i,
+            "LinkedIn search must carry the selected chemistry area.");
+        assert.match(linkedInKeywords, /chemist scientist industry research role/i,
+            "LinkedIn search must carry the selected position type.");
         assert.equal(linkedinUrl.searchParams.get("location"), "Europe",
             "LinkedIn search must carry the ChemIsFree location.");
         const efmcCard = page.locator(".careers-external-card").filter({ hasText: "EFMC Job Portal" });
         const efmcUrl = await efmcCard.getAttribute("href");
         assert.match(decodeURIComponent(efmcUrl), /computational chemist/i);
+        assert.match(decodeURIComponent(efmcUrl), /computational chemistry/i,
+            "External specialist-platform searches must reuse the selected chemistry area.");
         assert.match(decodeURIComponent(efmcUrl), /Europe/i,
             "External specialist-platform searches must reuse the user's search terms and location.");
         assert.ok(await page.locator(".careers-results").isVisible(),
