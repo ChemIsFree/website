@@ -58,7 +58,8 @@ Only use Lever's public published postings in the current allow-list. Keep origi
 | jobs.ac.uk | Query-specific external search link; verify any advertised RSS before use | No current third-party vacancy feed with clear republication permission was verified. |
 | Academic Positions | Query-specific external search link; request permission | No approved external vacancy feed was verified. |
 | EuroPharmaJobs | Query-specific external search link; request permission | Its public search page is useful for European pharma vacancies, but no public API/feed or republication permission was verified. |
-| ACS Career Navigator / C&EN Jobs | Query-specific external search link | A chemistry career resource; no third-party vacancy feed or republication permission was verified. |
+| ACS Chemistry Jobs | Query-specific external search link | A dedicated ACS chemistry jobs board with a separate job-search site; no third-party vacancy feed or republication permission was verified. |
+| EuroScienceJobs | Query-specific external search link | A European science jobs board with Chemistry, PhD, Postdoc, location and workplace filters; no public third-party vacancy feed or republication permission was verified. |
 | Chemistry World Careers | Query-specific external search link | Chemistry World publishes RSS feeds for its editorial content, including a Careers feed. The feed was not verified as an individual vacancy feed, and RSS availability alone does not grant republication rights. |
 | PhDScanner / PostdocScanner | Query-specific external search link | Useful discovery benchmarks; no public API or republication permission was verified. |
 | Organic Chemistry Portal Jobs | Query-specific external search link | A specialist discovery route; no public vacancy feed or republication permission was verified. |
@@ -75,6 +76,8 @@ Useful source references:
 - Chemistry World RSS directory: https://www.chemistryworld.com/rss
 - Nature Careers search guidance: https://support.nature.com/en/support/solutions/articles/6000210956-search-for-vacancies-on-the-nature-careers-website
 - EuroPharmaJobs: https://www.europharmajobs.com/
+- ACS Chemistry Jobs: https://chemistryjobs.acs.org/
+- EuroScienceJobs search: https://www.eurosciencejobs.com/job_search/
 
 **Permission status is intentionally conservative.** A source stays link-only unless its own documentation or a written agreement supports automated access and the intended display/reuse. A search link may still take users to the platform's public search experience or a domain-restricted search for matching indexed pages.
 
@@ -111,7 +114,7 @@ Useful source references:
 - Oligonucleotide and nucleic-acid chemistry
 - Quality, regulatory affairs and CMC
 
-A vacancy may map to multiple subcategories. Preserve the employer's original title, department and team alongside ChemIsFree's classification. Initial classification is keyword-based and should be treated as a discovery aid, not a scientific judgement; source metadata and original title remain visible.
+A vacancy may map to multiple subcategories. Preserve the employer's original title, department and team alongside ChemIsFree's classification. Initial classification is keyword-based and should be treated as a discovery aid, not a scientific judgement; source metadata and original title remain visible. Lever's public description text is read locally to classify relevant scientific skills and is not included in the exported dataset or republished by ChemIsFree.
 
 ## Normalised vacancy schema
 
@@ -165,7 +168,7 @@ The deadline colour is computed in the browser; it is not stored as permanent so
 
 When a user searches, the same keyword, position type, chemistry area and location are passed to:
 - a native LinkedIn Jobs search URL; and
-- domain-restricted searches for EURAXESS, EFMC, FindAPhD, Nature Careers, Science Careers, jobs.ac.uk, Academic Positions, EuroPharmaJobs, ACS Career Navigator, Chemistry World, PhDScanner, PostdocScanner, Organic Chemistry Portal, Ashby-hosted employer boards and Greenhouse-hosted employer boards.
+- domain-restricted searches for EURAXESS, EFMC, FindAPhD, Nature Careers, Science Careers, jobs.ac.uk, Academic Positions, EuroPharmaJobs, ACS Chemistry Jobs, EuroScienceJobs, Chemistry World, PhDScanner, PostdocScanner, Organic Chemistry Portal, Ashby-hosted employer boards and Greenhouse-hosted employer boards.
 - a supplementary domain-restricted Lever search, so users can discover Lever-hosted employers beyond the nine currently registered boards.
 
 This is a discovery fallback using **Google domain-restricted searches**; it is not an assertion that the external platform supports a direct query API. If a provider documents a stable native query URL in future, its link builder can be updated independently.
