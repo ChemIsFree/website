@@ -131,10 +131,11 @@
     }).join("");
 
     const profile = document.getElementById("guide-tool-links");
-    profile.innerHTML = '<p class="guide-sidebar-label">RELATED TOOL</p>' +
-      '<a class="guide-profile-link" href="tool.html?id=' + encodeURIComponent(tutorial.toolId || "") + '">' +
-      escapeHtml(toolName) + '<span aria-hidden="true">↗</span></a>' +
-      '<a class="guide-back-link" href="tutorials.html">← All tutorials</a>';
+    profile.innerHTML = (tutorial.toolId
+      ? '<p class="guide-sidebar-label">RELATED TOOL</p>' +
+        '<a class="guide-profile-link" href="tool.html?id=' + encodeURIComponent(tutorial.toolId) + '">' +
+        escapeHtml(toolName) + '<span aria-hidden="true">↗</span></a>'
+      : "") + '<a class="guide-back-link" href="tutorials.html">← All tutorials</a>';
 
     if (previous) {
       const previousLink = document.getElementById("guide-prev");
