@@ -144,21 +144,60 @@
     ].filter(Boolean).join(" ").toLowerCase();
   }
 
+  function locationMatches(job, requestedLocation) {
+    const query = requestedLocation.toLowerCase().trim();
+    if (!query) return true;
+    const value = [job.location, job.country, job.location_label]
+      .filter(Boolean).join(" ").toLowerCase();
+    if (value.includes(query)) return true;
+    const continent = CONTINENT_COUNTRIES[query];
+    if (continent) return continent.some(country => value.includes(country));
+    const aliases = LOCATION_ALIASES[query] || [];
+    if (aliases.length) return aliases.some(alias => value.includes(alias));
+    for (const values of Object.values(LOCATION_ALIASES)) {
+      if (values.includes(query) && values.some(alias => value.includes(alias))) return true;
+    }
+    return false;
+  }
+
+  function keywordMatches(job, keyword) {
+    const query = keyword.toLowerCase().trim();
+    if (!query) return true;
+    const text = jobSearchText(job);
+    if (text.includes(query)) return true;
+    const aliases = {
+      chemist: ["chemistry", "chemical", "cheminformatics", "chemist"],
+      chemistry: ["chemist", "chemical", "cheminformatics", "chemistry"],
+      modelling: ["modeling", "modelling"],
+      modeling: ["modelling", "modeling"],
+      medchem: ["medicinal chemistry", "medicinal chemist", "medchem"],
+      postdoc: ["postdoctoral", "post-doctoral", "post doc", "postdoc"],
+      phd: ["doctoral", "doctorate", "phd"]
+    };
+    return query.split(/\\s+/).filter(Boolean).every(token => {
+      if (text.includes(token)) return true;
+      return (aliases[token] || []).some(variant => text.includes(variant));
+    });
+  }
+
   function filterJobs(criteria) {
     const keyword = criteria.keyword.toLowerCase();
-    const location = criteria.location.toLowerCase();
     const field = criteria.field.toLowerCase();
     return allJobs.filter(job => {
       if (job.status && !["open", "unverified"].includes(String(job.status).toLowerCase())) return false;
+      if (job.deadline) {
+        const deadline = new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(job.deadline) ? job.deadline + "T23:59:59" : job.deadline);
+        if (!Number.isNaN(deadline.getTime()) && deadline.getTime() < Date.now()) return false;
+      }
       if (!roleMatches(job, criteria.role)) return false;
       if (criteria.workplace !== "all" && String(job.workplace_mode || "").toLowerCase() !== criteria.workplace) return false;
       const text = jobSearchText(job);
-      if (keyword && !text.includes(keyword)) return false;
+      if (!keywordMatches(job, keyword)) return false;
       if (field && !text.includes(field)) {
-        const requestedTerms = field.split(/\s+/).filter(Boolean);
+        const requestedTerms = field.split(/\\s+/).filter(Boolean);
         if (!requestedTerms.some(term => text.includes(term))) return false;
       }
-      if (location && ![job.location, job.country, job.location_label].filter(Boolean).join(" ").toLowerCase().includes(location)) return false;
+      if (!locationMatches(job, criteria.location)) return false;
       return true;
     }).sort((a, b) => {
       const ad = Date.parse(a.published_at || a.first_seen_at || 0) || 0;
