@@ -187,6 +187,13 @@
       {actions:["Choose distribution-learning or goal-directed benchmark.","Read scoring definitions and keep them unchanged."],expected:"Benchmark type fits the generator."},
       {actions:["Implement the generator interface and test a small SMILES batch.","Run official assessment and save scores, seed and data version."],expected:"A reproducible benchmark report is generated."}
     ]
+    "atlascbs": [
+      {actions:["Open the AtlasCBS project page and follow its current application link.","Open Map viewer; read the Help tab if the interface asks you to choose between JavaScript/HTML and legacy Java applet modes."],expected:"The map viewer is open and its supported features are clear."},
+      {actions:["Choose ChEMBL, BindingDB or PDBbind as the source, then select one target and one affinity endpoint.","For your first map, avoid mixing Ki, Kd and IC50 records."],expected:"A target-specific compound/activity dataset is loaded."},
+      {actions:["For a private set, prepare a semicolon-separated CSV with name, SMILES, type and affinity columns.","Use Ki/Kd/IC50 labels and numeric affinity values in nM; check each SMILES before upload."],expected:"The user dataset is accepted and structures/affinities are associated with the right rows."},
+      {actions:["Open Space Coordinates and select complementary X/Y variables, such as NSEI (X) and nBEI (Y).","Generate the map and read the axis labels before interpreting clusters."],expected:"A ligand-efficiency plane is displayed with selected variables."},
+      {actions:["Click a point and inspect compound name, SMILES, LEI values and structure.","Use range filters or Slope to select related compounds; compare sources and save the session when the viewer supports it."],expected:"A subset is selected and can be exported/reopened or examined in a follow-up workflow."}
+    ],
   };
   if (!root.CHEMISFREE_TUTORIAL_PRACTICAL) throw new Error("tutorial-practical.js must load before tutorial-extra-practical.js");
   Object.keys(extra).forEach(function (id) {
