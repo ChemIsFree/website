@@ -69,7 +69,7 @@
     { name: "Organic Chemistry Portal", domain: "organic-chemistry.org/jobs", description: "Organic and synthetic chemistry job listings.", roles: ["phd", "postdoc", "job", "academic"], kind: "site" },
     { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" },
     { name: "Ashby-hosted employer boards", domain: "jobs.ashbyhq.com", description: "Discover other employer vacancies hosted by Ashby; direct aggregation through its public Job Postings API is not supported.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
-    { name: "Greenhouse-hosted employer boards", domain: "boards.greenhouse.io OR job-boards.greenhouse.io", description: "Search company career pages hosted by Greenhouse; third-party aggregation requires permission.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
+    { name: "Greenhouse-hosted employer boards", domain: "greenhouse.io", description: "Search company career pages hosted by Greenhouse; third-party aggregation requires permission.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
     { name: "Lever-hosted employer boards", domain: "jobs.lever.co", description: "Search other employer career pages hosted by Lever beyond the feeds currently registered with ChemIsFree.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" }
   ];
 
