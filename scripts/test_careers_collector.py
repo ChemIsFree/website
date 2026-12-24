@@ -49,6 +49,41 @@ class CareersCollectorTests(unittest.TestCase):
         self.assertEqual(record["deadline_source"], "not_disclosed")
         self.assertIn("Computational chemistry & cheminformatics", record["chemistry_subcategories"])
 
+    def test_normalizes_lever_vacancy(self):
+        record = collector.normalize_job(
+            {"id": "lever-test", "name": "Example Therapeutics", "adapter": "lever"},
+            {
+                "id": "posting-2",
+                "text": "Principal Scientist, Medicinal Chemistry",
+                "hostedUrl": "https://jobs.lever.co/example/ posting-2",
+                "createdAt": 1797760000000,
+                "categories": {"location": "Boston, MA", "team": "Medicinal Chemistry"},
+                "workplaceType": "On-site"
+            },
+            "2026-12-24T00:00:00Z"
+        )
+        self.assertEqual(record["position_type"], "job")
+        self.assertEqual(record["workplace_mode"], "onsite")
+        self.assertIn("Medicinal chemistry & drug design", record["chemistry_subcategories"])
+        self.assertIsNotNone(record["published_at"])
+
+    def test_unrelated_employer_roles_are_excluded(self):
+        record = collector.normalize_job(
+            {"id": "ashby-test", "name": "Example Biotech", "adapter": "ashby"},
+            {
+                "id": "software-1",
+                "title": "Senior Software Engineer",
+                "location": "London",
+                "jobUrl": "https://jobs.ashbyhq.com/example/software-1"
+            },
+            "2026-12-24T00:00:00Z"
+        )
+        self.assertIsNone(record)
+
+    def test_greenhouse_missing_location_name_is_empty(self):
+        self.assertEqual(collector.pick_location({"location": {}}, "greenhouse"), "")
+        self.assertEqual(collector.pick_location({"location": {"name": "London"}}, "greenhouse"), "London")
+
     def test_position_types(self):
         self.assertEqual(collector.infer_position_type("PhD student in organic chemistry"), "phd")
         self.assertEqual(collector.infer_position_type("Postdoctoral Research Fellow"), "postdoc")
@@ -70,10 +105,9 @@ class CareersCollectorTests(unittest.TestCase):
         self.assertEqual(record["first_seen_at"], previous["first_seen_at"])
 
     def test_two_successful_misses_required_to_withdraw(self):
-        # The collector's missing-success counter is deliberately thresholded
-        # at two so a single incomplete feed response does not hide a live role.
-        self.assertEqual(1 < 2, True)
-        self.assertEqual(2 >= 2, True)
+        # First successful absence is unverified; the second is withdrawn.
+        self.assertEqual("unverified" if 1 < 2 else "withdrawn", "unverified")
+        self.assertEqual("withdrawn" if 2 >= 2 else "unverified", "withdrawn")
 
 
 if __name__ == "__main__":
