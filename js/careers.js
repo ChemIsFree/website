@@ -99,6 +99,14 @@
     if (criteria.keyword) parts.push(criteria.keyword);
     if (criteria.field) parts.push(criteria.field);
     if (criteria.role !== "all" && ROLE_TERMS[criteria.role]) parts.push(ROLE_TERMS[criteria.role]);
+    if (criteria.workplace !== "all") {
+      const workplaceTerms = {
+        remote: "remote",
+        hybrid: "hybrid",
+        onsite: '"on-site" onsite "on site"'
+      };
+      if (workplaceTerms[criteria.workplace]) parts.push(workplaceTerms[criteria.workplace]);
+    }
     return parts.join(" ").trim() || "chemistry jobs PhD postdoc";
   }
 
