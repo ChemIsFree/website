@@ -28,14 +28,14 @@ async function loadTool() {
             return;
         }
 
-        renderTool(tool);
+        renderTool(tool, tools);
     } catch (error) {
         console.error("Could not load tool:", error);
         showError("Catalogue unavailable.", "The tool information could not be loaded. Please try again later.");
     }
 }
 
-function renderTool(tool) {
+function renderTool(tool, allTools) {
     document.title = String(tool.name || "Tool") + " — ChemIsFree";
 
     const hero = document.getElementById("tool-hero-content");
@@ -76,6 +76,8 @@ function renderTool(tool) {
                 ? '<div class="tool-detail-link-citation-row ' + panelClass + '">' + topPanels.join("") + '</div>'
                 : '') +
             createInformationAvailabilitySection(tool) +
+            createTutorialSection(tool) +
+            createRelatedToolsSection(tool, allTools) +
             createNotesSection(tool) +
         '</div>';
 }
@@ -111,7 +113,12 @@ function createInformationAvailabilitySection(tool) {
         ["Developer", (Array.isArray(tool.developers) ? tool.developers : []).join(", ") || "Not specified"],
         ["Platforms", (Array.isArray(tool.platforms) ? tool.platforms : []).map(formatLabel).join(", ") || "Not specified"],
         ["Interfaces", getInterfaceLabels(tool).join(" + ") || "Not specified"],
-        ["Languages", (Array.isArray(tool.languages) ? tool.languages : []).join(", ") || "Not specified"]
+        ["Languages", (Array.isArray(tool.languages) ? tool.languages : []).join(", ") || "Not specified"],
+        ["Installation", (Array.isArray(tool.installation) ? tool.installation : []).map(formatLabel).join(", ") || "Not specified"],
+        ["GPU requirement", formatLabel(tool.gpu || "unknown")],
+        ["Maintenance status", formatLabel(tool.status || "unknown")],
+        ["ChemIsFree verification", formatLabel((tool.verification && tool.verification.status) || "unverified")],
+        ["Last checked", (tool.verification && tool.verification.last_checked) || "Not recorded"]
     ];
 
     return '<section class="tool-info-card tool-info-availability">' +
@@ -141,6 +148,59 @@ function createLinksSection(tool) {
                     escapeHtml(link.label) + '<span>↗</span></a>'
             ).join("") +
         '</div>' +
+    '</section>';
+}
+
+function createTutorialSection(tool) {
+    const tutorialSets = [
+        window.CHEMISFREE_TUTORIAL_DATA,
+        window.CHEMISFREE_EXTRA_TUTORIAL_DATA
+    ].filter(Boolean);
+    const tutorials = tutorialSets.flatMap(set => Array.isArray(set.tutorials) ? set.tutorials : []);
+    const match = tutorials.find(item => item.toolId === tool.id);
+    if (!match) {
+        return '<section class="tool-section tool-detail-practical-panel">' +
+            '<div class="tool-section-label">04 / PRACTICAL GUIDANCE</div><h2>Learn to use this resource</h2>' +
+            '<p>A dedicated ChemIsFree tutorial is not yet available for this entry. Consult the official documentation and check the tutorial library for related workflows.</p>' +
+            '<a class="external-link" href="tutorials.html">Browse tutorials <span>↗</span></a>' +
+        '</section>';
+    }
+    return '<section class="tool-section tool-detail-practical-panel">' +
+        '<div class="tool-section-label">04 / PRACTICAL GUIDANCE</div><h2>Learn to use this resource</h2>' +
+        '<p>' + escapeHtml(match.summary || "Follow the practical ChemIsFree guide for this tool.") + '</p>' +
+        '<a class="external-link" href="tutorial.html?id=' + encodeURIComponent(match.id) + '">Open step-by-step tutorial <span>↗</span></a>' +
+    '</section>';
+}
+
+function createRelatedToolsSection(tool, allTools) {
+    const domains = new Set(getToolDomains(tool));
+    const tasks = new Set(getToolTasks(tool));
+    const related = (Array.isArray(allTools) ? allTools : [])
+        .filter(item => item && item.id !== tool.id)
+        .map(item => {
+            const sharedTasks = getToolTasks(item).filter(task => tasks.has(task)).length;
+            const sharedDomains = getToolDomains(item).filter(domain => domains.has(domain)).length;
+            return { item, score: sharedTasks * 3 + sharedDomains };
+        })
+        .filter(entry => entry.score > 0)
+        .sort((a, b) => b.score - a.score || String(a.item.name || "").localeCompare(String(b.item.name || "")))
+        .slice(0, 4)
+        .map(entry => entry.item);
+    if (!related.length) return "";
+    const compareIds = [tool.id, ...related.slice(0, 3).map(item => item.id)].join(",");
+    return '<section class="tool-section tool-detail-related-panel">' +
+        '<div class="tool-section-label">05 / DISCOVER ALTERNATIVES</div><h2>Related tools</h2>' +
+        '<p>These resources share one or more catalogue tasks or research areas. Compare their interfaces, requirements and availability before choosing.</p>' +
+        '<div class="tool-related-grid">' +
+        related.map(item =>
+            '<a class="tool-related-card" href="tool.html?id=' + encodeURIComponent(item.id) + '">' +
+                '<strong>' + escapeHtml(item.name || "Unnamed resource") + '</strong>' +
+                '<span>' + escapeHtml(getToolTasks(item).filter(task => tasks.has(task)).slice(0, 2).map(getTaskName).join(" · ") || getToolDomains(item).filter(domain => domains.has(domain)).map(getDomainName).join(" · ")) + '</span>' +
+                '<i>Open profile ↗</i>' +
+            '</a>'
+        ).join("") +
+        '</div>' +
+        '<a class="external-link" href="compare.html?ids=' + encodeURIComponent(compareIds) + '">Compare this tool with related options <span>↗</span></a>' +
     '</section>';
 }
 
