@@ -75,6 +75,8 @@ assert.match(careers, /0-3 days remaining/);
 assert.match(careers, /chemistry-first taxonomy/i);
 assert.match(careers, /LinkedIn Jobs search URL/i);
 assert.match(careers, /Google domain-restricted searches/i);
+assert.match(careers, /does not support tools that aggregate postings/i);
+assert.match(careers, /may be scraped by third parties/i);
 
 assert.match(careersPage, /careers-search-form/);
 assert.match(careersPage, /careers-external-searches/);
@@ -89,20 +91,20 @@ assert.match(careersJs, /safeHttpUrl/);
 assert.match(careersJs, /source_checked_at/);
 assert.match(careersCss, /careers-external-grid/);
 
-for (const source of ["EURAXESS", "EFMC Job Portal", "FindAPhD", "Nature Careers", "Science Careers", "jobs.ac.uk", "Academic Positions", "EuroPharmaJobs", "ACS Career Navigator", "Chemistry World Jobs", "PhDScanner", "PostdocScanner", "Organic Chemistry Portal", "LinkedIn Jobs"]) {
+for (const source of ["EURAXESS", "EFMC Job Portal", "FindAPhD", "Nature Careers", "Science Careers", "jobs.ac.uk", "Academic Positions", "EuroPharmaJobs", "ACS Career Navigator", "Chemistry World Jobs", "PhDScanner", "PostdocScanner", "Organic Chemistry Portal", "LinkedIn Jobs", "Ashby-hosted employer boards", "Greenhouse-hosted employer boards", "Lever-hosted employer boards"]) {
   assert.ok(careersJs.includes(source), "Missing external search source: " + source);
 }
 
 assert.ok(careersSources.public_api_sources.length >= 5,
   "The initial employer registry should contain multiple verified public job-board feeds.");
-assert.ok(careersSources.public_api_sources.every(source => ["ashby", "lever"].includes(source.adapter) && source.evidence_url),
-  "Every enabled employer source needs a verified public ATS vacancy page as evidence.");
-assert.ok(careersSources.public_api_sources.some(source => source.adapter === "lever"),
-  "Lever employer boards should be included when verified public listings are available.");
-assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
-assert.match(careersCollector, /api\.ashbyhq\.com\/posting-api\/job-board/);
-assert.match(careersCollector, /boards-api\.greenhouse\.io/);
+assert.ok(careersSources.public_api_sources.every(source => source.adapter === "lever" && source.evidence_url),
+  "The active collector must use Lever's explicitly third-party-accessible published postings API.");
+assert.equal(careersSources.public_api_sources.length, 9,
+  "The initial active registry should contain the nine employer Lever boards that were verified.");
+assert.match(careersCollector, /Only Lever public postings are enabled/);
 assert.match(careersCollector, /api\.lever\.co\/v0\/postings/);
+assert.match(careersCollector, /pagination exceeded/);
+assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
 assert.match(careersCollector, /if not fields:/, "Unclassifiable roles from employer boards must not flood the chemistry job board.");
 assert.match(careersCollector, /successes == 0/, "A complete source outage must preserve the last successful data file.");
 assert.match(careersTests, /test_normalizes_ashby_vacancy_without_inventing_deadline/);
