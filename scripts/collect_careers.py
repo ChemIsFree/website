@@ -84,6 +84,13 @@ FIELD_KEYWORDS: dict[str, tuple[str, ...]] = {
     "Inorganic & organometallic chemistry": (
         "inorganic chem", "organometallic", "coordination chemistry"
     ),
+    "Small-molecule drug discovery & development": (
+        "small molecule", "small-molecule", "drug substance", "drug product"
+    ),
+    "Oligonucleotide & nucleic acid chemistry": (
+        "oligonucleotide", "nucleic acid chemistry", "sirna", "antisense",
+        "nucleic acid therapeutics", "oligonucleotide engineering"
+    ),
 }
 
 
