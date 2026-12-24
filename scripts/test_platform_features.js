@@ -87,6 +87,8 @@ assert.match(careersPage, /careers-results/);
 assert.match(careersPage, /Last collection/i);
 assert.match(careersJs, /linkedin\.com\/jobs\/search/);
 assert.match(careersJs, /google\.com\/search\?q=/);
+assert.match(careersJs, /chemistryjobs\.acs\.org/);
+assert.match(careersJs, /eurosciencejobs\.com\/job_search/);
 assert.match(careersJs, /CONTINENT_COUNTRIES/);
 assert.match(careersJs, /locationMatches/);
 assert.match(careersJs, /keywordMatches/);
@@ -94,7 +96,7 @@ assert.match(careersJs, /safeHttpUrl/);
 assert.match(careersJs, /source_checked_at/);
 assert.match(careersCss, /careers-external-grid/);
 
-for (const source of ["EURAXESS", "EFMC Job Portal", "FindAPhD", "Nature Careers", "Science Careers", "jobs.ac.uk", "Academic Positions", "EuroPharmaJobs", "ACS Career Navigator", "Chemistry World Jobs", "PhDScanner", "PostdocScanner", "Organic Chemistry Portal", "LinkedIn Jobs", "Ashby-hosted employer boards", "Greenhouse-hosted employer boards", "Lever-hosted employer boards"]) {
+for (const source of ["EURAXESS", "EFMC Job Portal", "FindAPhD", "Nature Careers", "Science Careers", "jobs.ac.uk", "Academic Positions", "EuroPharmaJobs", "ACS Chemistry Jobs", "EuroScienceJobs", "Chemistry World Jobs", "PhDScanner", "PostdocScanner", "Organic Chemistry Portal", "LinkedIn Jobs", "Ashby-hosted employer boards", "Greenhouse-hosted employer boards", "Lever-hosted employer boards"]) {
   assert.ok(careersJs.includes(source), "Missing external search source: " + source);
 }
 
@@ -107,6 +109,9 @@ assert.equal(careersSources.public_api_sources.length, 9,
 assert.match(careersCollector, /Only Lever public postings are enabled/);
 assert.match(careersCollector, /api\.lever\.co\/v0\/postings/);
 assert.match(careersCollector, /pagination exceeded/);
+assert.match(careersCollector, /description_for_classification/);
+assert.match(careersCollector, /descriptionPlain/);
+assert.match(careersCollector, /extract_skill_terms/);
 assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
 assert.match(careersCollector, /if not fields:/, "Unclassifiable roles from employer boards must not flood the chemistry job board.");
 assert.match(careersCollector, /successes == 0/, "A complete source outage must preserve the last successful data file.");
