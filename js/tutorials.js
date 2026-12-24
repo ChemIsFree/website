@@ -27,8 +27,18 @@
 
   function renderCoreTools() {
     const ids = data.coreToolIds || [];
+    const coreTutorialIds = {
+      "pymol-open-source": "pymol",
+      "datawarrior": "datawarrior",
+      "catalist": "catalist",
+      "rcsb-pdb": "rcsb-pdb",
+      "open-babel": "openbabel",
+      "knime": "knime"
+    };
     coreRoot.innerHTML = ids.map(function (id) {
-      const tutorial = (data.tutorials || []).find(function (item) { return item.toolId === id; });
+      const tutorial = (data.tutorials || []).find(function (item) {
+        return item.id === coreTutorialIds[id];
+      }) || (data.tutorials || []).find(function (item) { return item.toolId === id; });
       if (!tutorial) return "";
       const name = toolName(tutorial);
       return '<article class="tutorial-core-card">' +
