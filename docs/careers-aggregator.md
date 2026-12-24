@@ -138,7 +138,7 @@ Do not infer a deadline from the publication date, a typical hiring period or an
 4. Deduplicate exact canonical application URLs; keep source provenance where records converge.
 5. On one successful feed response that no longer includes a previously indexed role, mark it unverified. Only mark it withdrawn after a second successful consecutive miss. A failed request never closes jobs.
 6. If all registered sources fail, exit without overwriting the last successful data file.
-7. Commit the updated `data/careers.json`. The existing site deployment workflow republishes this static data on its next scheduled build.
+7. Commit the updated `data/careers.json`. A `workflow_run` trigger starts the Pages deployment after the collector finishes; the existing hourly deployment schedule remains a fallback.
 8. The page shows the last collection date, successful/total feed count and per-listing source-check date.
 
 ## Deadline presentation
