@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Employer job boards exposed through Lever's documented public Postings API. Lever states that publicly viewable published postings may be scraped by third parties. The collector stores concise vacancy metadata and links to the original listing; it does not copy full job descriptions.",
+  "description": "Employer job boards exposed through Lever's documented public Postings API. Lever says published listings may be scraped by third parties. The collector stores concise vacancy metadata and original URLs, not full job descriptions.",
   "public_api_sources": [
     {
       "id": "lever-tahoe-therapeutics",
@@ -81,6 +81,60 @@
       "board": "genbio",
       "careers_url": "https://jobs.lever.co/genbio",
       "evidence_url": "https://jobs.lever.co/genbio/e52b49d7-5809-431e-ad13-b5aae4eee961",
+      "enabled": true
+    },
+    {
+      "id": "lever-atrium-therapeutics",
+      "name": "Atrium Therapeutics",
+      "adapter": "lever",
+      "board": "atrium-therapeutics",
+      "careers_url": "https://jobs.lever.co/atrium-therapeutics",
+      "evidence_url": "https://jobs.lever.co/atrium-therapeutics/f01db278-6cc3-4724-9f3e-277dd929f965",
+      "enabled": true
+    },
+    {
+      "id": "lever-lexeo-therapeutics",
+      "name": "Lexeo Therapeutics",
+      "adapter": "lever",
+      "board": "lexeotx",
+      "careers_url": "https://jobs.lever.co/lexeotx",
+      "evidence_url": "https://jobs.lever.co/lexeotx/ac1993d3-3b8f-448a-b249-3654acb350a0",
+      "enabled": true
+    },
+    {
+      "id": "lever-celerion",
+      "name": "Celerion",
+      "adapter": "lever",
+      "board": "celerion",
+      "careers_url": "https://jobs.lever.co/celerion",
+      "evidence_url": "https://jobs.lever.co/celerion/f0a7ce90-4a6b-402b-af61-8887adeaa5be",
+      "enabled": true
+    },
+    {
+      "id": "lever-kcas-bio",
+      "name": "KCAS Bio",
+      "adapter": "lever",
+      "board": "kcasbio",
+      "careers_url": "https://jobs.lever.co/kcasbio",
+      "evidence_url": "https://jobs.lever.co/kcasbio/0cbd3b8a-9cf8-44dd-a6de-4e449a899f67",
+      "enabled": true
+    },
+    {
+      "id": "lever-prolific-machines",
+      "name": "Prolific Machines",
+      "adapter": "lever",
+      "board": "prolific-machines",
+      "careers_url": "https://jobs.lever.co/prolific-machines",
+      "evidence_url": "https://jobs.lever.co/prolific-machines/9f6d0be2-003b-4700-bf01-05a4e2abfb41",
+      "enabled": true
+    },
+    {
+      "id": "lever-charm-industrial",
+      "name": "Charm Industrial",
+      "adapter": "lever",
+      "board": "charmindustrial",
+      "careers_url": "https://jobs.lever.co/charmindustrial",
+      "evidence_url": "https://jobs.lever.co/charmindustrial/e9366d6f-63fc-4c6d-b00d-9e1d83cffe34",
       "enabled": true
     }
   ]
