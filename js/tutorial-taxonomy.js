@@ -51,7 +51,7 @@
     {category:"Visualization",subcategory:"Chemical data and assay visualisation",toolName:"DataWarrior",tutorialId:"datawarrior"},
     {category:"Visualization",subcategory:"Molecular visualisation libraries",toolName:"3Dmol.js",tutorialId:"3dmoljs"},
     {category:"Visualization",subcategory:"NMR data and processing libraries",toolName:"Makeshift",tutorialId:"makeshift"},
-    {category:"Visualization",subcategory:"Biological and screening data visualisation resources",toolName:"AtlasCBS",tutorialId:"atlascbs"},
+    {category:"Visualization",subcategory:"Biological and screening data visualisation resources",toolName:"ESMFold (ESM Atlas)",tutorialId:"esm-atlas"},
     {category:"Visualization",subcategory:"Trajectory and structure analysis libraries",toolName:"MDAnalysis",tutorialId:"mdanalysis"},
     {category:"Visualization",subcategory:"Structural reference resources",toolName:"PDBsum",tutorialId:"pdbsum"},
     {category:"Visualization",subcategory:"Protein structure search and comparison",toolName:"Foldseek",tutorialId:"foldseek"},
