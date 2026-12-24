@@ -119,4 +119,37 @@ assert.match(careersCollector, /successes == 0/, "A complete source outage must 
 assert.match(careersTests, /test_normalizes_lever_vacancy/);
 assert.match(careersTests, /test_paginates_until_the_last_partial_page/);
 
-console.log("Platform features valid: About/curation, tool metadata, tutorials, playbooks, comparisons, workflow export/share, and query-aware careers discovery.");
+
+const expectedNavigation = [
+  ["tools.html", "Explore"],
+  ["planner.html", "Workflow Builder"],
+  ["tutorials.html", "Tutorials"],
+  ["careers.html", "Careers"],
+  ["playbooks.html", "Playbooks"],
+  ["compare.html", "Compare"],
+  ["index.html#categories", "Categories"],
+  ["about.html", "About"],
+  ["contribute.html", "Contribute"],
+  ["#", "Donate"]
+];
+const navigationPages = [
+  "index.html", "tools.html", "tool.html", "planner.html", "tutorials.html",
+  "tutorial.html", "careers.html", "playbooks.html", "compare.html",
+  "about.html", "contribute.html"
+];
+for (const page of navigationPages) {
+  const pageHtml = read(page);
+  const navMatch = pageHtml.match(/<nav\\b[^>]*>[\\s\\S]*?<\\/nav>/i);
+  assert.ok(navMatch, page + " must contain the shared primary navigation.");
+  const links = [...navMatch[0].matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)].map(match => {
+    const href = (match[1].match(/\\bhref=["']([^"']+)["']/i) || [])[1];
+    const label = match[2].replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim();
+    return [href, label];
+  });
+  assert.deepEqual(links, expectedNavigation, page + " must have the same menu items, order and destinations.");
+  assert.match(navMatch[0], /class=["']nav-donate["']/i, page + " must display the Donate button.");
+}
+assert.match(read("css/style.css"), /\\.main-nav a\\[aria-current="page"\\]/);
+assert.match(read("css/style.css"), /flex-wrap:\\s*wrap/);
+
+console.log("Platform features valid: About/curation, tool metadata, tutorials, playbooks, comparisons, workflow export/share, and query-aware careers discovery and consistent site navigation.");
