@@ -168,7 +168,7 @@ When a user searches, the same keyword, position type, chemistry area and locati
 - domain-restricted searches for EURAXESS, EFMC, FindAPhD, Nature Careers, Science Careers, jobs.ac.uk, Academic Positions, EuroPharmaJobs, ACS Career Navigator, Chemistry World, PhDScanner, PostdocScanner, Organic Chemistry Portal, Ashby-hosted employer boards and Greenhouse-hosted employer boards.
 - a supplementary domain-restricted Lever search, so users can discover Lever-hosted employers beyond the nine currently registered boards.
 
-This is a discovery fallback, not an assertion that the external platform supports a direct query API. If a provider documents a stable native query URL in future, its link builder can be updated independently.
+This is a discovery fallback using **Google domain-restricted searches**; it is not an assertion that the external platform supports a direct query API. If a provider documents a stable native query URL in future, its link builder can be updated independently.
 
 ## Expansion and contribution
 
