@@ -89,21 +89,6 @@
       searchMatches(tool, search.value.trim().toLowerCase())
     );
 
-    if (category.priority) {
-      const priority = tool => {
-        const raw = tool[category.priority];
-        return raw === null || raw === undefined || raw === "" || !Number.isFinite(Number(raw))
-          ? Number.MAX_SAFE_INTEGER : Number(raw);
-      };
-      visible.sort((a, b) => priority(a) - priority(b));
-    }
-
-    if (category.id === "protein-structures") {
-      const isPdb = tool => String(tool.id || "").toLowerCase() === "rcsb-pdb" ||
-        String(tool.name || "").toLowerCase().includes("rcsb protein data bank");
-      visible.sort((a, b) => Number(isPdb(b)) - Number(isPdb(a)));
-    }
-
     visible.sort((a, b) => {
       if (category.priority) {
         const rawA = a[category.priority], rawB = b[category.priority];
@@ -247,6 +232,9 @@
     if (!id || selected.has(id) || !tools.some(tool => String(tool.id) === id)) return;
     selected.add(id);
     renderSelected();
+    const removeButton = Array.from(selectedEl.querySelectorAll("[data-remove-tool]"))
+      .find(element => element.dataset.removeTool === id);
+    if (removeButton) removeButton.focus({ preventScroll: true });
   }
 
   results.addEventListener("click", event => addTool(event.target.closest("[data-add-tool]")));
