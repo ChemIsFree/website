@@ -93,6 +93,12 @@ function startStaticServer() {
 }
 
 async function installMockRoutes(page) {
+    // The local browser smoke test does not need Google Fonts. Fulfil the external
+    // CSS import immediately so the site's local stylesheet is applied before
+    // visual assertions run.
+    await page.route(/^https:\/\/fonts\.googleapis\.com\//, async route => {
+        await route.fulfill({ status: 200, contentType: "text/css", body: "" });
+    });
     await page.route(/https:\/\/www\.ebi\.ac\.uk\/chembl\/api\/data\/target\/search\.json/, async (route) => {
         apiRequests.push(route.request().url());
         await route.fulfill({
@@ -157,17 +163,16 @@ async function installMockRoutes(page) {
             ["planner.html", "Workflow Builder"],
             ["tutorials.html", "Tutorials"],
             ["careers.html", "Careers"],
-            ["playbooks.html", "Playbooks"],
             ["compare.html", "Compare"],
             ["index.html#categories", "Categories"],
             ["about.html", "About"],
             ["contribute.html", "Contribute"],
-            ["#", "Donate"]
+            ["donate.html", "Donate"]
         ];
         for (const routeName of [
             "index.html", "tools.html", "tool.html", "planner.html", "tutorials.html",
-            "tutorial.html", "careers.html", "playbooks.html", "compare.html",
-            "about.html", "contribute.html"
+            "tutorial.html", "careers.html", "compare.html",
+            "about.html", "contribute.html", "donate.html"
         ]) {
             const navResponse = await page.goto(new URL("/" + routeName, url).toString(), { waitUntil: "domcontentloaded" });
             assert.ok(navResponse && navResponse.ok(), routeName + " should load.");
@@ -178,6 +183,32 @@ async function installMockRoutes(page) {
             assert.ok(await page.locator(".main-nav a.nav-donate").isVisible(),
                 routeName + " should show the Donate button.");
         }
+
+        await page.goto(new URL("/index.html", url).toString(), { waitUntil: "domcontentloaded" });
+        const suggestButton = page.locator(".hero-actions .button-secondary");
+        const suggestStyle = await suggestButton.evaluate(element => {
+            const style = getComputedStyle(element);
+            return { color: style.color, borderColor: style.borderColor };
+        });
+        assert.equal(suggestStyle.color, "rgb(199, 243, 107)",
+            "The homepage Suggest button should be yellow before hover.");
+        assert.equal(suggestStyle.borderColor, "rgb(199, 243, 107)",
+            "The homepage Suggest button border should use the Donate accent.");
+        await suggestButton.hover();
+        const suggestHover = await suggestButton.evaluate(element => {
+            const style = getComputedStyle(element);
+            return { color: style.color, background: style.backgroundColor };
+        });
+        assert.equal(suggestHover.background, "rgb(199, 243, 107)");
+        assert.equal(suggestHover.color, "rgb(16, 17, 22)",
+            "The homepage Suggest button should invert to the dark text colour on yellow hover.");
+
+        await page.locator(".nav-donate").click();
+        await page.waitForURL(/donate\.html$/);
+        const donateHeading = await page.locator(".platform-editorial-grid h2").innerText();
+        assert.ok(donateHeading.includes("Donations are") && donateHeading.includes("not enabled yet"),
+            "Donate should open the transparent support page rather than a dead hash link.");
+
         await page.goto(url, { waitUntil: "domcontentloaded" });
         assert.equal(await page.locator('input[name="objective"]').count(), 19,
             "The workflow builder should expose all 19 selectable objectives.");
@@ -319,6 +350,15 @@ async function installMockRoutes(page) {
         assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "PyMOL" }).count(), 1);
         assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "DataWarrior" }).count(), 1);
         assert.equal(await tutorialPage.locator(".tutorial-core-card h3").filter({ hasText: "CataList" }).count(), 1);
+        assert.equal(await tutorialPage.locator("[data-tutorial-tab]").count(), 2,
+            "The Tutorials page should expose Tool tutorials and Research playbooks segments.");
+        await tutorialPage.locator("#tutorial-tab-playbooks").click();
+        assert.equal(await tutorialPage.locator("#tutorial-tab-playbooks").getAttribute("aria-selected"), "true");
+        assert.equal(await tutorialPage.locator("#tutorial-playbooks-panel .playbook-card").count(), 6,
+            "All six research playbooks should be available within the Tutorials page.");
+        assert.equal(await tutorialPage.locator('#tutorial-playbooks-panel .playbook-card a[href*="objectives="]').count(), 6);
+        await tutorialPage.locator("#tutorial-tab-guides").click();
+        assert.equal(await tutorialPage.locator("#tutorial-tab-guides").getAttribute("aria-selected"), "true");
         assert.ok(await tutorialPage.locator(".tutorial-index-card").count() >= 71,
             "The tutorial library should contain all curated subcategory pathways.");
         assert.equal(await tutorialPage.locator("#tutorial-filters button").count(), 16,
@@ -357,6 +397,10 @@ async function installMockRoutes(page) {
         assert.match(await tutorialPage.locator("#guide-title").innerText(), /RCSB PDB/);
         assert.deepEqual(pageErrors, [], "No JavaScript errors should occur on dedicated tutorial pages.");
 
+        await tutorialPage.goto(new URL("/tutorials.html#research-playbooks", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.equal(await tutorialPage.locator("#tutorial-tab-playbooks").getAttribute("aria-selected"), "true",
+            "The Research Playbooks segment should open directly from its shared URL.");
+        await tutorialPage.locator("#tutorial-playbooks-panel .playbook-card").first().waitFor();
         await tutorialPage.goto(new URL("/tutorials.html", url).toString(), { waitUntil: "domcontentloaded" });
         await tutorialPage.locator(".tutorial-index-card").first().waitFor();
         await tutorialPage.screenshot({
@@ -931,21 +975,72 @@ async function installMockRoutes(page) {
         assert.match(await page.locator(".platform-hero h1").innerText(), /Open tools/i);
         assert.ok(await page.getByText("Verification is not endorsement").isVisible());
 
-        const playbooksResponse = await page.goto(new URL("/playbooks.html", url).toString(), { waitUntil: "domcontentloaded" });
-        assert.ok(playbooksResponse && playbooksResponse.ok(), "The research playbooks page should load.");
-        assert.equal(await page.locator(".playbook-card").count(), 6);
-        assert.ok(await page.locator('.playbook-card a[href*="objectives="]').count() === 6);
+        const legacyPlaybooksResponse = await page.goto(new URL("/playbooks.html", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(legacyPlaybooksResponse && legacyPlaybooksResponse.ok(), "The legacy Playbooks URL should remain available.");
+        await page.waitForURL(/tutorials\.html#research-playbooks$/);
+        assert.equal(await page.locator("#tutorial-playbooks-panel .playbook-card").count(), 6,
+            "The old Playbooks route should redirect to the merged Tutorials segment.");
 
         const compareResponse = await page.goto(new URL("/compare.html?ids=gnina,autodock-vina", url).toString(), { waitUntil: "domcontentloaded" });
         assert.ok(compareResponse && compareResponse.ok(), "The comparison page should load.");
+        await page.locator(".compare-category").first().waitFor();
+        assert.equal(await page.locator(".compare-category").count(), 14,
+            "Compare should expose all 14 catalogue categories in their standard order.");
+        assert.equal(await page.locator("#compare-featured-only").isChecked(), true,
+            "Featured only should be enabled by default.");
+        const categoryLabels = await page.locator(".compare-category summary").allInnerTexts();
+        assert.match(categoryLabels[0], /Target Identification/);
+        assert.match(categoryLabels[1], /Protein Structures/);
+        assert.match(categoryLabels[13], /Organization/);
+        const scrollMode = await page.locator(".compare-category-tools").first().evaluate(element => getComputedStyle(element).overflowY);
+        assert.equal(scrollMode, "auto", "Each category should have an independently scrollable tool list.");
+        const nonFeaturedApplication = await page.evaluate(async () => {
+            const [catalogueResponse, featuredResponse] = await Promise.all([
+                fetch("data/tools.json?v=4"),
+                fetch("data/featured_tools.json")
+            ]);
+            const catalogue = await catalogueResponse.json();
+            const featured = await featuredResponse.json();
+            const featuredIds = new Set(Object.values(featured.domains || {})
+                .flatMap(entry => Array.isArray(entry.tools) ? entry.tools.map(String) : []));
+            const categoryOrder = [
+                "target-identification", "protein-structures", "visualization", "binding-pockets",
+                "structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design",
+                "ligand-based-qsar", "admet-prediction", "retrosynthesis",
+                "nomenclature-format-conversion", "libraries-datasets", "organization"
+            ];
+            const isResource = tool => {
+                if (tool.catalogue === "app") return false;
+                if (tool.catalogue === "resource") return true;
+                return ["library", "database", "dataset", "educational", "tutorial", "resource"]
+                    .includes(String(tool.resource_type || tool.type || "").toLowerCase());
+            };
+            for (const category of categoryOrder) {
+                const tool = catalogue.find(item => {
+                    const domains = Array.isArray(item.domain) ? item.domain : [item.domain].filter(Boolean);
+                    return domains.includes(category) && !isResource(item) && !featuredIds.has(String(item.id));
+                });
+                if (tool) return { category, id: String(tool.id) };
+            }
+            return null;
+        });
+        assert.ok(nonFeaturedApplication,
+            "The catalogue should contain at least one non-featured application to verify the filter.");
+        const candidateSelector = '.compare-category[data-category="' + nonFeaturedApplication.category +
+            '"] [data-add-tool="' + nonFeaturedApplication.id + '"]';
+        assert.equal(await page.locator(candidateSelector).count(), 0,
+            "The featured view should exclude a non-featured application from its category.");
+        await page.locator("#compare-featured-only").uncheck();
+        await page.locator(candidateSelector).waitFor({ state: "visible" });
+        await page.locator("#compare-featured-only").check();
         await page.locator(".compare-table").waitFor();
         assert.equal(await page.locator(".compare-table thead th").count(), 3,
             "The side-by-side matrix should show two tool columns and one criterion column.");
         await page.locator("#compare-clear").click();
         await page.locator("#compare-search").fill("GNINA");
-        await page.locator('[data-add-tool="gnina"]').click();
+        await page.locator('#compare-search-results [data-add-tool="gnina"]').click();
         await page.locator("#compare-search").fill("AutoDock Vina");
-        await page.locator('[data-add-tool="autodock-vina"]').click();
+        await page.locator('#compare-search-results [data-add-tool="autodock-vina"]').click();
         assert.equal(await page.locator(".compare-table thead th").count(), 3,
             "Researchers should be able to build a comparison from catalogue search.");
 
@@ -988,9 +1083,9 @@ async function installMockRoutes(page) {
         assert.ok(await page.locator(".workflow-step-card").count() >= 2,
             "A shared workflow URL should restore selections and regenerate the plan.");
 
-        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur across planner, catalogue, homepage, detail, About, playbook, comparison and Careers pages.");
+        assert.deepEqual(pageErrors, [], "No JavaScript errors should occur across planner, catalogue, homepage, detail, About, unified Tutorials/Playbooks, comparison, Donate and Careers pages.");
 
-        console.log("Chromium smoke test passed: catalogue, tutorials, tool metadata, playbooks, comparison, workflow sharing/exports, and query-aware Careers searches.");
+        console.log("Chromium smoke test passed: catalogue, Tutorials/Playbooks segments, tool metadata, featured comparison browser, homepage CTA, Donate route, workflow sharing/exports and query-aware Careers searches.");
     } finally {
         if (browser) await browser.close();
         await new Promise((resolve) => server.close(resolve));

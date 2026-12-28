@@ -54,6 +54,7 @@ jobs:
           node --check js/tutorial-taxonomy.js
           node --check js/tutorial-page.js
           node --check js/tutorials.js
+          node --check js/tutorial-tabs.js
           node --check scripts/test_tutorial_library.js
           node --check js/workflow-data.js
           node --check js/workflow-engine.js

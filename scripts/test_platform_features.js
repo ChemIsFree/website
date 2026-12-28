@@ -12,6 +12,9 @@ const about = read("about.html");
 const compare = read("compare.html");
 const compareJs = read("js/compare.js");
 const playbooks = read("playbooks.html");
+const tutorials = read("tutorials.html");
+const tutorialTabs = read("js/tutorial-tabs.js");
+const donate = read("donate.html");
 const toolHtml = read("tool.html");
 const toolJs = read("js/tool.js");
 const plannerHtml = read("planner.html");
@@ -25,7 +28,7 @@ const careersTests = read("scripts/test_careers_collector.py");
 const careersSources = JSON.parse(read("data/careers-sources.json"));
 const careersData = JSON.parse(read("data/careers.json"));
 
-for (const file of ["about.html", "compare.html", "playbooks.html", "careers.html", "css/careers.css", "js/careers.js", "scripts/collect_careers.py", "scripts/test_careers_collector.py", "data/careers-sources.json", "data/careers.json", "css/platform-additions.css", "js/compare.js", "docs/careers-aggregator.md"]) {
+for (const file of ["about.html", "compare.html", "playbooks.html", "tutorials.html", "donate.html", "js/tutorial-tabs.js", "css/tutorials.css", "careers.html", "css/careers.css", "js/careers.js", "scripts/collect_careers.py", "scripts/test_careers_collector.py", "data/careers-sources.json", "data/careers.json", "css/platform-additions.css", "js/compare.js", "docs/careers-aggregator.md"]) {
   assert.ok(fs.existsSync(path.join(root, file)), "Missing platform feature file: " + file);
 }
 
@@ -42,13 +45,30 @@ assert.match(toolJs, /createTutorialSection/);
 assert.match(toolJs, /createRelatedToolsSection/);
 assert.match(toolJs, /compare\.html\?ids=/);
 
-assert.equal((playbooks.match(/class="playbook-card"/g) || []).length, 6,
-  "The playbook library should contain six curated starting workflows.");
-assert.match(playbooks, /planner\.html\?objectives=/,
+assert.equal((tutorials.match(/class="playbook-card"/g) || []).length, 6,
+  "The merged Tutorials page should contain all six curated research playbooks.");
+assert.match(tutorials, /id="tutorial-playbooks-panel"/);
+assert.match(tutorials, /data-tutorial-tab="tutorial-playbooks-panel"/);
+assert.match(tutorialTabs, /research-playbooks/);
+assert.match(playbooks, /tutorials\.html#research-playbooks/,
+  "The legacy Playbooks route should redirect to the new Tutorials segment.");
+assert.equal((tutorials.match(/planner\.html\?objectives=/g) || []).length, 6,
   "Every playbook should lead into a configurable Workflow Builder plan.");
 
 assert.match(compare, /compare-search/);
 assert.match(compare, /compare-matrix/);
+assert.match(compare, /id="compare-featured-only"[^>]*checked/,
+  "Featured only must be enabled by default on the Compare page.");
+assert.match(compare, /id="compare-category-browser"/);
+assert.match(compareJs, /data\/featured_tools\.json/);
+assert.match(compareJs, /featuredIds\.add/);
+assert.match(compareJs, /featuredByCategory/);
+assert.match(compareJs, /FEATURED_DOMAIN_MAP/);
+assert.match(compareJs, /isResourceInCategory/,
+  "Featured comparison should retain supporting resources in their assigned categories.");
+assert.match(compareJs, /compare-category-tools/);
+assert.match(compareJs, /target-identification[\s\S]*protein-structures[\s\S]*visualization[\s\S]*binding-pockets/,
+  "Compare must preserve the catalogue category order.");
 assert.match(compareJs, /slice\(0, 4\)/, "Tool comparison must be capped at four tools.");
 assert.match(compareJs, /Not specified/,
   "The comparison must distinguish missing catalogue metadata from unsupported capability.");
@@ -113,7 +133,10 @@ assert.match(careersCollector, /description_for_classification/);
 assert.match(careersCollector, /html\.unescape/);
 assert.match(careersCollector, /descriptionPlain/);
 assert.match(careersCollector, /extract_skill_terms/);
-assert.deepEqual(careersData.items, [], "The initial careers data file should not contain invented vacancies.");
+assert.ok(Array.isArray(careersData.items), "Collected Careers data must expose a vacancy array.");
+assert.ok(careersData.items.every(item =>
+  item.canonical_url && /^https?:\/\//i.test(item.canonical_url) && item.source_id && item.source_name
+), "Published vacancies must retain their canonical employer URL and source provenance.");
 assert.match(careersCollector, /if not fields:/, "Unclassifiable roles from employer boards must not flood the chemistry job board.");
 assert.match(careersCollector, /successes == 0/, "A complete source outage must preserve the last successful data file.");
 assert.match(careersTests, /test_normalizes_lever_vacancy/);
@@ -125,17 +148,16 @@ const expectedNavigation = [
   ["planner.html", "Workflow Builder"],
   ["tutorials.html", "Tutorials"],
   ["careers.html", "Careers"],
-  ["playbooks.html", "Playbooks"],
   ["compare.html", "Compare"],
   ["index.html#categories", "Categories"],
   ["about.html", "About"],
   ["contribute.html", "Contribute"],
-  ["#", "Donate"]
+  ["donate.html", "Donate"]
 ];
 const navigationPages = [
   "index.html", "tools.html", "tool.html", "planner.html", "tutorials.html",
-  "tutorial.html", "careers.html", "playbooks.html", "compare.html",
-  "about.html", "contribute.html"
+  "tutorial.html", "careers.html", "compare.html",
+  "about.html", "contribute.html", "donate.html"
 ];
 for (const page of navigationPages) {
   const pageHtml = read(page);
@@ -151,5 +173,13 @@ for (const page of navigationPages) {
 }
 assert.match(read("css/style.css"), /\.main-nav a\[aria-current="page"\]/);
 assert.match(read("css/style.css"), /flex-wrap:\s*wrap/);
+assert.match(read("css/style.css"), /\.hero-actions \.button-secondary[\s\S]*?color:\s*var\(--lime\)/,
+  "The homepage Suggest a resource button should use the Donate yellow accent.");
+assert.match(read("css/style.css"), /\.hero-actions \.button-secondary:hover[\s\S]*?background:\s*var\(--lime\)[\s\S]*?color:\s*var\(--ink\)/,
+  "The homepage Suggest a resource hover state should match Donate.");
+assert.match(donate, /Donations are<br>not enabled yet/i);
+assert.match(donate, /contribute\.html/);
+assert.match(donate, /github\.com\/ChemIsFree\/tools/);
+assert.match(read("index.html"), /href="donate\.html" class="nav-donate"/);
 
-console.log("Platform features valid: About/curation, tool metadata, tutorials, playbooks, comparisons, workflow export/share, and query-aware careers discovery and consistent site navigation.");
+console.log("Platform features valid: About/curation, tool metadata, unified Tutorials/Playbooks, category-based comparison, workflow export/share, careers discovery, support page and consistent navigation.");

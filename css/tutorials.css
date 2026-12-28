@@ -212,3 +212,33 @@
 .tutorial-index-card-additional .tutorial-index-card-meta span:first-child { background:#f3f1e9; color:#80785e; }
 .tutorial-index-card .tutorial-index-link { margin-top:auto; }
 .tutorial-filter-row { row-gap:7px; }
+
+
+/* Unified Tutorials / Research Playbooks segmented library. */
+.tutorial-segment-shell { padding:18px 0 0; background:#f8f8f6; border-bottom:1px solid #e2e8e1; }
+.tutorial-segments { display:inline-flex; flex-wrap:wrap; gap:4px; padding:4px; border:1px solid #e0e6df; border-radius:7px; background:#edf1ec; }
+.tutorial-segment { min-height:40px; padding:10px 17px; border:0; border-radius:4px; background:transparent; color:#69766d; font:650 11px "DM Sans",sans-serif; cursor:pointer; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
+.tutorial-segment:hover { color:#2f4d38; }
+.tutorial-segment.is-active { background:#fff; color:#294332; box-shadow:0 1px 5px rgba(28,48,34,.10); }
+.tutorial-segment:focus-visible { outline:2px solid #77977c; outline-offset:3px; }
+.tutorial-segment-caption { max-width:750px; margin:11px 0 17px; color:#758078; font-size:11px; line-height:1.6; }
+.tutorial-content-panels [hidden] { display:none !important; }
+.tutorial-playbooks-section { padding:59px 0 72px; background:#f8f8f6; }
+.tutorial-playbooks-heading { margin-bottom:22px; }
+.tutorial-playbooks-note { max-width:930px; margin:0 0 25px; padding:13px 15px; border-left:2px solid #97ad97; background:#eef3ed; color:#637267; font:400 11px/1.7 "DM Sans",sans-serif; }
+.tutorial-playbooks-editorial { padding:54px 0 62px; background:#edf1ec; }
+.tutorial-playbooks-editorial-grid { display:grid; grid-template-columns:minmax(220px,.65fr) minmax(0,1.35fr); gap:80px; align-items:start; }
+.tutorial-playbooks-editorial-grid > div:first-child .eyebrow { margin-bottom:13px; color:#78907b; }
+.tutorial-playbooks-editorial-grid h2 { margin:0; color:#24352b; font:650 clamp(30px,4vw,47px)/1.04 "Manrope",sans-serif; letter-spacing:-.05em; }
+.tutorial-playbooks-editorial-copy { max-width:750px; color:#5f6d63; font:400 12px/1.85 "DM Sans",sans-serif; }
+.tutorial-playbooks-editorial-copy p { margin:0 0 15px; }
+@media (max-width:900px) {
+  .tutorial-playbooks-editorial-grid { grid-template-columns:1fr; gap:22px; }
+}
+@media (max-width:600px) {
+  .tutorial-segment-shell { padding-top:13px; }
+  .tutorial-segments { display:flex; width:100%; }
+  .tutorial-segment { flex:1 1 50%; padding:10px 9px; font-size:10px; }
+  .tutorial-playbooks-section { padding:39px 0 48px; }
+  .tutorial-playbooks-editorial { padding:39px 0 45px; }
+}
