@@ -14,7 +14,20 @@
 
   let tools = [];
   let featuredIds = new Set();
+  let featuredByCategory = new Map();
   let catalogueReady = false;
+
+  const FEATURED_DOMAIN_MAP = {
+    "chemical-structures": ["cheminformatics"],
+    "ligand-based-discovery": ["ligand-based-qsar", "de-novo-design"],
+    "structure-based-discovery": ["structure-based", "protein-structures", "binding-pockets", "molecular-dynamics"],
+    "molecular-properties-admet": ["admet-prediction"],
+    "synthesis-reaction-design": ["retrosynthesis"],
+    "data-analysis": ["ligand-based-qsar", "libraries-datasets"],
+    "visualization-and-interpretation": ["visualization"],
+    "visualization": ["visualization"],
+    "laboratory-workflows": ["organization"]
+  };
 
   const categories = [
     { id: "target-identification", label: "Target Identification", priority: "target_identification_priority" },
@@ -32,6 +45,8 @@
     { id: "libraries-datasets", label: "Libraries and Datasets", priority: "libraries_datasets_priority" },
     { id: "organization", label: "Organization", priority: "organization_priority" }
   ];
+
+  featuredByCategory = new Map(categories.map(category => [category.id, new Set()]));
 
   const fields = [
     ["Availability", tool => list(tool.access)],
@@ -68,24 +83,56 @@
     return Array.isArray(value) ? value : value ? [value] : [];
   }
 
+  function isResource(tool) {
+    if (tool.catalogue === "app") return false;
+    if (tool.catalogue === "resource") return true;
+    const type = String(tool.resource_type || tool.type || "").toLowerCase();
+    return ["library", "database", "dataset", "educational", "tutorial", "resource"].includes(type);
+  }
+
+  function isGtoPdb(tool) {
+    const name = String(tool.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const id = String(tool.id || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    return name.includes("gtopdb") || name.includes("guidetopharmacology") ||
+      id.includes("gtopdb") || id.includes("guidetopharmacology");
+  }
+
+  function isResourceInCategory(tool, categoryId) {
+    if (categoryId === "target-identification" && isGtoPdb(tool)) return false;
+    return isResource(tool);
+  }
+
   function getSelected() {
     return tools.filter(tool => selected.has(String(tool.id)));
   }
 
   function searchMatches(tool, query) {
     if (!query) return true;
+    const domainLabels = getDomains(tool).map(id => {
+      const category = categories.find(item => item.id === id);
+      return category ? category.label : id;
+    });
     const searchable = [
-      tool.name, tool.description, tool.type, tool.resource_type,
-      ...(getDomains(tool)), ...(Array.isArray(tool.tasks) ? tool.tasks : []),
-      ...(Array.isArray(tool.category) ? tool.category : [])
+      tool.name, tool.description, tool.type, tool.resource_type, tool.catalogue,
+      tool.license, tool.website, tool.repository, tool.documentation,
+      ...(Array.isArray(tool.category) ? tool.category : []),
+      ...(Array.isArray(tool.interface) ? tool.interface : []),
+      ...(Array.isArray(tool.access) ? tool.access : []),
+      ...(Array.isArray(tool.developers) ? tool.developers : []),
+      ...(Array.isArray(tool.languages) ? tool.languages : []),
+      ...domainLabels,
+      ...(Array.isArray(tool.tasks) ? tool.tasks.map(task => String(task).replace(/-/g, " ")) : [])
     ].filter(Boolean).join(" ").toLowerCase();
     return searchable.includes(query);
   }
 
   function categoryTools(category) {
     const all = tools.filter(tool => getDomains(tool).includes(category.id));
+    const categoryFeaturedIds = featuredByCategory.get(category.id) || new Set();
     const visible = all.filter(tool =>
-      (!featuredToggle.checked || featuredIds.has(String(tool.id))) &&
+      (!featuredToggle.checked ||
+        isResourceInCategory(tool, category.id) ||
+        categoryFeaturedIds.has(String(tool.id))) &&
       searchMatches(tool, search.value.trim().toLowerCase())
     );
 
@@ -142,7 +189,7 @@
           '</p>';
       return '<details class="compare-category"' + (wasOpen ? " open" : "") + ' data-category="' + category.id + '">' +
         '<summary>' + escapeHtml(category.label) + '<span>' +
-        (featuredToggle.checked ? visible.length + " featured / " + all.length + " total" : visible.length + " tools") +
+        visible.length + " shown / " + all.length + " total" +
         '</span></summary><div class="compare-category-tools" tabindex="0" aria-label="' +
         escapeHtml(category.label + " tools") + '">' + toolsHtml + '</div>' +
         '<div class="compare-category-tool-count"><span>' + visible.length +
@@ -152,7 +199,7 @@
     const uniqueVisible = new Set();
     categories.forEach(category => categoryTools(category).visible.forEach(tool => uniqueVisible.add(String(tool.id))));
     const categoryInstances = categories.reduce((total, category) => total + categoryTools(category).visible.length, 0);
-    browserCount.textContent = uniqueVisible.size.toLocaleString() + " unique resources · " +
+    browserCount.textContent = uniqueVisible.size.toLocaleString() + " unique entries · " +
       categoryInstances.toLocaleString() + " category placements · " +
       categories.length + " categories" + (featuredToggle.checked ? " · Featured view" : " · Full catalogue");
 
@@ -178,7 +225,7 @@
 
     const matches = tools.filter(tool =>
       !selected.has(String(tool.id)) &&
-      (!featuredToggle.checked || featuredIds.has(String(tool.id))) &&
+      (!featuredToggle.checked || isResource(tool) || featuredIds.has(String(tool.id))) &&
       searchMatches(tool, query)
     ).slice(0, 12);
 
@@ -275,9 +322,18 @@
     .then(([catalogue, featuredCatalogue]) => {
       tools = Array.isArray(catalogue) ? catalogue : [];
       const featuredDomains = featuredCatalogue && featuredCatalogue.domains || {};
-      Object.values(featuredDomains).forEach(entry => {
-        (entry && Array.isArray(entry.tools) ? entry.tools : [])
-          .forEach(id => featuredIds.add(String(id)));
+      Object.entries(featuredDomains).forEach(([key, entry]) => {
+        const mappedCategories = categories.some(category => category.id === key)
+          ? [key] : (FEATURED_DOMAIN_MAP[key] || []);
+        const ids = entry && Array.isArray(entry.tools) ? entry.tools : [];
+        ids.forEach(id => {
+          const toolId = String(id);
+          featuredIds.add(toolId);
+          mappedCategories.forEach(categoryId => {
+            const categorySet = featuredByCategory.get(categoryId);
+            if (categorySet) categorySet.add(toolId);
+          });
+        });
       });
 
       Array.from(selected).forEach(id => {
