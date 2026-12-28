@@ -62,6 +62,10 @@ assert.match(compare, /id="compare-featured-only"[^>]*checked/,
 assert.match(compare, /id="compare-category-browser"/);
 assert.match(compareJs, /data\/featured_tools\.json/);
 assert.match(compareJs, /featuredIds\.add/);
+assert.match(compareJs, /featuredByCategory/);
+assert.match(compareJs, /FEATURED_DOMAIN_MAP/);
+assert.match(compareJs, /isResourceInCategory/,
+  "Featured comparison should retain supporting resources in their assigned categories.");
 assert.match(compareJs, /compare-category-tools/);
 assert.match(compareJs, /target-identification[\s\S]*protein-structures[\s\S]*visualization[\s\S]*binding-pockets/,
   "Compare must preserve the catalogue category order.");
