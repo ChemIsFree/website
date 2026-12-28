@@ -142,15 +142,20 @@
   function renderBrowser() {
     if (!catalogueReady) return;
     const query = search.value.trim().toLowerCase();
+    const previousState = new Map(Array.from(browser.querySelectorAll(".compare-category")).map(group => {
+      const list = group.querySelector(".compare-category-tools");
+      return [group.dataset.category, { open: group.open, scrollTop: list ? list.scrollTop : 0 }];
+    }));
     const categoryGroups = categories.map(category => {
       const { all, visible } = categoryTools(category);
+      const wasOpen = previousState.has(category.id) ? previousState.get(category.id).open : true;
       const toolsHtml = visible.length
         ? visible.map(toolButton).join("")
         : '<p class="compare-category-empty">' +
           (query ? "No tools in this category match the current search." :
             featuredToggle.checked ? "No featured entries in this category." : "No entries in this category.") +
           '</p>';
-      return '<details class="compare-category" open data-category="' + category.id + '">' +
+      return '<details class="compare-category"' + (wasOpen ? " open" : "") + ' data-category="' + category.id + '">' +
         '<summary>' + escapeHtml(category.label) + '<span>' +
         (featuredToggle.checked ? visible.length + " featured / " + all.length + " total" : visible.length + " tools") +
         '</span></summary><div class="compare-category-tools" tabindex="0" aria-label="' +
@@ -167,6 +172,10 @@
       categories.length + " categories" + (featuredToggle.checked ? " · Featured view" : " · Full catalogue");
 
     browser.innerHTML = categoryGroups.join("");
+    previousState.forEach((state, categoryId) => {
+      const list = browser.querySelector('[data-category="' + categoryId + '"] .compare-category-tools');
+      if (list) list.scrollTop = state.scrollTop;
+    });
     if (selected.size >= 4) {
       browser.querySelectorAll("[data-add-tool]:not(:disabled)").forEach(button => {
         button.disabled = true;
