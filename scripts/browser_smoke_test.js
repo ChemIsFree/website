@@ -93,6 +93,12 @@ function startStaticServer() {
 }
 
 async function installMockRoutes(page) {
+    // The local browser smoke test does not need Google Fonts. Fulfil the external
+    // CSS import immediately so the site's local stylesheet is applied before
+    // visual assertions run.
+    await page.route(/^https:\/\/fonts\.googleapis\.com\//, async route => {
+        await route.fulfill({ status: 200, contentType: "text/css", body: "" });
+    });
     await page.route(/https:\/\/www\.ebi\.ac\.uk\/chembl\/api\/data\/target\/search\.json/, async (route) => {
         apiRequests.push(route.request().url());
         await route.fulfill({
