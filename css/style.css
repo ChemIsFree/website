@@ -7457,6 +7457,8 @@ button {
     border-color: var(--lime);
     background: transparent;
     color: var(--lime);
+    transition: none;
+    transform: none;
 }
 .hero-actions .button-secondary:hover {
     border-color: var(--lime);
