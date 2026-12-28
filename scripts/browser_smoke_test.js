@@ -205,7 +205,8 @@ async function installMockRoutes(page) {
 
         await page.locator(".nav-donate").click();
         await page.waitForURL(/donate\.html$/);
-        assert.ok(await page.getByText(/Donations are\s+not enabled yet/i).isVisible(),
+        const donateHeading = await page.locator(".platform-editorial-grid h2").innerText();
+        assert.ok(donateHeading.includes("Donations are") && donateHeading.includes("not enabled yet"),
             "Donate should open the transparent support page rather than a dead hash link.");
 
         await page.goto(url, { waitUntil: "domcontentloaded" });
