@@ -3,10 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About &amp; Curation — ChemIsFree</title>
-  <meta name="description" content="Learn how ChemIsFree curates open chemistry and drug-discovery tools, tutorials and research workflows.">
+  <title>About — ChemIsFree</title>
+  <meta name="description" content="Meet the ChemIsFree team, learn about our mission and find ways to contribute or support open science.">
   <link rel="stylesheet" href="css/style.css?v=29">
   <link rel="stylesheet" href="css/platform-additions.css?v=2">
+  <style>
+    .about-compact .platform-hero { padding:64px 0 58px; }
+    .about-compact .platform-section { padding:52px 0; }
+    .about-compact .platform-section-heading { margin-bottom:24px; }
+    .about-compact .platform-section-heading h2,.about-compact .platform-editorial-grid h2 { font-size:clamp(30px,4vw,46px); }
+    .about-compact .platform-pillar-grid article { min-height:195px; padding:19px; }
+    .about-compact .platform-pillar-grid h3 { margin:17px 0 7px; font-size:17px; }
+    .about-compact .platform-pillar-grid p { margin-bottom:14px; }
+    .about-compact .platform-editorial-grid { gap:55px; }
+    .about-compact .platform-editorial-copy { font-size:12px; line-height:1.75; }
+    .about-compact .platform-editorial-copy h3 { margin-top:19px; }
+    .about-contact-grid { display:grid; grid-template-columns:minmax(0,760px); gap:14px; margin-top:25px; }
+    .about-contact-card { padding:23px; border:1px solid var(--line); background:#fff; }
+    .about-contact-card h3 { margin:0 0 8px; color:var(--ink); font:650 19px "Manrope",sans-serif; }
+    .about-contact-card > p { min-height:56px; margin:0 0 17px; color:#686a73; font:400 12px/1.7 "DM Sans",sans-serif; }
+    .about-contact-form { display:grid; gap:9px; }
+    .about-contact-form label { display:grid; gap:5px; color:#666572; font:600 9px "DM Mono",monospace; letter-spacing:.06em; }
+    .about-contact-form input,.about-contact-form textarea { width:100%; box-sizing:border-box; padding:10px 11px; border:1px solid #d5d2c8; border-radius:2px; background:#fbfaf6; color:var(--text); font:400 12px/1.5 "DM Sans",sans-serif; }
+    .about-contact-form textarea { min-height:105px; resize:vertical; }
+    .about-contact-form input:focus,.about-contact-form textarea:focus { outline:2px solid #a69bcf; outline-offset:2px; }
+    .about-contact-form button { justify-self:start; margin-top:3px; }
+    .about-mail-note { margin:9px 0 0 !important; color:#85838a !important; font:400 10px/1.55 "DM Sans",sans-serif !important; }
+    @media(max-width:760px) { .about-contact-grid { grid-template-columns:1fr; } .about-contact-card > p { min-height:0; } .about-compact .platform-editorial-grid { gap:20px; } }
+  </style>
 </head>
 <body>
 <header class="site-header">
@@ -25,64 +49,110 @@
     </nav>
   </div>
 </header>
-<main class="platform-page">
+<main class="platform-page about-compact">
   <section class="platform-hero">
     <div class="container">
-      <p class="eyebrow">ABOUT CHEMISFREE / OPEN SCIENCE</p>
+      <p class="eyebrow">ABOUT CHEMISFREE</p>
       <h1>Open tools.<br><em>Better research.</em></h1>
-      <p class="platform-hero-intro">ChemIsFree helps researchers discover, evaluate and connect the software, databases, datasets and practical workflows used across chemistry and drug discovery.</p>
+      <p class="platform-hero-intro">ChemIsFree brings together useful tools, data and practical guidance for chemistry and drug discovery—making them easier to find, understand and use.</p>
     </div>
   </section>
+
   <section class="platform-section">
     <div class="container">
-      <div class="platform-section-heading"><div><p class="eyebrow">THE FOUR PILLARS</p><h2>From discovery<br>to reproducible work.</h2></div><p>The aim is not to collect links for their own sake. ChemIsFree should help researchers understand what exists, choose tools that fit their needs, learn how to use them and share useful knowledge with others.</p></div>
+      <div class="platform-section-heading">
+        <div><p class="eyebrow">WHAT WE DO</p><h2>One place to<br>start and build.</h2></div>
+        <p>We focus on useful resources, clear explanations and workflows that help turn individual tools into practical research.</p>
+      </div>
       <div class="platform-pillar-grid">
-        <article><span>01 / DISCOVER</span><h3>Find the right resource.</h3><p>A structured, searchable catalogue of scientific software, libraries, databases, datasets and research resources.</p><a href="tools.html">Explore the catalogue ↗</a></article>
-        <article><span>02 / LEARN</span><h3>Understand how to use it.</h3><p>Practical tutorials with prerequisites, actions, expected results, examples and quality checks.</p><a href="tutorials.html">Browse tutorials ↗</a></article>
-        <article><span>03 / BUILD</span><h3>Connect the steps.</h3><p>Customisable research workflows and playbooks that explain inputs, outputs, dependencies and validation.</p><a href="planner.html">Build a workflow ↗</a></article>
-        <article><span>04 / CONTRIBUTE</span><h3>Improve the shared resource.</h3><p>Researchers can suggest tools, correct records, contribute tutorials and help improve scientific workflows.</p><a href="contribute.html">Contribute ↗</a></article>
+        <article><span>01 / DISCOVER</span><h3>Find useful tools.</h3><p>A curated catalogue of software, databases, datasets and scientific resources.</p><a href="tools.html">Explore the catalogue ↗</a></article>
+        <article><span>02 / LEARN</span><h3>Learn by doing.</h3><p>Practical tutorials that help you get started and understand key workflows.</p><a href="tutorials.html">Browse tutorials ↗</a></article>
+        <article><span>03 / CONNECT</span><h3>Build workflows.</h3><p>Connect research steps with guidance on inputs, outputs and validation.</p><a href="planner.html">Build a workflow ↗</a></article>
+        <article><span>04 / SHARE</span><h3>Improve it together.</h3><p>Suggest resources, correct information and contribute knowledge.</p><a href="contribute.html">Get involved ↗</a></article>
       </div>
     </div>
   </section>
+
   <section class="platform-section platform-section-muted">
     <div class="container platform-editorial-grid">
-      <div><p class="eyebrow">CURATION PRINCIPLES</p><h2>Useful beats<br>exhaustive.</h2></div>
+      <div><p class="eyebrow">OUR APPROACH</p><h2>Curated, not<br>just collected.</h2></div>
       <div class="platform-editorial-copy">
-        <p>Inclusion is based on relevance to chemistry, cheminformatics, computational chemistry, laboratory research or drug discovery. ChemIsFree includes independent projects as well as community resources; inclusion does not imply ownership, endorsement or a guarantee of scientific validity.</p>
-        <h3>How records are evaluated</h3>
-        <ol>
-          <li><strong>Relevance:</strong> the resource performs a useful research task or provides a meaningful source of scientific data.</li>
-          <li><strong>Provenance:</strong> the official project, developer, repository, documentation and scientific references are identified where available.</li>
-          <li><strong>Access and licensing:</strong> free access, open-source availability and licence information are distinguished rather than treated as interchangeable.</li>
-          <li><strong>Technical fit:</strong> supported platforms, interfaces, installation methods and hardware requirements are recorded where known.</li>
-          <li><strong>Maintenance:</strong> project activity and ChemIsFree's verification of the record are represented as separate pieces of information.</li>
-          <li><strong>Scientific limitations:</strong> tools are not presented as interchangeable; important assumptions, constraints and validation needs should be stated.</li>
-        </ol>
-        <h3>Verification is not endorsement</h3>
-        <p>A verified record means that ChemIsFree checked the listed information against source material on the recorded date. It does not certify performance, security, regulatory compliance, reproducibility or suitability for a particular project. Users should consult the original developers and publications before relying on a resource.</p>
-      </div>
-    </div>
-  </section>
-  <section class="platform-section">
-    <div class="container platform-editorial-grid">
-      <div><p class="eyebrow">SOURCE OF TRUTH</p><h2>Open data.<br>Transparent changes.</h2></div>
-      <div class="platform-editorial-copy">
-        <p>The website catalogue is generated from structured source files in the ChemIsFree tools repository. The structured records are the canonical data; the website is a presentation layer built from them.</p>
+        <p>We prioritise resources that are relevant, useful and accessible for chemistry, cheminformatics, computational chemistry and drug discovery. We aim to link to official documentation, repositories and publications, and to make access, licensing and technical requirements clear.</p>
+        <p>Inclusion is not an endorsement. Tools have different assumptions and limitations; users should check original sources and validate results for their own research.</p>
+        <h3>Open source, transparent records</h3>
+        <p>The catalogue is maintained as structured, public data, and the website is built from those records. You can inspect the data, suggest corrections or follow development here:</p>
         <div class="platform-resource-list">
-          <a href="https://github.com/ChemIsFree/tools/blob/main/data/tools.yaml" target="_blank" rel="noopener noreferrer">Tool records <span>tools.yaml ↗</span></a>
-          <a href="https://github.com/ChemIsFree/tools/blob/main/data/taxonomy.yaml" target="_blank" rel="noopener noreferrer">Task and domain taxonomy <span>taxonomy.yaml ↗</span></a>
-          <a href="https://github.com/ChemIsFree/tools/blob/main/data/category_curation.yaml" target="_blank" rel="noopener noreferrer">Category curation <span>category_curation.yaml ↗</span></a>
-          <a href="https://github.com/ChemIsFree/website" target="_blank" rel="noopener noreferrer">Website source and issue tracking <span>GitHub ↗</span></a>
+          <a href="https://github.com/ChemIsFree/tools" target="_blank" rel="noopener noreferrer">Tools catalogue <span>GitHub ↗</span></a>
+          <a href="https://github.com/ChemIsFree/website" target="_blank" rel="noopener noreferrer">Website and development <span>GitHub ↗</span></a>
         </div>
-        <h3>Ownership and attribution</h3>
-        <p>Independent projects remain the property of their respective developers and contributors. ChemIsFree aims to link to official websites, repositories, documentation and publications. Where third-party terms restrict reuse, the catalogue should link users to the original source rather than republish protected content.</p>
       </div>
     </div>
   </section>
-  <section class="platform-section platform-section-cta">
-    <div class="container platform-cta-inner"><div><p class="eyebrow">HELP IMPROVE THE INDEX</p><h2>Build the resource<br>you wish existed.</h2><p>Suggest a missing tool, flag outdated information or contribute a practical guide.</p></div><a class="button button-primary" href="contribute.html">Contribute to ChemIsFree ↗</a></div>
+
+  <section class="platform-section">
+    <div class="container">
+      <div class="platform-editorial-grid">
+        <div><p class="eyebrow">THE PEOPLE BEHIND IT</p><h2>Who we are.</h2></div>
+        <div class="platform-editorial-copy">
+          <p>We are a small, growing team of scientists and students who believe scientific knowledge and useful tools should be accessible to everyone.</p>
+          <p>We welcome people who want to contribute, connect and help shape what comes next. We would love to grow the team with chemists, programmers, researchers and curious, creative minds who want to make something better together.</p>
+          <p>Interested in joining? Tell us a little about yourself and how you would like to contribute.</p>
+        </div>
+      </div>
+      <div class="about-contact-grid">
+        <article class="about-contact-card">
+          <h3>Join the team</h3>
+          <p>Share your background, interests or an idea you would like to work on. There is room for different skills and levels of experience.</p>
+          <form class="about-contact-form" data-mail-form>
+            <label>SUBJECT<input name="subject" type="text" value="Joining the ChemIsFree team" required></label>
+            <label>MESSAGE<textarea name="message" placeholder="A little about you, your interests and how you'd like to contribute..." required></textarea></label>
+            <button class="button button-primary" type="submit">Write to us ↗</button>
+          </form>
+          <p class="about-mail-note">Your email app will open with the message addressed to chemisfree2026@gmail.com. Review and send it there.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="platform-section platform-section-muted">
+    <div class="container">
+      <div class="platform-editorial-grid">
+        <div><p class="eyebrow">SUPPORT OPEN SCIENCE</p><h2>Want to<br>sponsor us?</h2></div>
+        <div class="platform-editorial-copy">
+          <p>If your academic institution, research group or company shares our vision, we would be happy to discuss sponsorship or collaboration.</p>
+          <p>Your support can help us maintain and improve the platform, expand educational resources and keep useful scientific knowledge accessible.</p>
+        </div>
+      </div>
+      <div class="about-contact-grid">
+        <article class="about-contact-card">
+          <h3>Discuss sponsorship</h3>
+          <p>Tell us about your organisation and the kind of support or collaboration you have in mind.</p>
+          <form class="about-contact-form" data-mail-form>
+            <label>ORGANISATION<input name="organisation" type="text" placeholder="Institution or company" required></label>
+            <label>SUBJECT<input name="subject" type="text" value="ChemIsFree sponsorship enquiry" required></label>
+            <label>MESSAGE<textarea name="message" placeholder="Tell us about your organisation and proposal..." required></textarea></label>
+            <button class="button button-primary" type="submit">Contact ChemIsFree ↗</button>
+          </form>
+          <p class="about-mail-note">Your email app will open with the message addressed to chemisfree2026@gmail.com. Review and send it there.</p>
+        </article>
+      </div>
+    </div>
   </section>
 </main>
-<footer class="site-footer"><div class="container footer-inner"><div class="footer-brand"><a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a><p>Open chemistry.<br>Open knowledge.</p></div><div class="footer-links"><div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflow Builder</a><a href="tutorials.html">Tutorials</a><a href="tutorials.html#research-playbooks">Research Playbooks</a></div><div><span>COMMUNITY</span><a href="about.html">About &amp; curation</a><a href="contribute.html">Contribute</a></div><div><span>CODE</span><a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div></div><div class="container footer-bottom"><span>© 2026 ChemIsFree</span><span>Built openly.</span></div></footer>
+<footer class="site-footer"><div class="container footer-inner"><div class="footer-brand"><a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a><p>Open chemistry.<br>Open knowledge.</p></div><div class="footer-links"><div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflow Builder</a><a href="tutorials.html">Tutorials</a><a href="tutorials.html#research-playbooks">Research Playbooks</a></div><div><span>COMMUNITY</span><a href="about.html">About</a><a href="contribute.html">Contribute</a></div><div><span>CODE</span><a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div></div><div class="container footer-bottom"><span>© 2026 ChemIsFree</span><span>Built openly.</span></div></footer>
+<script>
+  document.querySelectorAll('[data-mail-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const fields = new FormData(form);
+      const organisation = fields.get('organisation');
+      const subject = String(fields.get('subject') || '').trim();
+      const message = String(fields.get('message') || '').trim();
+      const body = organisation ? 'Organisation: ' + organisation + '\\n\\n' + message : message;
+      window.location.href = 'mailto:chemisfree2026@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+  });
+</script>
 </body>
 </html>
