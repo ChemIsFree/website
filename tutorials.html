@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tutorials — ChemIsFree</title>
-  <meta name="description" content="Practical beginner and intermediate tutorials for PyMOL, DataWarrior, CataList and featured tools across chemistry and drug discovery.">
-  <link rel="stylesheet" href="css/style.css?v=27">
-  <link rel="stylesheet" href="css/tutorials.css?v=3">
+  <title>Tutorials & Research Playbooks — ChemIsFree</title>
+  <meta name="description" content="Practical chemistry and drug-discovery tutorials, plus curated research playbooks that turn scientific questions into reproducible workflows.">
+  <link rel="stylesheet" href="css/style.css?v=29">
+  <link rel="stylesheet" href="css/tutorials.css?v=4">
+  <link rel="stylesheet" href="css/platform-additions.css?v=2">
 </head>
 <body>
 <header class="site-header">
@@ -17,12 +18,11 @@
       <a href="planner.html">Workflow Builder</a>
       <a href="tutorials.html" aria-current="page">Tutorials</a>
       <a href="careers.html">Careers</a>
-      <a href="playbooks.html">Playbooks</a>
       <a href="compare.html">Compare</a>
       <a href="index.html#categories">Categories</a>
       <a href="about.html">About</a>
       <a href="contribute.html">Contribute</a>
-      <a href="#" class="nav-donate">Donate</a>
+      <a href="donate.html" class="nav-donate">Donate</a>
     </nav>
   </div>
 </header>
@@ -32,64 +32,110 @@
     <div class="container">
       <div class="tutorial-hero-meta"><span><strong>CHEMISFREE</strong> / PRACTICAL KNOW-HOW</span><span>LEARN A TOOL · APPLY IT · KEEP THE WORK REPRODUCIBLE</span></div>
       <div class="tutorial-hero-grid">
-        <div><p class="eyebrow">TUTORIAL LIBRARY</p><h1>Learn the tools.<br><em>Do the science.</em></h1></div>
+        <div><p class="eyebrow">LEARN / PLAN / APPLY</p><h1>Learn the tools.<br><em>Do the science.</em></h1></div>
         <div class="tutorial-hero-copy">
-          <p>Hands-on guides for the tools used throughout chemistry and drug discovery. Start with everyday tools, then choose a curated category or subcategory. Each guide opens on its own page with practical instructions.</p>
-          <p class="tutorial-hero-note">BEGINNER-FRIENDLY · REPRODUCIBLE EXAMPLES · OFFICIAL DOWNLOADS</p>
+          <p>Practical, tool-specific instructions and curated research pathways in one place. Start with a hands-on guide when you need to operate a tool, or choose a playbook when you need to plan a broader scientific workflow.</p>
+          <p class="tutorial-hero-note">BEGINNER-FRIENDLY · REPRODUCIBLE EXAMPLES · PRACTICAL WORKFLOWS</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="tutorial-core-section">
+  <section class="tutorial-segment-shell" aria-label="Choose a learning resource">
     <div class="container">
-      <div class="tutorial-section-heading">
-        <div><p class="eyebrow">START HERE / EVERYDAY TOOLS</p><h2>Useful across<br>many workflows.</h2></div>
-        <p>These are the tools you are likely to return to at multiple stages: inspect structures, explore chemical data, manage compounds and move files between applications.</p>
+      <div class="tutorial-segments" role="tablist" aria-label="Tutorial content">
+        <button id="tutorial-tab-guides" class="tutorial-segment is-active" type="button" role="tab" aria-selected="true" aria-controls="tutorial-tools-panel" data-tutorial-tab="tutorial-tools-panel">Tool tutorials</button>
+        <button id="tutorial-tab-playbooks" class="tutorial-segment" type="button" role="tab" aria-selected="false" aria-controls="tutorial-playbooks-panel" data-tutorial-tab="tutorial-playbooks-panel">Research playbooks</button>
       </div>
-      <div class="tutorial-core-grid" id="tutorial-core-tools">
-        <p class="tutorial-loading">Loading featured tools…</p>
-      </div>
+      <p class="tutorial-segment-caption">Choose a practical guide for an individual tool, or a structured starting point for an end-to-end research task.</p>
     </div>
   </section>
 
-  <section class="tutorial-library-section">
-    <div class="container">
-      <div class="tutorial-section-heading tutorial-library-heading">
-        <div><p class="eyebrow">01 / TUTORIAL LIBRARY</p><h2>Find a practical<br>guide.</h2></div>
-        <p>Browse 71 curated subcategory pathways across 14 categories, plus additional cross-workflow guides. Each tool has one canonical tutorial page with prerequisites, practical actions, checkpoints, copyable examples and official resources.</p>
-      </div>
-
-      <div class="tutorial-controls">
-        <label class="tutorial-search-wrap" for="tutorial-search"><span aria-hidden="true">⌕</span><input id="tutorial-search" type="search" placeholder="Search tools, tasks or topics…" autocomplete="off"></label>
-        <div class="tutorial-filter-row" id="tutorial-filters" role="group" aria-label="Filter tutorials">
-          <button type="button" class="is-active" data-area="all" aria-pressed="true">All tutorials</button>
+  <div class="tutorial-content-panels">
+    <div id="tutorial-tools-panel" class="tutorial-tools-panel" role="tabpanel" aria-labelledby="tutorial-tab-guides">
+      <section class="tutorial-core-section">
+        <div class="container">
+          <div class="tutorial-section-heading">
+            <div><p class="eyebrow">START HERE / EVERYDAY TOOLS</p><h2>Useful across<br>many workflows.</h2></div>
+            <p>These are the tools you are likely to return to at multiple stages: inspect structures, explore chemical data, manage compounds and move files between applications.</p>
+          </div>
+          <div class="tutorial-core-grid" id="tutorial-core-tools">
+            <p class="tutorial-loading">Loading featured tools…</p>
+          </div>
         </div>
-        <p id="tutorial-count" class="tutorial-count" aria-live="polite">Loading tutorials…</p>
-      </div>
+      </section>
 
-      <div id="tutorial-grid" class="tutorial-grid">
-        <p class="tutorial-loading">Loading tutorials…</p>
-      </div>
-      <p id="tutorial-empty" class="tutorial-empty" hidden>No tutorials match this search. Try another term or select a different area.</p>
-    </div>
-  </section>
+      <section class="tutorial-library-section">
+        <div class="container">
+          <div class="tutorial-section-heading tutorial-library-heading">
+            <div><p class="eyebrow">01 / TOOL TUTORIALS</p><h2>Find a practical<br>guide.</h2></div>
+            <p>Browse 71 curated subcategory pathways across 14 categories, plus additional cross-workflow guides. Each tool has one canonical tutorial page with prerequisites, practical actions, checkpoints, copyable examples and official resources.</p>
+          </div>
 
-  <section class="tutorial-workflow-cta">
-    <div class="container">
-      <p class="eyebrow">PUT THE TOOLS TOGETHER</p>
-      <div><h2>Not sure what to use next?</h2><p>Build a personalised workflow. Select multiple objectives and the files you already have; the planner adds missing prerequisites and points you to the relevant tutorials.</p></div>
-      <a class="button button-primary" href="planner.html">Build a workflow <span aria-hidden="true">→</span></a>
+          <div class="tutorial-controls">
+            <label class="tutorial-search-wrap" for="tutorial-search"><span aria-hidden="true">⌕</span><input id="tutorial-search" type="search" placeholder="Search tools, tasks or topics…" autocomplete="off"></label>
+            <div class="tutorial-filter-row" id="tutorial-filters" role="group" aria-label="Filter tutorials">
+              <button type="button" class="is-active" data-area="all" aria-pressed="true">All tutorials</button>
+            </div>
+            <p id="tutorial-count" class="tutorial-count" aria-live="polite">Loading tutorials…</p>
+          </div>
+
+          <div id="tutorial-grid" class="tutorial-grid">
+            <p class="tutorial-loading">Loading tutorials…</p>
+          </div>
+          <p id="tutorial-empty" class="tutorial-empty" hidden>No tutorials match this search. Try another term or select a different area.</p>
+        </div>
+      </section>
+
+      <section class="tutorial-workflow-cta">
+        <div class="container">
+          <p class="eyebrow">PUT THE TOOLS TOGETHER</p>
+          <div><h2>Not sure what to use next?</h2><p>Build a personalised workflow. Select multiple objectives and the files you already have; the planner adds missing prerequisites and points you to the relevant tutorials.</p></div>
+          <a class="button button-primary" href="planner.html">Build a workflow <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
     </div>
-  </section>
+
+    <div id="tutorial-playbooks-panel" class="tutorial-playbooks-panel" role="tabpanel" aria-labelledby="tutorial-tab-playbooks" hidden>
+      <section class="tutorial-playbooks-section">
+        <div class="container">
+          <div class="tutorial-section-heading tutorial-playbooks-heading">
+            <div><p class="eyebrow">02 / RESEARCH PLAYBOOKS</p><h2>From a question<br>to a workflow.</h2></div>
+            <p>Start from a structured research pathway, understand the decisions and quality checks, then customise it in the Workflow Builder for the materials, data and tools you have.</p>
+          </div>
+          <p class="tutorial-playbooks-note">These are curated starting templates, not automatic scientific protocols. Every study must adapt the steps to its target, data, model assumptions, experimental context and available computing resources.</p>
+
+          <div class="playbook-grid">
+            <article class="playbook-card"><span>01 / TARGET BIOLOGY</span><h3>Target identification and validation</h3><p>Move from disease biology to a defensible target shortlist, keeping evidence types and target identity traceable.</p><div class="playbook-tags"><i>Target evidence</i><i>Bioactivity</i><i>Druggability</i></div><a href="planner.html?objectives=target-evidence,bioactivity-data&approach=ligand-based">Customise this workflow ↗</a></article>
+            <article class="playbook-card"><span>02 / STRUCTURE-BASED</span><h3>Virtual screening</h3><p>Acquire and prepare a relevant structure, validate the docking setup, screen compounds and inspect shortlisted poses.</p><div class="playbook-tags"><i>Protein structure</i><i>Docking</i><i>Pose validation</i></div><a href="planner.html?objectives=protein-structure,compound-sourcing,pocket-analysis,docking,interaction-analysis&approach=structure-based">Customise this workflow ↗</a></article>
+            <article class="playbook-card"><span>03 / LIGAND-BASED</span><h3>Bioactivity analysis and QSAR</h3><p>Build a curated, endpoint-specific dataset and evaluate models with leakage-resistant splits and applicability-domain checks.</p><div class="playbook-tags"><i>ChEMBL</i><i>SAR</i><i>Model validation</i></div><a href="planner.html?objectives=bioactivity-data,compound-sourcing,qsar,admet&approach=ligand-based">Customise this workflow ↗</a></article>
+            <article class="playbook-card"><span>04 / MOLECULAR SIMULATION</span><h3>Protein–ligand molecular dynamics</h3><p>Prepare a compatible simulation system, document force-field choices, run controlled simulations and analyse trajectories cautiously.</p><div class="playbook-tags"><i>System setup</i><i>MD</i><i>Trajectory analysis</i></div><a href="planner.html?objectives=protein-structure,interaction-analysis,molecular-dynamics&approach=structure-based">Customise this workflow ↗</a></article>
+            <article class="playbook-card"><span>05 / MEDICINAL CHEMISTRY</span><h3>Hit-to-lead and lead optimisation</h3><p>Combine activity evidence, analogue design, property profiling and synthesis planning without treating any single score as a decision.</p><div class="playbook-tags"><i>SAR</i><i>Design</i><i>ADMET</i><i>Synthesis</i></div><a href="planner.html?objectives=bioactivity-data,compound-sourcing,molecular-design,admet,synthesis&approach=mixed">Customise this workflow ↗</a></article>
+            <article class="playbook-card"><span>06 / SYNTHETIC CHEMISTRY</span><h3>Retrosynthesis and route evaluation</h3><p>Generate alternative disconnections, check reaction precedent and starting-material access, then assess practical route constraints.</p><div class="playbook-tags"><i>Retrosynthesis</i><i>Reaction precedent</i><i>Route assessment</i></div><a href="planner.html?objectives=synthesis,chemical-conversion&approach=ligand-based">Customise this workflow ↗</a></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="tutorial-playbooks-editorial">
+        <div class="container tutorial-playbooks-editorial-grid">
+          <div><p class="eyebrow">HOW TO USE THESE</p><h2>A playbook is<br>not a protocol.</h2></div>
+          <div class="tutorial-playbooks-editorial-copy">
+            <p>Each playbook is a structured overview. It should identify inputs, decisions, outputs, failure modes and validation gates. It should not imply that software scores, predicted structures or single simulation trajectories establish experimental truth.</p>
+            <p>The Workflow Builder adds task-level tool recommendations and practical starting guidance. Tutorials show how to operate individual tools. Use both together and preserve your own parameters, data provenance and deviations.</p>
+            <a class="external-link" href="planner.html">Open the Workflow Builder ↗</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
 
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand"><a href="index.html" class="footer-wordmark">ChemIsFree<span>.</span></a><p>Open chemistry.<br>Open knowledge.</p></div>
     <div class="footer-links">
-      <div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflow Builder</a><a href="tutorials.html">Tutorials</a><a href="index.html#categories">Categories</a></div>
-      <div><span>COMMUNITY</span><a href="contribute.html">Suggest a Tool</a></div>
+      <div><span>EXPLORE</span><a href="tools.html">Tools</a><a href="planner.html">Workflow Builder</a><a href="tutorials.html">Tutorials</a><a href="tutorials.html#research-playbooks">Research Playbooks</a><a href="compare.html">Compare</a><a href="index.html#categories">Categories</a></div>
+      <div><span>COMMUNITY</span><a href="contribute.html">Suggest a Tool</a><a href="donate.html">Donate</a></div>
       <div><span>CODE</span><a href="https://github.com/ChemIsFree" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
     </div>
   </div>
@@ -100,5 +146,6 @@
 <script src="js/tutorial-extra-data.js?v=1"></script>
 <script src="js/tutorial-taxonomy.js?v=1"></script>
 <script src="js/tutorials.js?v=4"></script>
+<script src="js/tutorial-tabs.js?v=1"></script>
 </body>
 </html>
