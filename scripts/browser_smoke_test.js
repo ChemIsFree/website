@@ -987,10 +987,44 @@ async function installMockRoutes(page) {
         assert.match(categoryLabels[13], /Organization/);
         const scrollMode = await page.locator(".compare-category-tools").first().evaluate(element => getComputedStyle(element).overflowY);
         assert.equal(scrollMode, "auto", "Each category should have an independently scrollable tool list.");
-        assert.equal(await page.locator('.compare-category[data-category="cheminformatics"] [data-add-tool="rdkit"]').count(), 0,
-            "The featured shortlist should not include non-featured RDKit.");
+        const nonFeaturedApplication = await page.evaluate(async () => {
+            const [catalogueResponse, featuredResponse] = await Promise.all([
+                fetch("data/tools.json?v=4"),
+                fetch("data/featured_tools.json")
+            ]);
+            const catalogue = await catalogueResponse.json();
+            const featured = await featuredResponse.json();
+            const featuredIds = new Set(Object.values(featured.domains || {})
+                .flatMap(entry => Array.isArray(entry.tools) ? entry.tools.map(String) : []));
+            const categoryOrder = [
+                "target-identification", "protein-structures", "visualization", "binding-pockets",
+                "structure-based", "molecular-dynamics", "cheminformatics", "de-novo-design",
+                "ligand-based-qsar", "admet-prediction", "retrosynthesis",
+                "nomenclature-format-conversion", "libraries-datasets", "organization"
+            ];
+            const isResource = tool => {
+                if (tool.catalogue === "app") return false;
+                if (tool.catalogue === "resource") return true;
+                return ["library", "database", "dataset", "educational", "tutorial", "resource"]
+                    .includes(String(tool.resource_type || tool.type || "").toLowerCase());
+            };
+            for (const category of categoryOrder) {
+                const tool = catalogue.find(item => {
+                    const domains = Array.isArray(item.domain) ? item.domain : [item.domain].filter(Boolean);
+                    return domains.includes(category) && !isResource(item) && !featuredIds.has(String(item.id));
+                });
+                if (tool) return { category, id: String(tool.id) };
+            }
+            return null;
+        });
+        assert.ok(nonFeaturedApplication,
+            "The catalogue should contain at least one non-featured application to verify the filter.");
+        const candidateSelector = '.compare-category[data-category="' + nonFeaturedApplication.category +
+            '"] [data-add-tool="' + nonFeaturedApplication.id + '"]';
+        assert.equal(await page.locator(candidateSelector).count(), 0,
+            "The featured view should exclude a non-featured application from its category.");
         await page.locator("#compare-featured-only").uncheck();
-        await page.locator('.compare-category[data-category="cheminformatics"] [data-add-tool="rdkit"]').waitFor({ state: "visible" });
+        await page.locator(candidateSelector).waitFor({ state: "visible" });
         await page.locator("#compare-featured-only").check();
         await page.locator(".compare-table").waitFor();
         assert.equal(await page.locator(".compare-table thead th").count(), 3,
