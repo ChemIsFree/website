@@ -1038,9 +1038,9 @@ async function installMockRoutes(page) {
             "The side-by-side matrix should show two tool columns and one criterion column.");
         await page.locator("#compare-clear").click();
         await page.locator("#compare-search").fill("GNINA");
-        await page.locator('[data-add-tool="gnina"]').click();
+        await page.locator('#compare-search-results [data-add-tool="gnina"]').click();
         await page.locator("#compare-search").fill("AutoDock Vina");
-        await page.locator('[data-add-tool="autodock-vina"]').click();
+        await page.locator('#compare-search-results [data-add-tool="autodock-vina"]').click();
         assert.equal(await page.locator(".compare-table thead th").count(), 3,
             "Researchers should be able to build a comparison from catalogue search.");
 
