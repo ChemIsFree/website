@@ -1,12 +1,37 @@
 (function () {
   "use strict";
+
   const search = document.getElementById("compare-search");
   const results = document.getElementById("compare-search-results");
   const selectedEl = document.getElementById("compare-selected");
   const matrix = document.getElementById("compare-matrix");
   const count = document.getElementById("compare-selected-count");
-  const selected = new Set((new URLSearchParams(location.search).get("ids") || "").split(",").filter(Boolean).slice(0, 4));
+  const featuredToggle = document.getElementById("compare-featured-only");
+  const browser = document.getElementById("compare-category-browser");
+  const browserCount = document.getElementById("compare-browser-count");
+  const selected = new Set((new URLSearchParams(location.search).get("ids") || "")
+    .split(",").filter(Boolean).slice(0, 4));
+
   let tools = [];
+  let featuredIds = new Set();
+  let catalogueReady = false;
+
+  const categories = [
+    { id: "target-identification", label: "Target Identification", priority: "target_identification_priority" },
+    { id: "protein-structures", label: "Protein Structures", priority: "protein_structures_priority" },
+    { id: "visualization", label: "Visualization and Drawing", priority: "visualization_priority" },
+    { id: "binding-pockets", label: "Binding Pockets", priority: "binding_pockets_priority" },
+    { id: "structure-based", label: "Structure-Based" },
+    { id: "molecular-dynamics", label: "Molecular Dynamics" },
+    { id: "cheminformatics", label: "Cheminformatics" },
+    { id: "de-novo-design", label: "De Novo Design" },
+    { id: "ligand-based-qsar", label: "Ligand-Based and QSAR" },
+    { id: "admet-prediction", label: "ADMET Prediction" },
+    { id: "retrosynthesis", label: "Retrosynthesis" },
+    { id: "nomenclature-format-conversion", label: "Nomenclature and Format Conversion" },
+    { id: "libraries-datasets", label: "Libraries and Datasets", priority: "libraries_datasets_priority" },
+    { id: "organization", label: "Organization", priority: "organization_priority" }
+  ];
 
   const fields = [
     ["Availability", tool => list(tool.access)],
@@ -27,27 +52,147 @@
     if (!value) return "Not specified";
     return String(value).replace(/-/g, " ").replace(/\b\w/g, x => x.toUpperCase());
   }
+
   function list(value) {
     const values = Array.isArray(value) ? value.filter(Boolean) : value ? [value] : [];
     return values.length ? values.map(label).join(" · ") : "Not specified";
   }
+
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
-  function getSelected() { return tools.filter(tool => selected.has(tool.id)); }
+
+  function getDomains(tool) {
+    const value = tool && tool.domain;
+    return Array.isArray(value) ? value : value ? [value] : [];
+  }
+
+  function getSelected() {
+    return tools.filter(tool => selected.has(String(tool.id)));
+  }
+
+  function searchMatches(tool, query) {
+    if (!query) return true;
+    const searchable = [
+      tool.name, tool.description, tool.type, tool.resource_type,
+      ...(getDomains(tool)), ...(Array.isArray(tool.tasks) ? tool.tasks : []),
+      ...(Array.isArray(tool.category) ? tool.category : [])
+    ].filter(Boolean).join(" ").toLowerCase();
+    return searchable.includes(query);
+  }
+
+  function categoryTools(category) {
+    const all = tools.filter(tool => getDomains(tool).includes(category.id));
+    const visible = all.filter(tool =>
+      (!featuredToggle.checked || featuredIds.has(String(tool.id))) &&
+      searchMatches(tool, search.value.trim().toLowerCase())
+    );
+
+    if (category.priority) {
+      const priority = tool => {
+        const raw = tool[category.priority];
+        return raw === null || raw === undefined || raw === "" || !Number.isFinite(Number(raw))
+          ? Number.MAX_SAFE_INTEGER : Number(raw);
+      };
+      visible.sort((a, b) => priority(a) - priority(b));
+    }
+
+    if (category.id === "protein-structures") {
+      const isPdb = tool => String(tool.id || "").toLowerCase() === "rcsb-pdb" ||
+        String(tool.name || "").toLowerCase().includes("rcsb protein data bank");
+      visible.sort((a, b) => Number(isPdb(b)) - Number(isPdb(a)));
+    }
+
+    visible.sort((a, b) => {
+      if (category.priority) {
+        const rawA = a[category.priority], rawB = b[category.priority];
+        const pA = rawA === null || rawA === undefined || rawA === "" || !Number.isFinite(Number(rawA))
+          ? Number.MAX_SAFE_INTEGER : Number(rawA);
+        const pB = rawB === null || rawB === undefined || rawB === "" || !Number.isFinite(Number(rawB))
+          ? Number.MAX_SAFE_INTEGER : Number(rawB);
+        if (pA !== pB) return pA - pB;
+      }
+      if (category.id === "protein-structures") {
+        const isPdb = tool => String(tool.id || "").toLowerCase() === "rcsb-pdb" ||
+          String(tool.name || "").toLowerCase().includes("rcsb protein data bank");
+        const pdbDifference = Number(isPdb(b)) - Number(isPdb(a));
+        if (pdbDifference) return pdbDifference;
+      }
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+
+    return { all, visible };
+  }
+
+  function toolButton(tool) {
+    const id = String(tool.id);
+    const isSelected = selected.has(id);
+    const atLimit = selected.size >= 4;
+    const disabled = isSelected || atLimit;
+    const action = isSelected ? "Selected" : atLimit ? "Limit reached" : "+ Add";
+    return '<button class="compare-category-tool' + (isSelected ? ' is-selected' : '') +
+      '" type="button" data-add-tool="' + escapeHtml(id) + '" aria-label="' +
+      escapeHtml((isSelected ? "Already selected: " : "Add ") + tool.name) +
+      '" aria-pressed="' + (isSelected ? "true" : "false") + '"' +
+      (disabled ? " disabled" : "") + '><strong>' + escapeHtml(tool.name) +
+      '</strong><small>' + action + '</small></button>';
+  }
+
+  function renderBrowser() {
+    if (!catalogueReady) return;
+    const query = search.value.trim().toLowerCase();
+    const categoryGroups = categories.map(category => {
+      const { all, visible } = categoryTools(category);
+      const toolsHtml = visible.length
+        ? visible.map(toolButton).join("")
+        : '<p class="compare-category-empty">' +
+          (query ? "No tools in this category match the current search." :
+            featuredToggle.checked ? "No featured entries in this category." : "No entries in this category.") +
+          '</p>';
+      return '<details class="compare-category" open data-category="' + category.id + '">' +
+        '<summary>' + escapeHtml(category.label) + '<span>' +
+        (featuredToggle.checked ? visible.length + " featured / " + all.length + " total" : visible.length + " tools") +
+        '</span></summary><div class="compare-category-tools" tabindex="0" aria-label="' +
+        escapeHtml(category.label + " tools") + '">' + toolsHtml + '</div>' +
+        '<div class="compare-category-tool-count"><span>' + visible.length +
+        ' shown</span><span>' + all.length + ' in catalogue</span></div></details>';
+    });
+
+    const uniqueVisible = new Set();
+    categories.forEach(category => categoryTools(category).visible.forEach(tool => uniqueVisible.add(String(tool.id))));
+    const categoryInstances = categories.reduce((total, category) => total + categoryTools(category).visible.length, 0);
+    browserCount.textContent = uniqueVisible.size.toLocaleString() + " unique resources · " +
+      categoryInstances.toLocaleString() + " category placements · " +
+      categories.length + " categories" + (featuredToggle.checked ? " · Featured view" : " · Full catalogue");
+
+    browser.innerHTML = categoryGroups.join("");
+    if (selected.size >= 4) {
+      browser.querySelectorAll("[data-add-tool]:not(:disabled)").forEach(button => {
+        button.disabled = true;
+        button.querySelector("small").textContent = "Limit reached";
+      });
+    }
+  }
 
   function renderSearch() {
     const query = search.value.trim().toLowerCase();
-    const matches = tools.filter(tool => !selected.has(tool.id) && (
-      !query || [tool.name, tool.description, ...(tool.domain || []), ...(tool.tasks || [])]
-        .filter(Boolean).join(" ").toLowerCase().includes(query)
-    )).slice(0, 12);
+    if (!query || !catalogueReady) {
+      results.innerHTML = "";
+      return;
+    }
+
+    const matches = tools.filter(tool =>
+      !selected.has(String(tool.id)) &&
+      (!featuredToggle.checked || featuredIds.has(String(tool.id))) &&
+      searchMatches(tool, query)
+    ).slice(0, 12);
+
     results.innerHTML = matches.length ? matches.map(tool =>
       '<button class="compare-result" type="button" data-add-tool="' + escapeHtml(tool.id) + '">' +
-        '<span><strong>' + escapeHtml(tool.name) + '</strong><small>' +
-        escapeHtml(list(tool.domain)) + '</small></span><i>+ Add</i></button>'
-    ).join("") : '<p class="compare-muted">No matching unselected tools. Try a broader search.</p>';
+      '<span><strong>' + escapeHtml(tool.name) + '</strong><small>' +
+      escapeHtml(list(getDomains(tool))) + '</small></span><i>+ Add</i></button>'
+    ).join("") : '<p class="compare-muted">No matching unselected tools in this view. Try another term or turn off “Featured only”.</p>';
   }
 
   function syncUrl() {
@@ -62,8 +207,8 @@
     count.textContent = items.length + " / 4";
     selectedEl.innerHTML = items.length ? items.map(tool =>
       '<div class="compare-selected-chip"><span>' + escapeHtml(tool.name) +
-      '</span><button type="button" data-remove-tool="' + escapeHtml(tool.id) + '" aria-label="Remove ' +
-      escapeHtml(tool.name) + '">×</button></div>'
+      '</span><button type="button" data-remove-tool="' + escapeHtml(tool.id) +
+      '" aria-label="Remove ' + escapeHtml(tool.name) + '">×</button></div>'
     ).join("") : '<p class="compare-muted">Choose at least two tools to compare them.</p>';
 
     if (items.length < 2) {
@@ -81,37 +226,74 @@
         header + '</thead><tbody>' + body + '</tbody></table></div>' +
         '<p class="compare-table-note">Use this matrix to identify practical differences. Scientific performance must be evaluated using suitable benchmarks and task-specific validation.</p>';
     }
+
     syncUrl();
     renderSearch();
+    renderBrowser();
   }
 
-  results.addEventListener("click", event => {
-    const button = event.target.closest("[data-add-tool]");
+  function addTool(button) {
     if (!button || selected.size >= 4) return;
-    selected.add(button.dataset.addTool);
+    const id = button.dataset.addTool;
+    if (!id || selected.has(id) || !tools.some(tool => String(tool.id) === id)) return;
+    selected.add(id);
     renderSelected();
-  });
+  }
+
+  results.addEventListener("click", event => addTool(event.target.closest("[data-add-tool]")));
+  browser.addEventListener("click", event => addTool(event.target.closest("[data-add-tool]")));
+
   selectedEl.addEventListener("click", event => {
     const button = event.target.closest("[data-remove-tool]");
     if (!button) return;
     selected.delete(button.dataset.removeTool);
     renderSelected();
   });
-  search.addEventListener("input", renderSearch);
+
+  search.addEventListener("input", () => {
+    renderSearch();
+    renderBrowser();
+  });
+
+  featuredToggle.addEventListener("change", () => {
+    renderSearch();
+    renderBrowser();
+  });
+
   document.getElementById("compare-clear").addEventListener("click", () => {
     selected.clear();
     renderSelected();
   });
 
-  fetch("data/tools.json?v=2", { cache: "no-cache" })
-    .then(response => { if (!response.ok) throw new Error("Catalogue HTTP " + response.status); return response.json(); })
-    .then(data => {
-      tools = data;
-      Array.from(selected).forEach(id => { if (!tools.some(tool => tool.id === id)) selected.delete(id); });
+  Promise.all([
+    fetch("data/tools.json?v=4", { cache: "no-cache" }),
+    fetch("data/featured_tools.json", { cache: "no-cache" })
+  ])
+    .then(async responses => {
+      for (const response of responses) {
+        if (!response.ok) throw new Error("Catalogue request failed (HTTP " + response.status + ").");
+      }
+      return Promise.all(responses.map(response => response.json()));
+    })
+    .then(([catalogue, featuredCatalogue]) => {
+      tools = Array.isArray(catalogue) ? catalogue : [];
+      const featuredDomains = featuredCatalogue && featuredCatalogue.domains || {};
+      Object.values(featuredDomains).forEach(entry => {
+        (entry && Array.isArray(entry.tools) ? entry.tools : [])
+          .forEach(id => featuredIds.add(String(id)));
+      });
+
+      Array.from(selected).forEach(id => {
+        if (!tools.some(tool => String(tool.id) === id)) selected.delete(id);
+      });
+
+      catalogueReady = true;
       renderSelected();
     })
     .catch(error => {
+      browserCount.textContent = "Catalogue unavailable";
+      browser.innerHTML = '<p class="compare-muted">' + escapeHtml(error.message) + '</p>';
       matrix.innerHTML = '<div class="compare-empty"><h3>Catalogue unavailable.</h3><p>' +
-        escapeHtml(error.message) + '. Return to the catalogue and try again later.</p></div>';
+        escapeHtml(error.message) + ' Return to the catalogue and try again later.</p></div>';
     });
 })();
