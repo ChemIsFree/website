@@ -7450,3 +7450,17 @@ button {
         margin-right: 0;
     }
 }
+
+
+/* Homepage secondary action: match the Donate accent and hover treatment. */
+.hero-actions .button-secondary {
+    border-color: var(--lime);
+    background: transparent;
+    color: var(--lime);
+    transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+.hero-actions .button-secondary:hover {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: var(--ink);
+}
