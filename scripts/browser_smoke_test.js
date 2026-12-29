@@ -206,8 +206,13 @@ async function installMockRoutes(page) {
         await page.locator(".nav-donate").click();
         await page.waitForURL(/donate\.html$/);
         const donateHeading = await page.locator(".platform-editorial-grid h2").innerText();
-        assert.ok(donateHeading.includes("Donations are") && donateHeading.includes("not enabled yet"),
-            "Donate should open the transparent support page rather than a dead hash link.");
+        const kofiLink = page.locator('a[href="https://ko-fi.com/chemisfree"]');
+        if (await kofiLink.count()) {
+            assert.ok(await kofiLink.isVisible(), "The enabled Donate page should expose the official Ko-fi support link.");
+        } else {
+            assert.ok(donateHeading.includes("Donations are") && donateHeading.includes("not enabled yet"),
+                "Before financial support is enabled, Donate should show its explicit status rather than a dead hash link.");
+        }
 
         await page.goto(url, { waitUntil: "domcontentloaded" });
         assert.equal(await page.locator('input[name="objective"]').count(), 19,
