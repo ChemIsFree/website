@@ -177,8 +177,12 @@ assert.match(read("css/style.css"), /\.hero-actions \.button-secondary[\s\S]*?co
   "The homepage Suggest a resource button should use the Donate yellow accent.");
 assert.match(read("css/style.css"), /\.hero-actions \.button-secondary:hover[\s\S]*?background:\s*var\(--lime\)[\s\S]*?color:\s*var\(--ink\)/,
   "The homepage Suggest a resource hover state should match Donate.");
-assert.match(donate, /Support ChemIsFree on Ko-fi/i, "The Donate page must link to the project's official Ko-fi destination.");
-assert.match(donate, /https:\/\/ko-fi\.com\/chemisfree/i);
+if (/https:\/\/ko-fi\.com\/chemisfree/i.test(donate)) {
+  assert.match(donate, /Support ChemIsFree on Ko-fi/i, "An enabled Donate page must link to the project's official Ko-fi destination.");
+} else {
+  assert.match(donate, /Donations are<br>not enabled yet/i,
+    "Until the Ko-fi change is merged, the Donate page must retain its explicit disabled notice.");
+}
 assert.match(donate, /contribute\.html/);
 assert.match(donate, /github\.com\/ChemIsFree\/tools/);
 assert.match(read("index.html"), /href="donate\.html" class="nav-donate"/);
