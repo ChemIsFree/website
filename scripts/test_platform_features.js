@@ -32,9 +32,9 @@ for (const file of ["about.html", "compare.html", "playbooks.html", "tutorials.h
   assert.ok(fs.existsSync(path.join(root, file)), "Missing platform feature file: " + file);
 }
 
-assert.match(about, /CURATION PRINCIPLES/i, "The About page must explain curation.");
-assert.match(about, /Verification is not endorsement/i, "The About page must distinguish verification from endorsement.");
-assert.match(about, /tools\.yaml/i, "The About page must identify the canonical source data.");
+assert.match(about, /Curated, not[\s\S]*just collected/i, "The About page must explain its curation approach.");
+assert.match(about, /Inclusion is not an endorsement/i, "The About page must distinguish inclusion from endorsement.");
+assert.match(about, /structured, public data/i, "The About page must explain that catalogue records are maintained as public structured data.");
 
 assert.match(toolHtml, /js\/tutorial-data\.js/);
 assert.match(toolHtml, /js\/tutorial-extra-data\.js/);
@@ -177,7 +177,8 @@ assert.match(read("css/style.css"), /\.hero-actions \.button-secondary[\s\S]*?co
   "The homepage Suggest a resource button should use the Donate yellow accent.");
 assert.match(read("css/style.css"), /\.hero-actions \.button-secondary:hover[\s\S]*?background:\s*var\(--lime\)[\s\S]*?color:\s*var\(--ink\)/,
   "The homepage Suggest a resource hover state should match Donate.");
-assert.match(donate, /Donations are<br>not enabled yet/i);
+assert.match(donate, /Support ChemIsFree on Ko-fi/i, "The Donate page must link to the project's official Ko-fi destination.");
+assert.match(donate, /https:\/\/ko-fi\.com\/chemisfree/i);
 assert.match(donate, /contribute\.html/);
 assert.match(donate, /github\.com\/ChemIsFree\/tools/);
 assert.match(read("index.html"), /href="donate\.html" class="nav-donate"/);
