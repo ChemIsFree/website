@@ -44,7 +44,7 @@
     const code = main.querySelector(".workflow-code-card");
     if (code) advanced.appendChild(code);
 
-    if (advanced.children.length > 1) main.appendChild(advanced);
+    if (advanced.children.length > 0) main.appendChild(advanced);
 
     const cards = Array.from(aside.querySelectorAll(".workflow-tool-card"));
     cards.forEach(function (toolCard) {
