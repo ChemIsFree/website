@@ -973,7 +973,7 @@ async function installMockRoutes(page) {
         const aboutResponse = await page.goto(new URL("/about.html", url).toString(), { waitUntil: "domcontentloaded" });
         assert.ok(aboutResponse && aboutResponse.ok(), "The About and curation page should load.");
         assert.match(await page.locator(".platform-hero h1").innerText(), /Open tools/i);
-        assert.ok(await page.getByText("Verification is not endorsement").isVisible());
+        assert.ok(await page.getByText("Inclusion is not an endorsement").isVisible());
 
         const legacyPlaybooksResponse = await page.goto(new URL("/playbooks.html", url).toString(), { waitUntil: "domcontentloaded" });
         assert.ok(legacyPlaybooksResponse && legacyPlaybooksResponse.ok(), "The legacy Playbooks URL should remain available.");
