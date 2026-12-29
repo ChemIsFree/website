@@ -1,0 +1,86 @@
+/* Compact, progressive-disclosure layout for generated workflow steps. */
+.workflow-step-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+.workflow-compact-input {
+  margin: 0 0 0.85rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.92rem;
+}
+.workflow-step-list {
+  margin-top: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+.workflow-step-list li {
+  margin-bottom: 0.45rem;
+}
+.workflow-compact-details {
+  margin: 0.8rem 0;
+  border: 1px solid var(--line, rgba(120,120,120,.25));
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  background: rgba(120,120,120,.035);
+}
+.workflow-compact-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  list-style-position: inside;
+}
+.workflow-compact-details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+.workflow-advanced-guidance > .workflow-subheading {
+  margin-top: 0.9rem;
+}
+.workflow-advanced-guidance > .workflow-subheading:first-of-type {
+  margin-top: 0;
+}
+.workflow-advanced-guidance .workflow-tip-list,
+.workflow-advanced-guidance .workflow-output-list {
+  margin-bottom: 0.8rem;
+}
+.workflow-more-actions {
+  margin-top: 0.6rem;
+}
+.workflow-tool-card .workflow-tool-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+}
+.workflow-tool-setup {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.75rem;
+}
+.workflow-tool-setup .workflow-tool-install,
+.workflow-tool-setup .workflow-tool-download {
+  display: block;
+  margin: 0.45rem 0;
+}
+.workflow-alternatives {
+  margin-top: 0.8rem;
+}
+.workflow-alternatives > summary {
+  font-size: 0.86rem;
+}
+.workflow-alternatives .workflow-tool-card {
+  margin-top: 0.75rem;
+}
+.workflow-start-note {
+  margin-top: 0.6rem;
+}
+.workflow-start-note .workflow-quick-start {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .workflow-compact-details {
+    padding: 0.65rem 0.75rem;
+  }
+}
