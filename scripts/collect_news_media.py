@@ -146,7 +146,7 @@ def parse_youtube_feed(payload, source):
         if not link and video_id: link="https://www.youtube.com/watch?v="+video_id
         if not thumbnail and video_id: thumbnail="https://i.ytimg.com/vi/"+video_id+"/hqdefault.jpg"
         if title and video_id and link and thumbnail and published:
-            items.append({"id":video_id,"title":plain(title),"url":link,"thumbnail":thumbnail,"channel_name":source["name"],"channel_url":source["channel_url"],"published_at":published,"category":source["category"],"category_label":source["category_label"]})
+            items.append({"id":video_id,"source_id":source["id"],"title":plain(title),"url":link,"thumbnail":thumbnail,"channel_name":source["name"],"channel_url":source["channel_url"],"published_at":published,"category":source["category"],"category_label":source["category_label"]})
     return items
 
 def collect_videos():
