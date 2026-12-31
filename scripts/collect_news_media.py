@@ -65,7 +65,9 @@ def choose_commons_image(story, payload):
         if mime not in {"image/jpeg","image/png","image/webp"}: continue
         if int(info.get("width",0))<600 or int(info.get("height",0))<300: continue
         description=plain(meta.get("ImageDescription",{}).get("value",""))
-        artist=plain(meta.get("Artist",{}).get("value","")) or "Creator not credited"
+        artist=plain(meta.get("Artist",{}).get("value",""))
+        if license_name.lower().startswith("cc by") and not artist: continue
+        artist=artist or "Creator not credited"
         title=plain(page.get("title",""))
         combined=tokens(title+" "+description)
         overlap=query_tokens & combined
