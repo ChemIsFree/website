@@ -16,9 +16,10 @@ VIDEO_SOURCES = ROOT / "data/video-sources.json"
 VIDEOS = ROOT / "data/news-videos.json"
 USER_AGENT = "ChemIsFree-MediaCollector/1.0 (https://github.com/ChemIsFree/website)"
 TIMEOUT = 25
-IMAGE_LIMIT_PER_RUN = 12
+IMAGE_LIMIT_PER_RUN = 18
+IMAGE_SEARCH_VERSION = 2
 VIDEO_RETENTION_DAYS = 180
-STOP = {"about","after","against","among","around","behind","being","could","from","have","into","more","new","over","research","study","that","their","there","these","this","through","using","what","when","with","would","your","chemistry","chemical"}
+STOP = {"about","after","against","among","around","behind","being","could","from","have","into","more","new","over","research","study","that","their","there","these","this","through","using","what","when","with","would","your","chemistry","chemical","revealing","hidden","electronic","redistribution","behind","waste","could","give","traditional","water","resistant","makeover","why","smell","like","christmas","means","from","into","based","using","newly"}
 
 class TextOnly(HTMLParser):
     def __init__(self):
@@ -85,9 +86,12 @@ def choose_commons_image(story, payload):
     candidates.sort(key=lambda x:x[0],reverse=True)
     return candidates[0][1] if candidates else None
 
+def search_terms(title):
+    words=[w.lower() for w in re.findall(r"[a-zA-Z0-9]+",str(title or "")) if len(w)>2 and w.lower() not in STOP]
+    return words[:6]
+
 def commons_lookup(story):
-    words=[w for w in re.findall(r"[a-zA-Z0-9-]+",story.get("title","")) if len(w)>2 and w.lower() not in STOP]
-    query=" ".join(words[:9])
+    query=" ".join(search_terms(story.get("title","")))
     if len(query)<5:return None
     params={"action":"query","format":"json","generator":"search","gsrsearch":query+" filetype:bitmap","gsrnamespace":6,"gsrlimit":8,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":900}
     url="https://commons.wikimedia.org/w/api.php?"+urlencode(params)
@@ -97,7 +101,7 @@ def collect_images():
     news=json.loads(NEWS.read_text(encoding="utf-8"))
     previous=json.loads(IMAGES.read_text(encoding="utf-8")) if IMAGES.exists() else {"images":{}}
     images=dict(previous.get("images",{}))
-    attempted=set(previous.get("attempted",[]))
+    attempted=set(previous.get("attempted",[])) if previous.get("search_version")==IMAGE_SEARCH_VERSION else set()
     missing=[x for x in news.get("items",[]) if x.get("id") not in images and x.get("id") not in attempted]
     for story in missing[:IMAGE_LIMIT_PER_RUN]:
         try:
@@ -110,7 +114,7 @@ def collect_images():
     active={x.get("id") for x in news.get("items",[])}
     images={k:v for k,v in images.items() if k in active}
     attempted={k for k in attempted if k in active}
-    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"),"images":images,"attempted":sorted(attempted),"notice":"Images are selected from Wikimedia Commons only when a compatible licence and attribution metadata are available. Each image links to its file page."}
+    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"),"images":images,"attempted":sorted(attempted),"search_version":IMAGE_SEARCH_VERSION,"notice":"Images are selected from Wikimedia Commons only when a compatible licence and attribution metadata are available. Each image links to its file page."}
     IMAGES.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("Stored "+str(len(images))+" licensed Commons images for "+str(len(news.get("items",[])))+" stories.")
     return result
