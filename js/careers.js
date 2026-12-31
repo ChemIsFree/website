@@ -260,6 +260,10 @@
     const destination = safeHttpUrl(job.apply_url || job.canonical_url);
     const deadline = deadlineBadge(job.deadline);
     const safeDestination = escapeHtml(destination || "#");
+    const attributionUrl = job.provider === "adzuna" ? safeHttpUrl(job.provider_attribution_url) : "";
+    const attribution = attributionUrl
+      ? '<a class="career-source-attribution" href="' + escapeHtml(attributionUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Adzuna source attribution">Adzuna</a>'
+      : "";
     return '<article class="career-job-card"><div class="career-job-main">' +
       '<div class="career-job-source"><span>' + escapeHtml(source) + '</span><span>·</span><span>' + escapeHtml(position) + "</span></div>" +
       '<h3><a href="' + safeDestination + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(title) + "</a></h3>" +
@@ -268,7 +272,7 @@
       (published ? "<span>Posted " + escapeHtml(published) + "</span>" : "") +
       (checked ? "<span>Checked " + escapeHtml(checked) + "</span>" : "") + "</div>" +
       (tags.length ? '<div class="career-job-tags">' + tags.map(tag => "<span>" + escapeHtml(tag) + "</span>").join("") + "</div>" : "") +
-      "</div><div class=\"career-job-side\">" + (deadline || "") +
+      "</div><div class=\"career-job-side\">" + attribution + (deadline || "") +
       (destination ? '<a class="career-apply-link" href="' + safeDestination + '" target="_blank" rel="noopener noreferrer">Original vacancy ↗</a>' : "") +
       "</div></article>";
   }
@@ -313,11 +317,14 @@
       allJobs = Array.isArray(data.items) ? data.items : [];
       sourceMetadata = data;
       const generated = prettyDate(data.generated_at);
-      const sourceCount = Array.isArray(data.sources_checked) ? data.sources_checked.length : 0;
-      const okCount = Array.isArray(data.sources_checked)
-        ? data.sources_checked.filter(source => source.status === "success").length : 0;
+      const sourceRows = Array.isArray(data.sources_checked) ? data.sources_checked : [];
+      const activeSources = sourceRows.filter(source => source.status !== "not_configured");
+      const sourceCount = activeSources.length;
+      const okCount = activeSources.filter(source => source.status === "success").length;
+      const pendingProviders = sourceRows.filter(source => source.status === "not_configured").map(source => source.name);
       if (generated) {
-        $("#careers-data-status").textContent = "Last collection: " + generated + " · " + okCount + " of " + sourceCount + " registered feeds checked successfully.";
+        $("#careers-data-status").textContent = "Last collection: " + generated + " · " + okCount + " of " + sourceCount + " configured feeds checked successfully." +
+          (pendingProviders.length ? " · Awaiting credentials: " + pendingProviders.join(", ") + "." : "");
       } else {
         $("#careers-data-status").textContent = "No automated collection has been published yet. External searches are ready below.";
       }
