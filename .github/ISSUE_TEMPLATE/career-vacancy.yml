@@ -1,0 +1,89 @@
+name: Submit a research or chemistry vacancy
+description: Suggest a PhD, postdoctoral, academic or chemistry-related industry opportunity for ChemIsFree Careers.
+title: "[Vacancy] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping the research community discover opportunities. Submissions are reviewed before publication. Please provide the original employer or institution vacancy page. Do not include CVs, application documents or personal data.
+  - type: input
+    id: vacancy_title
+    attributes:
+      label: Vacancy title
+      placeholder: PhD position in medicinal chemistry
+    validations:
+      required: true
+  - type: input
+    id: organisation
+    attributes:
+      label: University, institute or employer
+    validations:
+      required: true
+  - type: dropdown
+    id: position_type
+    attributes:
+      label: Position type
+      options:
+        - PhD / Doctoral
+        - Postdoctoral
+        - Research staff
+        - Academic / Faculty
+        - Industry
+        - Internship / Graduate
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: chemistry_area
+    attributes:
+      label: Chemistry or research area
+      placeholder: Computational chemistry, medicinal chemistry, analytical chemistry…
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      placeholder: City, country or remote
+    validations:
+      required: true
+  - type: dropdown
+    id: workplace
+    attributes:
+      label: Workplace arrangement
+      options:
+        - On-site
+        - Hybrid
+        - Remote
+        - Not specified
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Application deadline (if stated)
+      placeholder: YYYY-MM-DD or Not stated
+    validations:
+      required: false
+  - type: input
+    id: vacancy_url
+    attributes:
+      label: Original vacancy URL
+      placeholder: https://…
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you find this vacancy?
+      placeholder: Employer website, EURAXESS, university page…
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional information (optional)
+      description: Include useful context or corrections, but not personal data.
+      render: text
+    validations:
+      required: false
