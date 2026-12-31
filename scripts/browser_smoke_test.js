@@ -163,6 +163,7 @@ async function installMockRoutes(page) {
             ["planner.html", "Workflow Builder"],
             ["tutorials.html", "Tutorials"],
             ["careers.html", "Careers"],
+            ["news.html", "News"],
             ["compare.html", "Compare"],
             ["index.html#categories", "Categories"],
             ["about.html", "About"],
@@ -171,7 +172,7 @@ async function installMockRoutes(page) {
         ];
         for (const routeName of [
             "index.html", "tools.html", "tool.html", "planner.html", "tutorials.html",
-            "tutorial.html", "careers.html", "compare.html",
+            "tutorial.html", "careers.html", "news.html", "compare.html",
             "about.html", "contribute.html", "donate.html"
         ]) {
             const navResponse = await page.goto(new URL("/" + routeName, url).toString(), { waitUntil: "domcontentloaded" });
