@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "policy": "Curated official science-organisation YouTube channel Atom feeds. Display video title, channel, upload date and YouTube-provided thumbnail as a link to the original YouTube video. No video downloads, rehosting or embedded playback.",
+  "sources": [
+    {
+      "id": "acs",
+      "name": "American Chemical Society",
+      "channel_id": "UCBNvvmhKeuZZhWCA7Yddkig",
+      "channel_url": "https://www.youtube.com/channel/UCBNvvmhKeuZZhWCA7Yddkig",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBNvvmhKeuZZhWCA7Yddkig",
+      "category": "science-news",
+      "category_label": "Science & research",
+      "description": "Chemistry research, scientific ideas and developments from the American Chemical Society.",
+      "enabled": true
+    },
+    {
+      "id": "rsc",
+      "name": "Royal Society of Chemistry",
+      "channel_id": "UCRaqrYgbZAdqCl-_tpG150Q",
+      "channel_url": "https://www.youtube.com/channel/UCRaqrYgbZAdqCl-_tpG150Q",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCRaqrYgbZAdqCl-_tpG150Q",
+      "category": "learn-explore",
+      "category_label": "Learn & explore",
+      "description": "Chemistry explainers, demonstrations and educational content from the Royal Society of Chemistry.",
+      "enabled": true
+    }
+  ]
+}
