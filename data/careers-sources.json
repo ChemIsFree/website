@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Employer job boards exposed through Lever's documented public Postings API. Lever says published listings may be scraped by third parties. The collector stores concise vacancy metadata and original URLs, not full job descriptions.",
+  "description": "Curated employer job boards. Lever public postings are collected under Lever's explicit third-party scraping statement. Teamtailor partner XML and employer-authorised Personio XML feeds are supported but remain inactive until the required feed access/permission is obtained. Only concise vacancy metadata and original URLs are published.",
   "public_api_sources": [
     {
       "id": "lever-tahoe-therapeutics",
@@ -136,6 +136,46 @@
       "careers_url": "https://jobs.lever.co/charmindustrial",
       "evidence_url": "https://jobs.lever.co/charmindustrial/e9366d6f-63fc-4c6d-b00d-9e1d83cffe34",
       "enabled": true
+    },
+    {
+      "id": "lever-postera",
+      "name": "PostEra",
+      "adapter": "lever",
+      "board": "postera",
+      "careers_url": "https://jobs.lever.co/postera",
+      "evidence_url": "https://jobs.lever.co/postera/f89193c2-d755-47e9-95f3-3dc1c99f41e6",
+      "enabled": true
+    },
+    {
+      "id": "lever-rezo-therapeutics",
+      "name": "Rezo Therapeutics",
+      "adapter": "lever",
+      "board": "rezotx",
+      "careers_url": "https://jobs.lever.co/rezotx",
+      "evidence_url": "https://jobs.lever.co/rezotx/49fa0d4d-987a-41e1-8001-8a521603193e",
+      "enabled": true
+    },
+    {
+      "id": "lever-orca-bio",
+      "name": "Orca Bio",
+      "adapter": "lever",
+      "board": "orcabiosystems",
+      "careers_url": "https://jobs.lever.co/orcabiosystems",
+      "evidence_url": "https://jobs.lever.co/orcabiosystems/15b0f6cb-319b-4608-8436-166dc1b08325",
+      "enabled": true
     }
-  ]
+  ],
+  "partner_feed_sources": [
+    {
+      "id": "teamtailor-job-board-partner",
+      "name": "Teamtailor partner XML feed",
+      "adapter": "teamtailor_xml",
+      "feed_url_env": "TEAMTAILOR_PARTNER_FEED_URL",
+      "careers_url": "https://www.teamtailor.com/",
+      "enabled": true,
+      "permission_status": "pending_provider_partner_approval",
+      "notes": "Configure TEAMTAILOR_PARTNER_FEED_URL GitHub Actions secret only after Teamtailor approves ChemIsFree and issues the dedicated job-board XML feed URL."
+    }
+  ],
+  "employer_authorised_feeds": []
 }
