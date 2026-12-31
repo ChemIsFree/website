@@ -95,7 +95,7 @@ def collect_images():
     news=json.loads(NEWS.read_text(encoding="utf-8"))
     previous=json.loads(IMAGES.read_text(encoding="utf-8")) if IMAGES.exists() else {"images":{}}
     images=dict(previous.get("images",{}))
-    missing=[x for x in news.get("items",[]) if x.get("id") not in images]
+    attempted=set(previous.get("attempted",[]))\n    missing=[x for x in news.get("items",[]) if x.get("id") not in images and x.get("id") not in attempted]
     for story in missing[:IMAGE_LIMIT_PER_RUN]:
         try:
             image=commons_lookup(story)
@@ -179,7 +179,9 @@ def collect_videos():
 if __name__=="__main__":
     try:
         collect_images()
+    except Exception as exc:
+        print("Commons image collection warning: "+str(exc),file=sys.stderr)
+    try:
         collect_videos()
     except Exception as exc:
-        print("News media collection failed: "+str(exc),file=sys.stderr)
-        raise
+        print("YouTube collection warning; existing video edition retained: "+str(exc),file=sys.stderr)
