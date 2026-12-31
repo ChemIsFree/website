@@ -2,18 +2,21 @@
 
 ChemIsFree's Chemistry News page is a static editorial interface backed by a daily RSS collection. It is separate from the Careers collector.
 
-## Enabled sources
+## Enabled source
 
 | Publisher | Feed | Website-use basis |
 |---|---|---|
-| ScienceDaily | [All News RSS](https://www.sciencedaily.com/rss/all.xml) | [RSS terms](https://www.sciencedaily.com/terms.htm) permit website use of feed headlines and brief summaries, require the source name and functional original-story link, and prohibit full-text reproduction or alteration of feed content. |
-| Phys.org | [RSS syndication](https://phys.org/feeds/) | [News Feed Services](https://phys.org/feeds/) are offered free for website use; feed content must retain Phys.org credit and headlines/links must not be changed. |
+| Phys.org | [Dedicated Chemistry RSS feed](https://phys.org/rss-feed/chemistry-news/) | [News Feed Services](https://phys.org/feeds/) are offered free for personal and commercial website use; retain Phys.org credit and do not change feed headlines or links. |
 
 The collector requests RSS endpoints only. It does not crawl article pages, download images, or republish full articles. Titles, summaries and original URLs are retained from feeds. Stories are categorised for filtering, but publisher-supplied titles and summaries are not rewritten.
 
 ## Images
 
 Current RSS syndication terms do not establish a blanket right to republish article photographs. ChemIsFree therefore does not download, hotlink or redistribute publisher images. The News page uses original CSS-generated editorial artwork. If a publisher grants image syndication permission, image display must be added source-by-source with the permission basis documented.
+
+## Disabled sources awaiting permission or verification
+
+- Science Daily — disabled because its [RSS terms](https://www.sciencedaily.com/terms.htm) state that storing feed content in a database or other organisational structure requires prior written consent, and limit stored content to approximately 40 headlines/summaries. Written clarification/consent is needed before ChemIsFree stores these records in its daily JSON edition.
 
 ## Sources awaiting permission or verification
 
@@ -40,4 +43,4 @@ python scripts/test_news_collector.py
 node --check js/news.js
 ```
 
-The first collection is triggered automatically when the collector or source registry is first merged to main. Later collections run on the daily schedule; a manual dispatch is also available in GitHub Actions.
+The first collection is triggered automatically when the collector or source registry is first merged to main. Later collections run on the daily schedule; a manual dispatch is also available in GitHub Actions. Only currently enabled sources are retained in the published edition; items from a source disabled in the registry are removed on the next successful collection.
