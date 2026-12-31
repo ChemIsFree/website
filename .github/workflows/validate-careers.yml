@@ -1,0 +1,40 @@
+name: Validate ChemIsFree Careers
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/collect_careers.py"
+      - "scripts/collect_partner_careers.py"
+      - "tests/**"
+      - "data/careers-sources.json"
+      - "data/careers.json"
+      - ".github/workflows/validate-careers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compile collectors
+        run: python -m py_compile scripts/collect_careers.py scripts/collect_partner_careers.py
+
+      - name: Validate JSON data
+        run: |
+          python -m json.tool data/careers-sources.json > /dev/null
+          python -m json.tool data/careers.json > /dev/null
+
+      - name: Run adapter tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v

@@ -81,3 +81,22 @@
   .career-job-card { grid-template-columns:1fr; gap:16px; }
   .career-job-side { flex-direction:row; align-items:center; justify-content:space-between; }
 }
+
+
+/* Adzuna requires each displayed advert to carry a linked attribution label
+   with a minimum 116 × 23 px display area. */
+.career-source-attribution {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-width:116px;
+  min-height:23px;
+  padding:3px 8px;
+  border:1px solid #d5d3ca;
+  background:#fff;
+  color:#51408f;
+  font:700 10px "DM Sans",sans-serif;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
