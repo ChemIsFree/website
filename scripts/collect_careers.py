@@ -158,7 +158,8 @@ def parse_teamtailor_feed(xml_text: str) -> list[dict[str, Any]]:
             if label: locations.append(label)
         remote = xml_child_text(job, "remotestatus").lower()
         workplace = "remote" if remote == "fully" else "hybrid" if remote == "hybrid" else "onsite" if remote == "none" else ""
-        records.append({"id": xml_child_text(job, "referencenumber"), "text": xml_child_text(job, "title"), "hostedUrl": xml_child_text(job, "url"), "applyUrl": xml_child_text(job, "applyurl") or xml_child_text(job, "url"), "createdAt": xml_child_text(job, "createddate") or xml_child_text(job, "startdate"), "country": xml_child_text(job, "locations/location/country") or xml_child_text(job, "headquarters/country"), "categories": {"location": " · ".join(locations), "department": xml_child_text(job, "department/name"), "team": xml_child_text(job, "role/name"), "commitment": xml_child_text(job, "employmenttype")}, "workplaceType": workplace, "descriptionPlain": xml_child_text(job, "description")})
+        records.append({"id": ":".join(value for value in (xml_child_text(job, "companyuuid"), xml_child_text(job, "referencenumber")) if value),
+            "company": xml_child_text(job, "company"), "text": xml_child_text(job, "title"), "hostedUrl": xml_child_text(job, "url"), "applyUrl": xml_child_text(job, "applyurl") or xml_child_text(job, "url"), "createdAt": xml_child_text(job, "createddate") or xml_child_text(job, "startdate"), "country": xml_child_text(job, "locations/location/country") or xml_child_text(job, "headquarters/country"), "categories": {"location": " · ".join(locations), "department": xml_child_text(job, "department/name"), "team": xml_child_text(job, "role/name"), "commitment": xml_child_text(job, "employmenttype")}, "workplaceType": workplace, "descriptionPlain": xml_child_text(job, "description")})
     return records
 
 def parse_personio_feed(xml_text: str, feed_url: str) -> list[dict[str, Any]]:
@@ -348,7 +349,7 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
     return {
         "id": digest,
         "title": title,
-        "organisation": source["name"],
+        "organisation": str(job.get("company") or source["name"]),
         "position_type": position_type,
         "chemistry_subcategories": fields,
         "location": location or "Not specified by employer",
@@ -361,7 +362,7 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
             [str(source.get("name") or ""), department, team] + fields + extract_skill_terms(classification_text)
         )),
         "source_id": source["id"],
-        "source_name": source["name"],
+        "source_name": source.get("source_name", source["name"]),
         "source_record_id": record_id,
         "source_url": source.get("careers_url", ""),
         "canonical_url": url,
