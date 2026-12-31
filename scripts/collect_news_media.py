@@ -95,7 +95,8 @@ def collect_images():
     news=json.loads(NEWS.read_text(encoding="utf-8"))
     previous=json.loads(IMAGES.read_text(encoding="utf-8")) if IMAGES.exists() else {"images":{}}
     images=dict(previous.get("images",{}))
-    attempted=set(previous.get("attempted",[]))\n    missing=[x for x in news.get("items",[]) if x.get("id") not in images and x.get("id") not in attempted]
+    attempted=set(previous.get("attempted",[]))
+    missing=[x for x in news.get("items",[]) if x.get("id") not in images and x.get("id") not in attempted]
     for story in missing[:IMAGE_LIMIT_PER_RUN]:
         try:
             image=commons_lookup(story)
