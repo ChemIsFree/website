@@ -41,6 +41,29 @@ class CareersCollectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collector.api_url({"adapter": "greenhouse", "board": "example"})
 
+    def test_teamtailor_partner_xml_feed_is_normalized(self):
+        xml = """<source><job><company>Example Bio</company><companyuuid>company-1</companyuuid><referencenumber>tt-7</referencenumber><title>Medicinal Chemistry Scientist</title><description>Lead small molecule drug discovery and medicinal chemistry.</description><createddate>2026-12-01T10:00:00Z</createddate><remotestatus>hybrid</remotestatus><url>https://careers.example/jobs/7</url><applyurl>https://careers.example/jobs/7/apply</applyurl><locations><location><city>Basel</city><country>Switzerland</country></location></locations><department><name>Discovery</name></department><role><name>Medicinal Chemistry</name></role></job></source>"""
+        rows = collector.parse_teamtailor_feed(xml)
+        record = collector.normalize_job({**self.source(), "adapter": "teamtailor_xml", "id": "tt-example", "name": "Teamtailor partner feed", "source_name": "Teamtailor"}, rows[0], "2026-12-24T00:00:00Z")
+        self.assertEqual(record["title"], "Medicinal Chemistry Scientist")
+        self.assertEqual(record["organisation"], "Example Bio")
+        self.assertEqual(record["source_name"], "Teamtailor")
+        self.assertEqual(record["workplace_mode"], "hybrid")
+        self.assertIn("Basel", record["location"])
+        self.assertIn("Medicinal chemistry & drug design", record["chemistry_subcategories"])
+
+    def test_personio_xml_feed_is_normalized_and_uses_documented_job_url(self):
+        xml = """<workzag-jobs><position><id>42</id><name>PhD in Synthetic Chemistry</name><office>Berlin</office><department>Research</department><recruitingCategory>Organic Chemistry</recruitingCategory><jobDescriptions><jobDescription><name>Tasks</name><value><![CDATA[Develop organic synthesis methods and chemical reactions.]]></value></jobDescription></jobDescriptions><employmentType>permanent</employmentType><schedule>full-time</schedule><createdAt>2026-11-20T12:00:00+00:00</createdAt></position></workzag-jobs>"""
+        feed_url = "https://example.jobs.personio.de/xml?language=en"
+        rows = collector.parse_personio_feed(xml, feed_url)
+        self.assertEqual(rows[0]["hostedUrl"], "https://example.jobs.personio.de/job/42")
+        record = collector.normalize_job({"id":"personio-example","name":"Example GmbH","adapter":"personio_xml","careers_url":"https://example.jobs.personio.de"}, rows[0], "2026-12-24T00:00:00Z")
+        self.assertEqual(record["position_type"], "phd")
+        self.assertIn("Organic & synthetic chemistry", record["chemistry_subcategories"])
+
+    def test_xml_adapters_reject_unexpected_roots(self):
+        with self.assertRaises(RuntimeError): collector.parse_teamtailor_feed("<html/>")
+        with self.assertRaises(RuntimeError): collector.parse_personio_feed("<html/>", "https://example.jobs.personio.de/xml")
     def test_paginates_until_the_last_partial_page(self):
         source = self.source()
         first_page = [{"id": str(index)} for index in range(100)]

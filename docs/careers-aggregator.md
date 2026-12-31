@@ -4,7 +4,7 @@
 
 The Careers page combines two complementary discovery routes:
 
-1. **Collected employer vacancies** from registered, public job-board APIs. These are concise vacancy records with a direct employer application link, source provenance and collection timestamp.
+1. **Collected employer vacancies** from registered public job-board APIs and explicitly authorised partner/employer feeds. These are concise vacancy records with a direct employer application link, source provenance and collection timestamp.
 2. **Query-specific external searches** for platforms whose listings are not available through a verified public feed or approved republication agreement. ChemIsFree passes the user's keywords, role type, chemistry area and location into those searches. LinkedIn receives a native Jobs search URL; other providers use a domain-restricted web search until a stable, documented provider search URL or approved integration is verified.
 
 External search results remain on their original platforms. They are not represented as ChemIsFree-verified vacancy cards.
@@ -15,9 +15,9 @@ A website being publicly visible, having a permissive-looking `robots.txt`, or b
 
 ### Automated public API sources
 
-The initial automatic collector uses the **Lever Postings API** only. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
+The collector uses the **Lever Postings API** for employer boards whose public pages have been verified, plus opt-in XML adapters for Teamtailor's dedicated job-board partner feed and employer-authorised Personio feeds. The Teamtailor and Personio adapters remain inactive until their access conditions are met. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
 
-Initial Lever employer boards, identified from canonical public job pages:
+The curated Lever employer registry currently includes these 18 boards, identified from canonical public job pages:
 - Tahoe Therapeutics
 - Kimia Therapeutics
 - Psivant Therapeutics
@@ -27,6 +27,15 @@ Initial Lever employer boards, identified from canonical public job pages:
 - Retro Biosciences
 - OTI Lumionics
 - GenBio AI
+- Atrium Therapeutics
+- Lexeo Therapeutics
+- Celerion
+- KCAS Bio
+- Prolific Machines
+- Charm Industrial
+- PostEra
+- Rezo Therapeutics
+- Orca Bio
 
 The board registry is an auditable allow-list, not a crawler that discovers arbitrary websites. A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Some boards contain roles outside chemistry; the collector publishes only records that can be classified from public title, department, team or location metadata. Lever listings are paginated so a large employer board is not silently truncated.
 
@@ -36,20 +45,32 @@ The board registry is an auditable allow-list, not a crawler that discovers arbi
 
 Official API / partner references:
 - Lever Postings API: https://github.com/lever/postings-api
+- Teamtailor Job Board partner integration: https://partner.teamtailor.com/job_boards/
+- Personio XML open-position feed: https://developer.personio.de/docs/retrieving-open-job-positions
 - Ashby Integration Partners and dedicated partner job feeds: https://developers.ashbyhq.com/docs/integration-partners
 - Ashby Public Job Posting API: https://developers.ashbyhq.com/docs/public-job-posting-api
 - Greenhouse Job Board API: https://docs.greenhouse.io/job-board.html
 
-Only use Lever's public published postings in the current allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Any non-Lever adapter must stay disabled until a provider's partner process or written permission explicitly covers independent aggregation.
+Use Lever's published postings in the curated allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Teamtailor's XML adapter accepts only the unique feed issued to an approved job-board integration partner. Personio's XML adapter accepts only employer feeds for which the employer has enabled the feed and expressly authorised ChemIsFree to use it. Neither XML adapter is enabled by default without those conditions.
+
+### Supported XML partner and employer feeds
+
+**Teamtailor:** Teamtailor documents a job-board partner integration with an “Always included” XML feed containing vacancies from employers who activate the integration, refreshed three times daily. A premium XML feed can contain only vacancies selected for promotion. Teamtailor issues a unique feed URL to the job-board provider. Contact techpartnerships@teamtailor.com to apply. ChemIsFree's collector reads that unique feed from the TEAMTAILOR_PARTNER_FEED_URL GitHub Actions secret; do not add a feed URL until Teamtailor has approved the integration and supplied it. Documentation: https://partner.teamtailor.com/job_boards/.
+
+**Personio:** Personio documents an employer-specific XML feed at https://{account}.jobs.personio.de/xml, enabled by the employer in Settings → Recruiting → Career page → Activations. The XML endpoint is public after activation and contains current open jobs. It is designed to transfer the employer's jobs to its own career website; public accessibility is not blanket permission for third-party republication. Add a Personio feed to employer_authorised_feeds only after the employer has expressly authorised ChemIsFree to collect and display vacancy metadata with a link to the original advert. The collector builds the documented job link /job/{id} from the feed host. Documentation: https://developer.personio.de/docs/retrieving-open-job-positions and https://support.personio.de/hc/en-us/articles/207576365-Integrate-jobs-from-Personio-into-your-website-via-XML.
+
+The Teamtailor partner feed and Personio employer feeds are not expected to produce listings until access has been granted. Their absence does not block the existing Lever collector.
 
 ### External search / partner-request sources
 
 | Source | Current handling | Reason |
 |---|---|---|
 | LinkedIn Jobs | Native query-specific search link only | LinkedIn prohibits unauthorised crawlers, bots, scraping and copying of service data. Use only its official APIs or approved partner pathways if a future integration is obtained. |
+| Teamtailor | Apply for the dedicated job-board XML integration; do not assume an individual RSS feed grants aggregator rights | Teamtailor documents a partner XML feed for job boards, activated by participating employers and refreshed three times daily. |
+| Personio-hosted employer boards | Employer-authorised XML feed only | The XML feed is enabled by each employer for its own career-site integration; obtain the employer's express authorisation before using it on ChemIsFree. |
 | Ashby-hosted employer boards | Query-specific search link; request approved partner feed | Ashby explicitly says "We don't support tools that aggregate postings from our Job Postings API." and directs job-board partners to dedicated partner feeds / its integration-partner process. |
 | Greenhouse-hosted employer boards | Query-specific search link; request permission | The public Job Board API is documented for employers to build their own career sites; no independent third-party aggregation permission was verified. |
-| Lever-hosted employer boards | Query-specific search link in addition to the registered employer feeds | Lever explicitly states that publicly viewable published postings may be scraped by third parties. The nine registered employer boards are collected through its public API. |
+| Lever-hosted employer boards | Query-specific search link in addition to the registered employer feeds | Lever explicitly states that publicly viewable published postings may be scraped by third parties. The curated employer allow-list is collected through its public API. |
 | EURAXESS | Query-specific external search link; request approved integration | EURAXESS provides a large public research vacancy search, but the reviewed material did not establish a general public third-party vacancy API or permission to republish its database. Its documented XML functionality is employer-side. |
 | EFMC Job Portal | Query-specific external search link; invite vacancy submissions and seek syndication | The portal is directly relevant to medicinal chemistry and chemical biology and accepts free job/PhD/postdoc submissions, subject to secretariat review. No public vacancy API was verified. |
 | FindAPhD | Query-specific external search link; request data agreement | FindAPhD CONNECT is an institution-facing integration for an institution's own listings, not a general-purpose public feed for external aggregators. |
@@ -177,6 +198,8 @@ This is a discovery fallback using **Google domain-restricted searches**; it is 
 
 - Add an employer ATS board only after confirming the company's canonical public vacancy page and corresponding documented provider endpoint.
 - Expand the allow-list with additional Lever employer boards after confirming their canonical public postings pages.
+- Apply to Teamtailor's dedicated job-board partner programme and configure its unique XML feed after approval.
+- Add Personio feeds only when the employer has enabled the XML interface and explicitly authorised ChemIsFree's use.
 - Apply to Ashby's dedicated partner-feed programme before considering Ashby collection.
 - Request explicit permission / partner access before using Greenhouse data in an independent aggregator.
 - Contact EFMC, EURAXESS, FindAPhD, Nature Careers and other specialist platforms about data-sharing/partner feeds.

@@ -24,6 +24,8 @@ jobs:
           python-version: "3.x"
 
       - name: Collect public employer job-board listings
+        env:
+          TEAMTAILOR_PARTNER_FEED_URL: ${{ secrets.TEAMTAILOR_PARTNER_FEED_URL }}
         run: python scripts/collect_careers.py
 
       - name: Commit updated vacancy data

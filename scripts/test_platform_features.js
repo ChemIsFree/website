@@ -124,9 +124,15 @@ assert.ok(careersSources.public_api_sources.length >= 5,
   "The initial employer registry should contain multiple verified public job-board feeds.");
 assert.ok(careersSources.public_api_sources.every(source => source.adapter === "lever" && source.evidence_url),
   "The active collector must use Lever's explicitly third-party-accessible published postings API.");
-assert.equal(careersSources.public_api_sources.length, 15,
-  "The initial active registry should contain the fifteen employer Lever boards that were verified.");
-assert.match(careersCollector, /Only Lever public postings are enabled/);
+assert.equal(careersSources.public_api_sources.length, 18,
+  "The curated active registry should contain the eighteen verified employer Lever boards.");
+assert.ok(careersSources.partner_feed_sources.some(source => source.adapter === "teamtailor_xml"),
+  "The Teamtailor partner XML adapter should be registered.");
+assert.ok(Array.isArray(careersSources.employer_authorised_feeds),
+  "Personio employer-authorised feed registry should be available.");
+assert.match(careersCollector, /The Lever URL builder only supports the Lever public postings API/);
+assert.match(careersCollector, /parse_teamtailor_feed/);
+assert.match(careersCollector, /parse_personio_feed/);
 assert.match(careersCollector, /\/v0\/postings\//);
 assert.match(careersCollector, /pagination exceeded/);
 assert.match(careersCollector, /description_for_classification/);
