@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Collect public employer vacancies from documented ATS job-board APIs.
 
-Supported adapter:
-- Lever Postings API (public published postings; third-party scraping is expressly documented as permitted by Lever)
+Supported adapters:
+- Lever Postings API (published postings may be scraped by third parties)
+- Teamtailor dedicated job-board XML feed (provider-issued partner feed)
+- Personio XML feed (employer-authorised feeds only)
 
-This is API-based collection, not HTML scraping. The registry contains only
-employer boards whose canonical public listing pages have been checked.
+This is API/feed-based collection, not HTML scraping. The registry contains
+only verified employer boards or feeds with the required access permission.
 The output intentionally omits full job descriptions and unverified deadlines.
 """
 from __future__ import annotations
