@@ -313,11 +313,12 @@
       allJobs = Array.isArray(data.items) ? data.items : [];
       sourceMetadata = data;
       const generated = prettyDate(data.generated_at);
-      const sourceCount = Array.isArray(data.sources_checked) ? data.sources_checked.length : 0;
-      const okCount = Array.isArray(data.sources_checked)
-        ? data.sources_checked.filter(source => source.status === "success").length : 0;
+      const configuredSources = Array.isArray(data.sources_checked)
+        ? data.sources_checked.filter(source => source.status !== "not_configured") : [];
+      const sourceCount = configuredSources.length;
+      const okCount = configuredSources.filter(source => source.status === "success").length;
       if (generated) {
-        $("#careers-data-status").textContent = "Last collection: " + generated + " · " + okCount + " of " + sourceCount + " registered feeds checked successfully.";
+        $("#careers-data-status").textContent = "Last collection: " + generated + " · " + okCount + " of " + sourceCount + " configured feeds checked successfully.";
       } else {
         $("#careers-data-status").textContent = "No automated collection has been published yet. External searches are ready below.";
       }
