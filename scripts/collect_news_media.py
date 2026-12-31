@@ -100,9 +100,12 @@ def commons_lookup(story):
     for query in queries:
         if len(query)<5 or query in seen: continue
         seen.add(query)
-        params={"action":"query","format":"json","generator":"search","gsrsearch":query+" filetype:bitmap","gsrnamespace":6,"gsrlimit":8,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":900}
+        params={"action":"query","format":"json","generator":"search","gsrsearch":query,"gsrnamespace":6,"gsrlimit":8,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":900}
         url="https://commons.wikimedia.org/w/api.php?"+urlencode(params)
-        image=choose_commons_image(story,request_json(url))
+        payload=request_json(url)
+        count=len(payload.get("query",{}).get("pages",{}))
+        print("Commons search returned "+str(count)+" file pages for "+query)
+        image=choose_commons_image(story,payload)
         if image: return image
     return None
 
