@@ -1,7 +1,23 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T12:00:32Z",
+  "generated_at": "2026-12-31T16:29:22Z",
   "items": [
+    {
+      "id": "25e546e3b52eca10943b",
+      "title": "How deep can it go? New model follows 'bottomless' grooves in freezing materials",
+      "summary": "When a molten alloy freezes, the boundary between solid and liquid does not always stay flat. It can break up into rows of tiny \"fingers\" with narrow, liquid-filled grooves between them. In experiments on transparent alloys, these grooves become so deep that even a microscope cannot show where they end. How such \"bottomless\" grooves form is an old puzzle.",
+      "url": "https://phys.org/news/2026-12-deep-bottomless-grooves-materials.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-31T13:20:02Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T16:29:22Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
+      "additional_sources": []
+    },
     {
       "id": "6b0a67ea297598cf306e",
       "title": "Revealing the hidden electronic redistribution behind nickel-catalyzed urea oxidation",
@@ -16,7 +32,7 @@
         "materials"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -32,7 +48,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -48,7 +64,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -66,7 +82,7 @@
         "drug-discovery"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -84,7 +100,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -100,7 +116,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -117,7 +133,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -133,7 +149,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -149,7 +165,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -166,7 +182,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -183,7 +199,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -200,7 +216,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -218,7 +234,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -235,7 +251,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -253,7 +269,7 @@
         "drug-discovery"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -269,7 +285,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -285,7 +301,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -302,7 +318,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -318,7 +334,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -335,7 +351,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -352,7 +368,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -370,7 +386,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -387,7 +403,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -405,7 +421,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -421,7 +437,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -437,7 +453,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -455,7 +471,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -473,7 +489,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -490,7 +506,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T16:29:22Z",
       "additional_sources": []
     },
     {
@@ -516,11 +532,11 @@
       "id": "physorg",
       "name": "Phys.org",
       "source_url": "https://phys.org/feeds/",
-      "checked_at": "2026-12-31T12:00:32Z",
+      "checked_at": "2026-12-31T16:29:22Z",
       "status": "success",
       "item_count": 30,
       "error": null,
-      "last_success_at": "2026-12-31T12:00:32Z",
+      "last_success_at": "2026-12-31T16:29:22Z",
       "accepted_count": 30
     }
   ],

@@ -1,7 +1,20 @@
 {
   "schema_version": 1,
-  "generated_at": null,
+  "generated_at": "2026-12-31T16:29:30Z",
   "images": {},
-  "attempted": [],
-  "notice": "Images are added only after a story-specific Wikimedia Commons match with a verified permissive licence and attribution metadata."
+  "attempted": [
+    "08a9aaad91aff9c99262",
+    "22986ddc92fb08fb97cf",
+    "25e546e3b52eca10943b",
+    "377618466e944c18c9ee",
+    "684bfb8491372b1d0053",
+    "6b0a67ea297598cf306e",
+    "9593f57125be1f60b20b",
+    "b27ec20ef9e0251a6a6c",
+    "c3aa5403951cf416331b",
+    "c4a7772e041e8738b6bc",
+    "d4028a256be4e34ea4f2",
+    "df0351a7be2f77589289"
+  ],
+  "notice": "Images are selected from Wikimedia Commons only when a compatible licence and attribution metadata are available. Each image links to its file page."
 }
