@@ -13,8 +13,8 @@ function art(item,lead){
  const c=cat(item),label=labels[c]||"Research",image=state.images[item.id],src=image&&safeUrl(image.url),page=image&&safeUrl(image.source_page_url),license=image&&safeUrl(image.license_url);
  const cls=lead?"news-lead-art":"news-card-art "+esc(c);
  if(src&&page&&license){
-  const credit=[image.creator||"Creator not credited",image.license||"Open licence"].join(" · ");
-  return '<div class="'+cls+' news-photo-art"><img src="'+esc(src)+'" alt="'+esc(image.alt||item.title)+'" loading="lazy" referrerpolicy="no-referrer"><a class="news-image-credit" href="'+esc(page)+'" target="_blank" rel="noopener noreferrer" aria-label="Image credit: '+esc(credit)+'. View file and licence on Wikimedia Commons">'+esc(credit)+' · licence ↗</a></div>';
+  const creator=image.creator||"Creator not credited",licence=image.license||"Open licence";
+  return '<div class="'+cls+' news-photo-art"><img src="'+esc(src)+'" alt="'+esc(image.alt||item.title)+'" loading="lazy" referrerpolicy="no-referrer"><div class="news-image-credit"><a href="'+esc(page)+'" target="_blank" rel="noopener noreferrer">'+esc(creator)+' · Commons file ↗</a><a href="'+esc(license)+'" target="_blank" rel="noopener noreferrer">'+esc(licence)+' ↗</a></div></div>';
  }
  return '<div class="'+cls+'" aria-hidden="true">'+(lead?'<span>CHEMISTRY / FEATURED</span><div class="news-art-molecule"><i></i><i></i><i></i><i></i></div>':'<span>'+esc(label.toUpperCase())+' / CHEMISFREE</span>')+'</div>';
 }
