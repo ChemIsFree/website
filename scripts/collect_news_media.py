@@ -31,9 +31,9 @@ def plain(value):
     parser=TextOnly()
     try:
         parser.feed(str(value or ""))
-        return re.sub(r"\\s+"," "," ".join(parser.parts)).strip()
+        return re.sub(r"\s+"," "," ".join(parser.parts)).strip()
     except Exception:
-        return re.sub(r"\\s+"," ",html.unescape(re.sub(r"<[^>]*>"," ",str(value or "")))).strip()
+        return re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]*>"," ",str(value or "")))).strip()
 
 def request_json(url):
     req=Request(url,headers={"User-Agent":USER_AGENT,"Accept":"application/json"})
