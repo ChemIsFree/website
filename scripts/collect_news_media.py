@@ -99,13 +99,15 @@ def collect_images():
     for story in missing[:IMAGE_LIMIT_PER_RUN]:
         try:
             image=commons_lookup(story)
+            attempted.add(story["id"])
             if image: images[story["id"]]=image
         except Exception as exc:
             print("Commons lookup skipped for "+story.get("id","unknown")+": "+str(exc)[:180],file=sys.stderr)
         time.sleep(0.35)
     active={x.get("id") for x in news.get("items",[])}
     images={k:v for k,v in images.items() if k in active}
-    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"),"images":images,"notice":"Images are selected from Wikimedia Commons only when a compatible licence and attribution metadata are available. Each image links to its file page."}
+    attempted={k for k in attempted if k in active}
+    result={"schema_version":1,"generated_at":datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"),"images":images,"attempted":sorted(attempted),"notice":"Images are selected from Wikimedia Commons only when a compatible licence and attribution metadata are available. Each image links to its file page."}
     IMAGES.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("Stored "+str(len(images))+" licensed Commons images for "+str(len(news.get("items",[])))+" stories.")
     return result
