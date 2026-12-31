@@ -23,8 +23,20 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Run Careers collector tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
       - name: Collect public employer job-board listings
         run: python scripts/collect_careers.py
+
+      - name: Collect Adzuna and Jooble partner listings
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          ADZUNA_COUNTRIES: ${{ vars.ADZUNA_COUNTRIES }}
+          JOOBLE_API_KEYS: ${{ secrets.JOOBLE_API_KEYS }}
+          JOOBLE_DOMAIN_OVERRIDES: ${{ secrets.JOOBLE_DOMAIN_OVERRIDES }}
+        run: python scripts/collect_partner_careers.py
 
       - name: Commit updated vacancy data
         run: |
