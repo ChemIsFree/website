@@ -163,6 +163,7 @@ async function installMockRoutes(page) {
             ["planner.html", "Workflow Builder"],
             ["tutorials.html", "Tutorials"],
             ["careers.html", "Careers"],
+            ["news.html", "News"],
             ["compare.html", "Compare"],
             ["index.html#categories", "Categories"],
             ["about.html", "About"],
@@ -171,7 +172,7 @@ async function installMockRoutes(page) {
         ];
         for (const routeName of [
             "index.html", "tools.html", "tool.html", "planner.html", "tutorials.html",
-            "tutorial.html", "careers.html", "compare.html",
+            "tutorial.html", "careers.html", "news.html", "compare.html",
             "about.html", "contribute.html", "donate.html"
         ]) {
             const navResponse = await page.goto(new URL("/" + routeName, url).toString(), { waitUntil: "domcontentloaded" });
@@ -183,6 +184,10 @@ async function installMockRoutes(page) {
             assert.ok(await page.locator(".main-nav a.nav-donate").isVisible(),
                 routeName + " should show the Donate button.");
         }
+
+        await page.goto(new URL("/news.html", url).toString(), { waitUntil: "domcontentloaded" });
+        assert.ok(await page.locator(".news-masthead h1").isVisible(), "The Chemistry News masthead should render.");
+        assert.equal(await page.locator("#news-category-filters button").count(), 7, "Chemistry News should expose all editorial category filters.");
 
         await page.goto(new URL("/index.html", url).toString(), { waitUntil: "domcontentloaded" });
         const suggestButton = page.locator(".hero-actions .button-secondary");

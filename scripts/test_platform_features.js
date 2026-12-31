@@ -148,6 +148,7 @@ const expectedNavigation = [
   ["planner.html", "Workflow Builder"],
   ["tutorials.html", "Tutorials"],
   ["careers.html", "Careers"],
+  ["news.html", "News"],
   ["compare.html", "Compare"],
   ["index.html#categories", "Categories"],
   ["about.html", "About"],
@@ -187,4 +188,4 @@ assert.match(donate, /contribute\.html/);
 assert.match(donate, /github\.com\/ChemIsFree\/tools/);
 assert.match(read("index.html"), /href="donate\.html" class="nav-donate"/);
 
-console.log("Platform features valid: About/curation, tool metadata, unified Tutorials/Playbooks, category-based comparison, workflow export/share, careers discovery, support page and consistent navigation.");
+console.log("Platform features valid: About/curation, tool metadata, unified Tutorials/Playbooks, category-based comparison, workflow export/share, careers discovery, Chemistry News, support page and consistent navigation.");
