@@ -46,6 +46,8 @@ class CareersCollectorTests(unittest.TestCase):
         rows = collector.parse_teamtailor_feed(xml)
         record = collector.normalize_job({**self.source(), "adapter": "teamtailor_xml", "id": "tt-example", "name": "Example Bio"}, rows[0], "2026-12-24T00:00:00Z")
         self.assertEqual(record["title"], "Medicinal Chemistry Scientist")
+        self.assertEqual(record["organisation"], "Example Bio")
+        self.assertEqual(record["source_name"], "Example Therapeutics")
         self.assertEqual(record["workplace_mode"], "hybrid")
         self.assertIn("Basel", record["location"])
         self.assertIn("Medicinal chemistry & drug design", record["chemistry_subcategories"])
