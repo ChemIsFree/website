@@ -130,17 +130,27 @@
     return googleSearchUrl(source.domain, criteria);
   }
 
+  const SOURCE_GROUPS = [
+    { label: "Academic & research", names: ["EURAXESS", "FindAPhD", "Nature Careers", "Science Careers", "jobs.ac.uk", "Academic Positions", "EuroScienceJobs", "PhDScanner", "PostdocScanner", "University & research institute careers", "X research posts"] },
+    { label: "Chemistry & pharma", names: ["EFMC Job Portal", "EuroPharmaJobs", "ACS Chemistry Jobs", "Chemistry World Jobs", "Organic Chemistry Portal"] },
+    { label: "General & employer platforms", names: ["LinkedIn Jobs", "Indeed", "Glassdoor", "Ashby-hosted employer boards", "Greenhouse-hosted employer boards", "Lever-hosted employer boards"] }
+  ];
+
   function renderExternalSearches(criteria) {
     const container = $("#careers-external-searches");
     const role = criteria.role || "all";
     const relevant = EXTERNAL_SOURCES.filter(source => role === "all" || source.roles.includes(role));
-    container.innerHTML = relevant.map(source => {
-      const href = externalUrl(source, criteria);
-      const note = source.kind === "linkedin" ? "Search on LinkedIn ↗" : source.kind === "x" ? "Search public posts on X ↗" : "Find matching vacancies ↗";
-      return '<a class="careers-external-card" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
-        "<strong>" + escapeHtml(source.name) + "</strong>" +
-        "<span>" + escapeHtml(source.description) + "</span>" +
-        "<small>" + note + "</small></a>";
+    const byName = new Map(relevant.map(source => [source.name, source]));
+    container.innerHTML = SOURCE_GROUPS.map(group => {
+      const links = group.names.map(name => byName.get(name)).filter(Boolean);
+      if (!links.length) return "";
+      return '<div class="careers-source-row"><h3>' + escapeHtml(group.label) + '</h3><div class="careers-source-links">' +
+        links.map(source => {
+          const href = externalUrl(source, criteria);
+          const action = source.kind === "linkedin" ? "Search LinkedIn Jobs" : source.kind === "x" ? "Search public posts on X" : "Find matching vacancies";
+          return '<a class="careers-source-link" href="' + escapeHtml(href) + '" title="' + escapeHtml(source.description) + '" aria-label="' + escapeHtml(action + " — " + source.name) + '" target="_blank" rel="noopener noreferrer">' +
+            escapeHtml(source.name) + '<span aria-hidden="true">↗</span></a>';
+        }).join("") + '</div></div>';
     }).join("");
   }
 
@@ -283,8 +293,8 @@
     $("#careers-results-count").textContent = results.length + (results.length === 1 ? " vacancy" : " vacancies");
     if (!results.length) {
       const message = allJobs.length
-        ? "No collected vacancies match these filters. Broaden the keywords or location, or use the external searches below to check the original platforms."
-        : "The employer-feed collector has not published any verified vacancies yet. You can still search the specialist platforms below using the same keywords and location.";
+        ? "No collected vacancies match these filters. Broaden the keywords or location, or use the source links above to check the original platforms."
+        : "The employer-feed collector has not published any verified vacancies yet. You can still search the specialist platforms above using the same keywords and location.";
       container.innerHTML = '<div class="careers-empty"><h3>No matching collected vacancies</h3><p>' + escapeHtml(message) + "</p></div>";
       return;
     }
@@ -323,7 +333,7 @@
       if (generated) {
         $("#careers-data-status").textContent = "Last collection: " + generated + " · " + okCount + " of " + sourceCount + " registered feeds checked successfully.";
       } else {
-        $("#careers-data-status").textContent = "No automated collection has been published yet. External searches are ready below.";
+        $("#careers-data-status").textContent = "No automated collection has been published yet. External source links are available above.";
       }
     } catch (error) {
       allJobs = [];

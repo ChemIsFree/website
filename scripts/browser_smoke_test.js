@@ -1062,7 +1062,7 @@ async function installMockRoutes(page) {
         await page.locator("#careers-location").fill("Europe");
         await page.locator("#careers-workplace").selectOption("remote");
         await page.locator("#careers-search-form button[type='submit']").click();
-        const linkedinCard = page.locator(".careers-external-card").filter({ hasText: "LinkedIn Jobs" });
+        const linkedinCard = page.locator(".careers-source-link").filter({ hasText: "LinkedIn Jobs" });
         const linkedinUrl = new URL(await linkedinCard.getAttribute("href"));
         const linkedInKeywords = linkedinUrl.searchParams.get("keywords") || "";
         assert.match(linkedInKeywords, /computational chemist/i,
@@ -1075,7 +1075,7 @@ async function installMockRoutes(page) {
             "LinkedIn search must carry the workplace filter.");
         assert.equal(linkedinUrl.searchParams.get("location"), "Europe",
             "LinkedIn search must carry the ChemIsFree location.");
-        const efmcCard = page.locator(".careers-external-card").filter({ hasText: "EFMC Job Portal" });
+        const efmcCard = page.locator(".careers-source-link").filter({ hasText: "EFMC Job Portal" });
         const efmcUrl = await efmcCard.getAttribute("href");
         assert.match(decodeURIComponent(efmcUrl), /computational chemist/i);
         assert.match(decodeURIComponent(efmcUrl), /computational chemistry/i,

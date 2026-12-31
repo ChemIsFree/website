@@ -16,6 +16,7 @@ on:
   workflow_run:
     workflows:
       - Collect ChemIsFree Careers Listings
+      - Collect ChemIsFree Chemistry News
     types:
       - completed
     branches:

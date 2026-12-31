@@ -81,3 +81,32 @@
   .career-job-card { grid-template-columns:1fr; gap:16px; }
   .career-job-side { flex-direction:row; align-items:center; justify-content:space-between; }
 }
+
+
+/* Compact, always-visible discovery banner above collected vacancies. */
+.careers-source-banner-section { padding:34px 0 38px; background:#f7f6f1; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.careers-source-banner-heading { display:flex; align-items:end; justify-content:space-between; gap:30px; margin-bottom:18px; }
+.careers-source-banner-heading .eyebrow { margin:0 0 8px; color:#77717f; font:500 9px "DM Mono",monospace; letter-spacing:.12em; }
+.careers-source-banner-heading h2 { margin:0; color:var(--ink); font:600 clamp(25px,3vw,34px)/1.08 "Manrope",sans-serif; letter-spacing:-.05em; }
+.careers-source-banner-heading > p { max-width:490px; margin:0; color:#656671; font:400 11px/1.7 "DM Sans",sans-serif; }
+.careers-source-banner { padding:13px 18px; background:var(--ink); border:1px solid var(--line-dark); }
+.careers-source-row { display:grid; grid-template-columns:190px minmax(0,1fr); align-items:center; gap:14px; padding:9px 0; }
+.careers-source-row + .careers-source-row { border-top:1px solid rgba(255,255,255,.13); }
+.careers-source-row h3 { margin:0; color:#d5d0e2; font:600 10px "DM Mono",monospace; letter-spacing:.06em; text-transform:uppercase; }
+.careers-source-links { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.careers-source-link { display:inline-flex; align-items:center; gap:7px; padding:6px 9px; border:1px solid rgba(255,255,255,.2); color:#fff; font:550 10px/1.2 "DM Sans",sans-serif; text-decoration:none; transition:background .15s,border-color .15s,color .15s; }
+.careers-source-link span { color:var(--lime); font-size:10px; }
+.careers-source-link:hover { border-color:var(--lime); background:rgba(255,255,255,.08); color:var(--lime); }
+.careers-source-banner-section .careers-external-footnote { margin:10px 0 0; }
+@media (max-width:900px) {
+  .careers-source-banner-heading { align-items:flex-start; flex-direction:column; gap:9px; }
+  .careers-source-row { grid-template-columns:155px minmax(0,1fr); }
+}
+@media (max-width:620px) {
+  .careers-source-banner-section { padding:30px 0; }
+  .careers-source-banner { padding:8px 12px; }
+  .careers-source-row { grid-template-columns:1fr; gap:8px; }
+  .careers-source-row + .careers-source-row { padding-top:12px; }
+  .careers-source-links { gap:6px; }
+  .careers-source-link { padding:7px 8px; font-size:10px; }
+}
