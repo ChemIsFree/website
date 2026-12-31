@@ -44,6 +44,7 @@ class NewsMediaTests(unittest.TestCase):
 
     def test_youtube_atom_feed(self):
         source = {
+            "id": "rsc",
             "name": "Royal Society of Chemistry",
             "channel_url": "https://www.youtube.com/channel/UCRaqrYgbZAdqCl-_tpG150Q",
             "category": "learn-explore",
