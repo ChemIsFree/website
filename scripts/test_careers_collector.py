@@ -42,7 +42,7 @@ class CareersCollectorTests(unittest.TestCase):
             collector.api_url({"adapter": "greenhouse", "board": "example"})
 
     def test_teamtailor_partner_xml_feed_is_normalized(self):
-        xml = """<source><job><referencenumber>tt-7</referencenumber><title>Medicinal Chemistry Scientist</title><description>Lead small molecule drug discovery and medicinal chemistry.</description><createddate>2026-12-01T10:00:00Z</createddate><remotestatus>hybrid</remotestatus><url>https://careers.example/jobs/7</url><applyurl>https://careers.example/jobs/7/apply</applyurl><locations><location><city>Basel</city><country>Switzerland</country></location></locations><department><name>Discovery</name></department><role><name>Medicinal Chemistry</name></role></job></source>"""
+        xml = """<source><job><company>Example Bio</company><companyuuid>company-1</companyuuid><referencenumber>tt-7</referencenumber><title>Medicinal Chemistry Scientist</title><description>Lead small molecule drug discovery and medicinal chemistry.</description><createddate>2026-12-01T10:00:00Z</createddate><remotestatus>hybrid</remotestatus><url>https://careers.example/jobs/7</url><applyurl>https://careers.example/jobs/7/apply</applyurl><locations><location><city>Basel</city><country>Switzerland</country></location></locations><department><name>Discovery</name></department><role><name>Medicinal Chemistry</name></role></job></source>"""
         rows = collector.parse_teamtailor_feed(xml)
         record = collector.normalize_job({**self.source(), "adapter": "teamtailor_xml", "id": "tt-example", "name": "Teamtailor partner feed", "source_name": "Teamtailor"}, rows[0], "2026-12-24T00:00:00Z")
         self.assertEqual(record["title"], "Medicinal Chemistry Scientist")
