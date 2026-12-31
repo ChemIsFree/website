@@ -20,7 +20,7 @@ IMAGE_LIMIT_PER_RUN = 18
 IMAGE_SEARCH_VERSION = 3
 SYNONYMS = {"catalyzed":"catalyst","catalytic":"catalyst","polymers":"polymer","molecules":"molecule","proteins":"protein","crystals":"crystal","batteries":"battery","nanomaterials":"nanomaterial","synthesized":"synthesis"}
 VIDEO_RETENTION_DAYS = 180
-STOP = {"about","after","against","among","around","behind","being","could","from","have","into","more","new","over","research","study","that","their","there","these","this","through","using","what","when","with","would","your","chemistry","chemical","revealing","hidden","electronic","redistribution","behind","waste","could","give","traditional","water","resistant","makeover","why","smell","like","christmas","means","from","into","based","using","newly"}
+STOP = {"the","and","for","are","was","has","had","not","can","its","about","after","against","among","around","behind","being","could","from","have","into","more","new","over","research","study","that","their","there","these","this","through","using","what","when","with","would","your","chemistry","chemical","revealing","hidden","electronic","redistribution","behind","waste","could","give","traditional","water","resistant","makeover","why","smell","like","christmas","means","from","into","based","using","newly"}
 
 class TextOnly(HTMLParser):
     def __init__(self):
