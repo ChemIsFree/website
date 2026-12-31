@@ -29,11 +29,11 @@ The source registry records possible future sources, but keeps them disabled unt
 
 A publicly accessible feed does not, by itself, grant a right to republish its content. Do not enable a pending source without updating its permission basis.
 
-## Daily workflow
+## YouTube videos\n\nThe same daily workflow reads the public Atom feeds for two curated official channels: the American Chemical Society and the Royal Society of Chemistry. Videos are grouped as Science & research or Learn & explore. The page displays the title, channel, upload date and YouTube-provided thumbnail, linking directly to the original upload. ChemIsFree does not download, embed, rehost or alter videos. Channel IDs and feed URLs are maintained in `data/video-sources.json`; only feeds explicitly listed there are collected.\n\n## Daily workflow
 
 The collect-news workflow runs once every 24 hours. It fetches enabled RSS/Atom feeds with a descriptive user agent and bounded retries, parses headline/summary/original URL/date, filters chemistry-relevant content, categorises stories, deduplicates repeated URLs and matching syndicated headlines, retains recent stories for up to 35 days, and preserves a source's last successful records if that feed fails.
 
-The workflow updates data/news.json. Its commit to main triggers the normal GitHub Pages deployment. The browser provides keyword search, category filters, date sorting and incremental loading. Full articles always open on the publisher's website.
+The workflow updates `data/news.json`, `data/news-media.json` and `data/news-videos.json`. Its commit to main triggers the normal GitHub Pages deployment. The browser provides keyword search, category filters, date sorting and incremental loading. Full articles always open on the publisher's website.
 
 ## Local validation
 
