@@ -137,5 +137,32 @@
       "evidence_url": "https://jobs.lever.co/charmindustrial/e9366d6f-63fc-4c6d-b00d-9e1d83cffe34",
       "enabled": true
     }
+  ],
+  "partner_sources_pending": [
+    {
+      "id": "euraxess",
+      "name": "EURAXESS",
+      "status": "outbound_feed_or_syndication_enquiry_pending",
+      "access": "No public third-party vacancy feed verified; documented XML workflow is employer-side upload.",
+      "contact": [
+        "support@euraxess.org",
+        "RTD-ERA-TALENT-PLATFORM@ec.europa.eu"
+      ],
+      "reference": "https://euraxess.ec.europa.eu/contact-us"
+    },
+    {
+      "id": "greenhouse",
+      "name": "Greenhouse",
+      "status": "permission_required",
+      "access": "Public Job Board API exists; third-party aggregation/republication permission not established.",
+      "reference": "https://docs.greenhouse.io/job-board.html"
+    },
+    {
+      "id": "ashby",
+      "name": "Ashby",
+      "status": "partner_feed_request_required",
+      "access": "Do not aggregate the Public Job Posting API; request dedicated partner job feed.",
+      "reference": "https://developers.ashbyhq.com/docs/integration-partners"
+    }
   ]
 }
