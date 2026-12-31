@@ -13,8 +13,10 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -121,9 +123,67 @@ def fetch_json(url: str) -> Any:
     raise RuntimeError(f"Could not retrieve {url}: {last_error}")
 
 
+def fetch_text(url: str) -> str:
+    request = Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/xml, application/rss+xml, text/xml;q=0.9, */*;q=0.8",
+    })
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                return response.read().decode("utf-8")
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2: time.sleep(2 ** attempt)
+    raise RuntimeError(f"Could not retrieve {url}: {last_error}")
+
+def xml_child_text(node: ET.Element, path: str) -> str:
+    child = node.find(path)
+    return (child.text or "").strip() if child is not None and child.text else ""
+
+def parse_teamtailor_feed(xml_text: str) -> list[dict[str, Any]]:
+    root = ET.fromstring(xml_text)
+    if root.tag.lower() != "source": raise RuntimeError("Teamtailor feed did not contain the documented <source> root.")
+    records = []
+    for job in root.findall("job"):
+        locations = []
+        for location in job.findall("locations/location"):
+            city, country = xml_child_text(location, "city"), xml_child_text(location, "country")
+            label = ", ".join(part for part in (city, country) if part)
+            if label: locations.append(label)
+        headquarters = job.find("headquarters")
+        if not locations and headquarters is not None:
+            label = ", ".join(part for part in (xml_child_text(headquarters, "city"), xml_child_text(headquarters, "country")) if part)
+            if label: locations.append(label)
+        remote = xml_child_text(job, "remotestatus").lower()
+        workplace = "remote" if remote == "fully" else "hybrid" if remote == "hybrid" else "onsite" if remote == "none" else ""
+        records.append({"id": xml_child_text(job, "referencenumber"), "text": xml_child_text(job, "title"), "hostedUrl": xml_child_text(job, "url"), "applyUrl": xml_child_text(job, "applyurl") or xml_child_text(job, "url"), "createdAt": xml_child_text(job, "createddate") or xml_child_text(job, "startdate"), "country": xml_child_text(job, "locations/location/country") or xml_child_text(job, "headquarters/country"), "categories": {"location": " · ".join(locations), "department": xml_child_text(job, "department/name"), "team": xml_child_text(job, "role/name"), "commitment": xml_child_text(job, "employmenttype")}, "workplaceType": workplace, "descriptionPlain": xml_child_text(job, "description")})
+    return records
+
+def parse_personio_feed(xml_text: str, feed_url: str) -> list[dict[str, Any]]:
+    root = ET.fromstring(xml_text)
+    if root.tag.lower() != "workzag-jobs": raise RuntimeError("Personio feed did not contain the documented <workzag-jobs> root.")
+    from urllib.parse import urlsplit, urlunsplit
+    parsed_url = urlsplit(feed_url)
+    base_url = urlunsplit((parsed_url.scheme, parsed_url.netloc, "", "", "")).rstrip("/")
+    records = []
+    for position in root.findall("position"):
+        record_id, title = xml_child_text(position, "id"), xml_child_text(position, "name")
+        if not record_id or not title: continue
+        offices = [xml_child_text(position, "office")]
+        offices.extend((item.text or "").strip() for item in position.findall("additionalOffices/office"))
+        descriptions = []
+        for block in position.findall("jobDescriptions/jobDescription"):
+            value = block.find("value")
+            if value is not None and value.text: descriptions.append(value.text)
+        job_url = f"{base_url}/job/{quote(record_id, safe='')}"
+        records.append({"id": record_id, "text": title, "hostedUrl": job_url, "applyUrl": job_url, "createdAt": xml_child_text(position, "createdAt"), "country": "", "categories": {"location": " · ".join(dict.fromkeys(value for value in offices if value)), "department": xml_child_text(position, "department"), "team": xml_child_text(position, "recruitingCategory"), "commitment": xml_child_text(position, "schedule")}, "workplaceType": "", "descriptionPlain": " ".join(descriptions + [xml_child_text(position, "keywords")])})
+    return records
+
 def api_url(source: dict[str, Any], skip: int = 0, limit: int = 100) -> str:
     if source.get("adapter", "").lower() != "lever":
-        raise ValueError("Only Lever public postings are enabled without a separate partner agreement.")
+        raise ValueError("The Lever URL builder only supports the Lever public postings API.")
     host = source.get("api_host", "api.lever.co").strip()
     board = quote(str(source["board"]), safe="")
     return f"https://{host}/v0/postings/{board}?mode=json&skip={skip}&limit={limit}"
@@ -257,7 +317,7 @@ def pick_url(job: dict[str, Any]) -> str:
 
 def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, old: dict[str, Any] | None = None) -> dict[str, Any] | None:
     adapter = source["adapter"].lower()
-    if adapter != "lever":
+    if adapter not in {"lever", "teamtailor_xml", "personio_xml"}:
         return None
     title = pick_title(job)
     url = pick_url(job)
@@ -318,6 +378,13 @@ def normalize_job(source: dict[str, Any], job: dict[str, Any], checked_at: str, 
 
 
 def extract_jobs(source: dict[str, Any]) -> list[dict[str, Any]]:
+    adapter = source.get("adapter", "").lower()
+    if adapter in {"teamtailor_xml", "personio_xml"}:
+        feed_url = source.get("feed_url") or os.environ.get(source.get("feed_url_env", ""), "")
+        if not feed_url: raise RuntimeError("The authorised partner/employer XML feed URL is not configured.")
+        payload = fetch_text(feed_url)
+        return parse_teamtailor_feed(payload) if adapter == "teamtailor_xml" else parse_personio_feed(payload, feed_url)
+    if adapter != "lever": raise ValueError(f"Unsupported careers source adapter: {adapter}")
     # Lever's public endpoint is paginated. Read every page rather than
     # silently truncating employers with more than 100 active vacancies.
     limit = 100
@@ -362,9 +429,15 @@ def collect() -> dict[str, Any]:
     items_by_id: dict[str, dict[str, Any]] = dict(previous_by_id)
     successes = 0
 
-    for source in registry.get("public_api_sources", []):
-        if not source.get("enabled", True):
+    registered_sources = registry.get("public_api_sources", []) + registry.get("partner_feed_sources", []) + registry.get("employer_authorised_feeds", [])
+    for source in registered_sources:
+        if not source.get("enabled", True): continue
+        adapter = source.get("adapter", "").lower()
+        feed_url = source.get("feed_url") or os.environ.get(source.get("feed_url_env", ""), "")
+        if adapter in {"teamtailor_xml", "personio_xml"} and not feed_url:
+            source_status.append({"id": source["id"], "name": source["name"], "adapter": adapter, "careers_url": source.get("careers_url", ""), "checked_at": checked_at, "status": "not_configured", "item_count": 0, "error": None, "last_success_at": previous_sources.get(source["id"], {}).get("last_success_at")})
             continue
+        if feed_url: source = {**source, "feed_url": feed_url}
         status = {
             "id": source["id"],
             "name": source["name"],
