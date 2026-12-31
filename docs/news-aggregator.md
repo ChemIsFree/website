@@ -20,7 +20,7 @@ Publisher RSS images remain excluded: Phys.org's general feed permission does no
 - The collector uses the Commons thumbnail URL, not a local copy. Stories without a sufficiently relevant licensed image retain the original editorial artwork.
 - Images are matched conservatively against story-title terms. A missing image is not filled with a generic or unrelated stock photograph.
 
-The collector currently processes up to 12 new image candidates per daily run, preserving previously verified matches and removing image records for stories no longer in the edition.
+The collector currently processes up to 18 new image candidates per daily run. Manually reviewed story-to-image matches may also be added to `data/news-media.json`; the collector preserves these verified mappings while the corresponding story remains in the current edition. Images for expired stories are removed.
 
 ## Disabled sources awaiting permission or verification
 
