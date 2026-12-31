@@ -63,6 +63,7 @@ jobs:
           node --check js/tool.js
           node --check js/compare.js
           node --check js/careers.js
+          node --check js/news.js
           node --check scripts/test_platform_features.js
           node --check scripts/browser_smoke_test.js
 
@@ -83,6 +84,12 @@ jobs:
         run: |
           python -m py_compile scripts/collect_careers.py scripts/test_careers_collector.py
           python scripts/test_careers_collector.py
+
+      - name: Validate Chemistry News RSS collector
+        working-directory: website
+        run: |
+          python -m py_compile scripts/collect_news.py scripts/test_news_collector.py
+          python scripts/test_news_collector.py
 
       - name: Test concise catalogue data and filter contract
         working-directory: website
