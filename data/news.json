@@ -1,7 +1,217 @@
 {
   "schema_version": 1,
-  "generated_at": null,
-  "items": [],
-  "sources_checked": [],
+  "generated_at": "2026-12-31T11:56:33Z",
+  "items": [
+    {
+      "id": "0e3c0fe9d3f563f938e7",
+      "title": "The “impossible” LED breakthrough that could change everything",
+      "summary": "Scientists have overcome a fundamental barrier in electronics by using tiny molecular antennas to make electrically insulating nanoparticles emit exceptionally pure light. The breakthrough could unlock powerful new technologies for cancer detection, deep-tissue imaging, and high-speed data transmission.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261222034215.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-29T23:07:29Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "82a663dd99aa7098de7a",
+      "title": "Scientists find a surprisingly effective way to reduce irregular heartbeats",
+      "summary": "Regular, structured exercise could dramatically reduce the burden of atrial fibrillation, according to a new clinical trial published in The BMJ. Patients who participated in a year-long exercise program spent 45% less time experiencing the abnormal heart rhythm than those receiving standard care alone. They also experienced improved cardiovascular fitness, fewer hospital admissions, and a reduced need for heart rhythm procedures.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261219011215.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-25T12:33:38Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "9a1bef3ef6e6b073123b",
+      "title": "This simple upgrade to the Mediterranean diet cuts diabetes risk by 31%",
+      "summary": "An enhanced Mediterranean diet combined with moderate exercise and professional support reduced the risk of type 2 diabetes by 31% in a major six-year clinical trial. The findings highlight how relatively modest lifestyle changes could help combat a growing global health crisis.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261222034052.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-23T11:51:31Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "7730ade3648a21ea7580",
+      "title": "Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth",
+      "summary": "Scientists analyzing Apollo 17 samples discovered a mysterious sulfur signature unlike anything found on Earth. It could reveal evidence of the Moon’s ancient atmosphere or preserve chemical traces of the planetary collision that created it.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261222065140.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-22T13:59:40Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "9da8c8f892de118e45f9",
+      "title": "This bacteria-powered computer gets more powerful as it grows",
+      "summary": "Scientists have created a living computer that uses rapidly multiplying bacteria to explore countless mathematical possibilities simultaneously, requiring far fewer resources than conventional computers. The breakthrough could help tackle extraordinarily complex problems in artificial intelligence, encryption, and molecular biology.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261218221246.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-22T03:47:23Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "e1b115a0cf3deb5be44e",
+      "title": "James Webb’s mysterious Little Red Dots may not be what we thought",
+      "summary": "Astronomers propose that the mysterious Little Red Dots detected by James Webb may be ancient globular clusters in the making, powered by extraordinarily massive stars. This surprising connection could explain both the apparent disappearance of these enigmatic cosmic objects and the strange chemical composition of some of the universe’s oldest stars.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261219225145.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-21T11:10:21Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "7732771a7324a39d610d",
+      "title": "Scientists discover a better way to make materials glow in the dark",
+      "summary": "Researchers have uncovered the molecular secrets to creating more efficient, long-lasting organic glow-in-the-dark materials without relying on rare earth elements. The breakthrough could unlock a new generation of customizable glowing materials for safety, security, and sensing technologies.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261218015834.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-21T04:01:18Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "7313421eb5567358498b",
+      "title": "Beetroot juice linked to 70% fewer serious complications in high-risk pregnancies",
+      "summary": "A daily beetroot juice supplement may help protect pregnant women with chronic kidney disease and their babies from serious health complications. An early clinical trial found around 70% fewer serious adverse events among women receiving the supplement, with no safety concerns identified.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261218015846.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-20T13:24:00Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "45200b9b0575fc2c945f",
+      "title": "Scientists discover a hidden weakness in “forever chemicals”",
+      "summary": "Scientists have captured previously elusive chemical reactions that reveal how “forever chemicals” break apart under extreme heat. The discovery could unlock more effective ways to destroy PFAS while reducing harmful byproducts, energy consumption, and treatment costs.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261218015830.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-20T12:30:54Z",
+      "categories": [
+        "policy",
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "643d22224585059776ba",
+      "title": "Two natural molecules could rival Ozempic with fewer side effects",
+      "summary": "Two naturally occurring peptides discovered by Stanford researchers can suppress appetite and promote weight loss in animals through entirely different pathways from Ozempic, without triggering signs of nausea. The findings could pave the way for more targeted weight-loss drugs with fewer unwanted side effects.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261219011213.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-20T12:06:44Z",
+      "categories": [
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    },
+    {
+      "id": "a59e488b4575ad498e03",
+      "title": "Scientists discover the secret behind the tiny sparks that may have started life on Earth",
+      "summary": "Physicists have discovered that an extraordinarily thin coating of environmental carbon-based molecules can control how electrical charge flows between colliding particles, solving a longstanding scientific mystery. The breakthrough could help explain the tiny electrical sparks that may have kick-started life on Earth and contributed to the formation of planets.",
+      "url": "https://www.sciencedaily.com/releases/2026/12/261217005712.htm",
+      "source_id": "sciencedaily",
+      "source_name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "published_at": "2026-12-17T05:57:12Z",
+      "categories": [
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T11:56:33Z",
+      "last_seen_at": "2026-12-31T11:56:33Z",
+      "additional_sources": []
+    }
+  ],
+  "sources_checked": [
+    {
+      "id": "sciencedaily",
+      "name": "Science Daily",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "checked_at": "2026-12-31T11:56:33Z",
+      "status": "success",
+      "item_count": 60,
+      "error": null,
+      "last_success_at": "2026-12-31T11:56:33Z",
+      "accepted_count": 11
+    },
+    {
+      "id": "physorg",
+      "name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "checked_at": "2026-12-31T11:56:33Z",
+      "status": "success",
+      "item_count": 30,
+      "error": null,
+      "last_success_at": "2026-12-31T11:56:33Z",
+      "accepted_count": 0
+    }
+  ],
   "notice": "Publisher-provided RSS headlines and summaries. Open the original story for the full article."
 }
