@@ -42,6 +42,14 @@ Official API / partner references:
 
 Only use Lever's public published postings in the current allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Any non-Lever adapter must stay disabled until a provider's partner process or written permission explicitly covers independent aggregation.
 
+### Current partner-request routes (reviewed 31 December 2026)
+
+**EURAXESS:** The current Contact Us page documents automatic XML upload of an organisation's own vacancies into EURAXESS, including validation and support for URL-hosted feeds. This is not an outbound feed for third-party aggregators. ChemIsFree should request a separate written clarification on (a) whether a partner vacancy export, API, XML/JSON feed or syndication agreement exists; (b) whether third-party display of vacancy metadata and links is permitted; (c) attribution, update frequency, retention and expiry requirements; and (d) whether there is a formal job-board partner programme. Initial contacts: `support@euraxess.org` for portal/job-offer technical support and `RTD-ERA-TALENT-PLATFORM@ec.europa.eu` for general platform enquiries. Current contact page: https://euraxess.ec.europa.eu/contact-us.
+
+**Greenhouse:** The Job Board API exposes published employer job-board data for building career sites. Public read access is not, by itself, confirmation that a third-party aggregator may systematically collect and republish it. Keep Greenhouse in link-only mode until Greenhouse and/or the relevant employer confirms that the intended aggregation and display are permitted. Ask about an approved job-board/partner pathway rather than assuming the employer-facing API is an aggregator licence.
+
+**Ashby:** Do not call the Public Job Posting API as an aggregator. Ashby's integration-partner documentation explicitly says it does not support tools that aggregate postings from that API. Ask Ashby about its dedicated partner job-feed programme and only integrate a feed provided or approved through that route.
+
 ### External search / partner-request sources
 
 | Source | Current handling | Reason |
