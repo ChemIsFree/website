@@ -260,8 +260,9 @@ def collect() -> dict[str, Any]:
         raise RuntimeError("Existing careers data is not a JSON object.")
     items = data.get("items", [])
     previous_items = {item["id"]: item for item in items if isinstance(item, dict) and item.get("id")}
-    existing_status = [item for item in data.get("sources_checked", []) if isinstance(item, dict) and not str(item.get("id", "")).startswith(("adzuna-", "jooble-")) and item.get("id") not in ("adzuna", "jooble")]
-    previous_status = {item.get("id"): item for item in existing_status if item.get("id")}
+    all_previous_status = [item for item in data.get("sources_checked", []) if isinstance(item, dict)]
+    existing_status = [item for item in all_previous_status if not str(item.get("id", "")).startswith(("adzuna-", "jooble-")) and item.get("id") not in ("adzuna", "jooble")]
+    previous_status = {item.get("id"): item for item in all_previous_status if item.get("id")}
     checked_at = utc_now()
     statuses: list[dict[str, Any]] = []
 
