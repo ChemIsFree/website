@@ -1,7 +1,528 @@
 {
   "schema_version": 1,
-  "generated_at": null,
-  "items": [],
-  "sources_checked": [],
+  "generated_at": "2026-12-31T12:00:32Z",
+  "items": [
+    {
+      "id": "6b0a67ea297598cf306e",
+      "title": "Revealing the hidden electronic redistribution behind nickel-catalyzed urea oxidation",
+      "summary": "Understanding how the electronic structure of a catalyst governs its chemical reactivity is a fundamental challenge in chemistry. In the urea oxidation reaction (UOR), nickel-based catalysts have attracted considerable attention for their ability to facilitate the electrochemical conversion of urea.",
+      "url": "https://phys.org/news/2026-12-revealing-hidden-electronic-redistribution-nickel.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-29T15:40:04Z",
+      "categories": [
+        "research",
+        "materials"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "c4a7772e041e8738b6bc",
+      "title": "Waste sheep blood could give traditional lime mortars a water-resistant makeover",
+      "summary": "Standing tall in Rome, China, Egypt and other parts of the world are examples of human architecture that predate modern cement and synthetic additives by centuries. Ancient masons were masters of mixing unassuming, naturally available substances with minerals and turning them into building materials that stand the test of time. These include egg whites, milk casein and even fresh animal blood.",
+      "url": "https://phys.org/news/2026-12-sheep-blood-traditional-lime-mortars.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-29T14:00:03Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "df0351a7be2f77589289",
+      "title": "Why is it pink, and why does it smell like that? The chemistry of Christmas ham",
+      "summary": "Christmas means many things to many people, but to me it means the rare time of year when I glaze, bake and consume an unreasonable amount of ham. Personally, it's just not Christmas without a glazed ham.",
+      "url": "https://phys.org/news/2026-12-pink-chemistry-christmas-ham.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-29T13:20:02Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "684bfb8491372b1d0053",
+      "title": "Microscope tip focuses infrared light to excite carbon monoxide one vibrational step at a time",
+      "summary": "Selective excitation of molecular vibrations offers a promising route toward controlling chemical reactions. The vibrational energy of a molecule is quantized, forming a ladder of discrete energy levels. Through successive absorption of infrared (IR) photons, molecules can be excited stepwise into higher vibrational states. This process, known as vibrational ladder climbing (VLC), concentrates energy in a specific vibrational mode, providing a means of controlling molecular quantum states and chemical reaction dynamics.",
+      "url": "https://phys.org/news/2026-12-microscope-focuses-infrared-carbon-monoxide.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T21:00:01Z",
+      "categories": [
+        "research",
+        "synthesis",
+        "drug-discovery"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "377618466e944c18c9ee",
+      "title": "Researchers uncover host–guest structures in the amorphous regions of a polymer",
+      "summary": "Understanding how molecules enter and occupy spaces within disordered materials is important for investigating their internal structures. Researchers at Keio University and Kanazawa University have found that when solvent molecules enter the amorphous regions of a polymer, a distinctive X-ray diffraction signal known as the first sharp diffraction peak (FSDP) becomes weaker. The findings support the proposal of a new structure, termed a host-guest coamorphous structure, elucidating how molecules are accommodated within disordered materials.",
+      "url": "https://phys.org/news/2026-12-uncover-hostguest-amorphous-regions-polymer.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T20:00:01Z",
+      "categories": [
+        "materials",
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "08a9aaad91aff9c99262",
+      "title": "Scientists build a nickel-based Prussian blue analog once thought impossible",
+      "summary": "A research team led by Kyushu University has synthesized the first Prussian blue analog (PBA) whose three-dimensional framework has nickel ions at every metal site, a structure long thought to be impossible. In lab tests, the sodium-containing sample let protons, or positively charged hydrogen ions, pass through it more easily than through any previously reported PBA. Such materials are promising for use as solid electrolytes in fuel cells and other energy technologies. The study was published in Angewandte Chemie International Edition on Dec. 28, 2026.",
+      "url": "https://phys.org/news/2026-12-scientists-nickel-based-prussian-blue.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T19:30:01Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "b27ec20ef9e0251a6a6c",
+      "title": "New bioink balances printing stability and cellular dynamics",
+      "summary": "Extrusion bioprinting offers a promising approach to constructing tissue-like structures by depositing living cells within hydrogel-based bioinks. However, a major challenge is that bioinks must be mechanically stable enough to maintain printed shapes while remaining dynamic at the molecular level to accommodate cell spreading and proliferation.",
+      "url": "https://phys.org/news/2026-12-bioink-stability-cellular-dynamics.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T19:20:01Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "22986ddc92fb08fb97cf",
+      "title": "Color by numbers: A simple formula predicts how dyes absorb light",
+      "summary": "From the green of leaves to the red of blood, color is everywhere in nature. Yet designing new dyes with exactly the right color still relies heavily on trial and error. Now, a researcher from Japan has developed a simple formula that predicts how a family of dyes absorbs light, which could make the search for useful new dyes much faster.",
+      "url": "https://phys.org/news/2026-12-simple-formula-dyes-absorb.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T18:40:03Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "9593f57125be1f60b20b",
+      "title": "A complete tRNA modification atlas reveals stress responses in yeast mitochondria",
+      "summary": "A team led by project researcher Xiao Yao and Professor Tsutomu Suzuki at the University of Tokyo has revealed a complete map of chemical modifications in the mitochondrial transfer RNAs (tRNAs) of budding yeast. The study, published in Nature Communications, shows that these modifications change selectively in response to limited metabolite supply and heat stress.",
+      "url": "https://phys.org/news/2026-12-trna-modification-atlas-reveals-stress.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T18:20:04Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "c3aa5403951cf416331b",
+      "title": "First infrared detection of class of carbon-based molecules offers new insights into the life cycle of stars",
+      "summary": "A Chapman University researcher is helping advance our understanding of the chemistry of the universe after using observations from NASA's James Webb Space Telescope (JWST) to identify evidence of a class of carbon-based molecules not previously detected in space at infrared wavelengths.",
+      "url": "https://phys.org/news/2026-12-infrared-class-carbon-based-molecules.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T18:00:06Z",
+      "categories": [
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "d4028a256be4e34ea4f2",
+      "title": "Membrane-insertable peptide: A tool for manipulating plasma membrane lipid asymmetry",
+      "summary": "The eukaryotic cell membrane is not a simple, uniform double-layered structure enclosing the cell's contents. Instead, it is a highly dynamic, asymmetric structure characterized by the distinct molecular composition of its inner and outer layers. The outer layer is rich in phosphatidylcholine (PC) and sphingolipids, while the cytoplasm-facing inner layer has more phosphatidylserine (PS) and phosphatidylethanolamine. This membrane phospholipid asymmetry is essential for cellular functions like signal transduction and vesicle formation and is actively maintained by lipid transporters such as flippases.",
+      "url": "https://phys.org/news/2026-12-membrane-insertable-peptide-tool-plasma.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T17:20:03Z",
+      "categories": [
+        "drug-discovery",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "b24d046b159a8d0308d6",
+      "title": "Three-dimensional electron diffraction reveals gas adsorption evolution of flexible zeolites",
+      "summary": "A research team led by Associate Professor Yan Nana and Professors Guo Peng and Liu Zhongmin from the Dalian Institute of Chemical Physics (DICP) of the Chinese Academy of Sciences (CAS) has developed a gas adsorption crystallography method through three-dimensional electron diffraction (3D ED). The method enables the atomic-scale structural evolution of zeolites to be resolved at different gas pressures. By revealing the host–guest interactions underlying zeolite adsorption, this study provides a new strategy for understanding adsorption mechanisms and structure-performance relationships. This study was published in Science on Dec. 17.",
+      "url": "https://phys.org/news/2026-12-dimensional-electron-diffraction-reveals-gas.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-28T16:40:01Z",
+      "categories": [
+        "materials",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "5ce02f054663e8126b8d",
+      "title": "Which molecular properties allow us to detect smells? It depends on the smell",
+      "summary": "Smells are registered in the brain when airborne molecules activate receptors in the nose and the brain interprets the resulting pattern of signals. But scientists have long debated which molecular properties translate into odor signals. According to a new study, published in Physical Review E, different categories of smells rely on different properties for detection—and some rely on a distinct combination of properties.",
+      "url": "https://phys.org/news/2026-12-molecular-properties.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-25T12:00:01Z",
+      "categories": [
+        "research",
+        "drug-discovery",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "9beb675a498c140f66cd",
+      "title": "Custom protein scaffolds guide crystal growth with atomic precision",
+      "summary": "Researchers at the UW Medicine Institute for Protein Design have taken a major step toward programming the assembly of inorganic materials: They've created proteins that can guide the growth of minerals and do so with atomic-level precision.",
+      "url": "https://phys.org/news/2026-12-custom-protein-scaffolds-crystal-growth.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-24T19:00:05Z",
+      "categories": [
+        "materials",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "38e5f17f0c9371e2dd2d",
+      "title": "Molecular shape helps sensor tell similar gas molecules apart",
+      "summary": "Distinguishing chemically similar molecules is important for applications such as monitoring environmental pollutants and detecting disease. Yet subtle differences in molecular structure are difficult to detect because similar molecules often interact with sensing materials in similar ways. Sensors that detect these small differences could open new possibilities for chemical identification.",
+      "url": "https://phys.org/news/2026-12-molecular-sensor-similar-gas-molecules.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-24T17:00:08Z",
+      "categories": [
+        "research",
+        "synthesis",
+        "drug-discovery"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "ddf2fcf252735d672230",
+      "title": "X-rays capture first atomic snapshot of key methane-making enzyme in its active state",
+      "summary": "After a search covering nearly four decades, researchers have captured the first snapshot of the active form of the microbial enzyme that makes most of the world's methane, which is a major component of natural gas, the second-most-used energy source in the U.S.",
+      "url": "https://phys.org/news/2026-12-rays-capture-atomic-snapshot-key.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-24T14:20:05Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "928b95f2b052d9aa1114",
+      "title": "Gallium oxide detector achieves improved energy resolution",
+      "summary": "A new study has improved the energy resolution of a gallium oxide (Ga2O3)-based alpha-particle detector from 4.3% to 3.05%, further enhancing its spectroscopic performance.",
+      "url": "https://phys.org/news/2026-12-gallium-oxide-detector-energy-resolution.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-24T12:40:01Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "12b00cb961647447c333",
+      "title": "New annealing method enables low-loss scaling of perovskite solar modules",
+      "summary": "Perovskite solar modules are an emerging photovoltaic technology that uses light-absorbing materials. The modules consist of multiple interconnected perovskite solar cells assembled into a larger device. Perovskite solar modules are considered a promising alternative to conventional solar modules because of their high power conversion efficiency (PCE) and potential for lower manufacturing costs.",
+      "url": "https://phys.org/news/2026-12-annealing-method-enables-loss-scaling.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-24T12:20:02Z",
+      "categories": [
+        "industry",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "74e15ce3b8a895ae609c",
+      "title": "Manufactured sponge traps microplastics and uses sunlight to clean them for recycling",
+      "summary": "Microplastics can pick up dyes, drug residues and other chemicals as they move through water. The contamination makes the particles harder to recycle once they are captured.",
+      "url": "https://phys.org/news/2026-12-sponge-microplastics-sunlight-recycling.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-24T11:00:01Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "fb1fa98d8e81d743972e",
+      "title": "How the tiger got its stripes: Putting Turing's theory to the test in a gel",
+      "summary": "When you look at the striped markings of a tiger or a zebrafish, the wings of a butterfly or the ridges and valleys of a fingerprint, it is hard to believe that these patterns organized themselves naturally rather than being designed by a skilled artist. In 1952, British mathematician Alan Turing proposed an elegant explanation: He introduced the idea of morphogens, molecules secreted at different times and locations during development that instruct cells to adopt specific characteristics. Using mathematical equations, Turing showed that if such substances existed, their chemical reactions and movement through space could generate complex, asymmetric spatial maps of traits within tissues.",
+      "url": "https://phys.org/news/2026-12-tiger-stripes-turing-theory-gel.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T23:00:01Z",
+      "categories": [
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "682c496cfe33247b3caa",
+      "title": "Cooling locks CO₂ already captured by amines into ice-like crystals",
+      "summary": "Researchers in Japan have discovered that carbon dioxide (CO2) already captured by amines can be retained in ice-like cage crystals known as clathrate hydrates simply by adding tetrahydrofuran (THF) and cooling the solution. The resulting hydrates incorporate both the amines and their CO2-bound chemical species (such as carbamates), and several of the crystals exhibited a distinct blue color. The finding points to a cooling-based approach that could lower the energy cost of carbon capture.",
+      "url": "https://phys.org/news/2026-12-cooling-captured-amines-ice-crystals.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T20:00:10Z",
+      "categories": [
+        "materials",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "7cfefdaa5a521226370f",
+      "title": "A simpler route to polymers that change color under mechanical force",
+      "summary": "Have you ever wondered whether a piece of plastic could tell you when it has been stretched, compressed or damaged? Imagine pulling a polymer and watching it change color, providing a visible record of the mechanical forces it has experienced. This is one of the possibilities offered by polymer mechanochemistry, a field that explores how mechanical forces can trigger chemical reactions.",
+      "url": "https://phys.org/news/2026-12-simpler-route-polymers-mechanical.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T18:40:01Z",
+      "categories": [
+        "research",
+        "materials",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "60cded780d8b6db173b8",
+      "title": "Tough, self-healing hydrogels that mimic hagfish slime could help limit flood damage",
+      "summary": "Taking inspiration from the defensive mechanism used by hagfish, NTU Singapore scientists have created synthetic hydrogels that mirror the fish's slime. Synthesized from commonly used industrial chemicals, the hydrogel polymers swell within hours when immersed in seawater. They are also highly stretchable, reaching nearly 20 times their original length.",
+      "url": "https://phys.org/news/2026-12-tough-hydrogels-mimic-hagfish-slime.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T18:20:08Z",
+      "categories": [
+        "materials",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "b715d1a1337057ca807b",
+      "title": "Uncovering how routine sonication preferentially fragments disordered proteins in proteomics",
+      "summary": "A research team led by Junior Associate Professor Mio Iwasaki (Department of Life Science Frontiers, Center for iPS Cell Research and Application (CiRA), Kyoto University) has revealed that sonication—a standard step in proteomic sample preparation—preferentially fragments high-molecular-weight proteins rich in intrinsically disordered regions (IDRs). Published in Molecular & Cellular Proteomics, the study uncovers a previously overlooked \"structural bias\" that can quietly distort quantitative comparisons of key regulatory proteins, such as transcription factors and signaling molecules.",
+      "url": "https://phys.org/news/2026-12-uncovering-routine-sonication-preferentially-fragments.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T18:00:06Z",
+      "categories": [
+        "research",
+        "drug-discovery",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "fff903792e8ec9080f61",
+      "title": "A dual-atom electrode enables stable hydrogen production at high current densities",
+      "summary": "A newly developed platinum-cobalt dual-atom electrode enables efficient and stable hydrogen production at high current densities with ultralow platinum loading.",
+      "url": "https://phys.org/news/2026-12-dual-atom-electrode-enables-stable.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T17:20:03Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "d60d3098e6e43a5bcd5d",
+      "title": "Eco-friendly light-responsive dyes change hair color within minutes",
+      "summary": "",
+      "url": "https://phys.org/news/2026-12-eco-friendly-responsive-dyes-hair.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T16:20:04Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "7ceb3107f7bcebd12b80",
+      "title": "Researchers combine an antibiotic with two metals that could help track the drug inside cells",
+      "summary": "A research team from the Universities of Granada and Jaén has shown that two metals can still emit light when combined with an antibiotic, even in a medium that mimics the environment around cells and contains water and other molecules that can mask their fluorescence. The study, which combined laboratory experiments with quantum chemical calculations, represents a step forward in harnessing these light signals to locate and track drugs inside the body.",
+      "url": "https://phys.org/news/2026-12-combine-antibiotic-metals-track-drug.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T14:00:04Z",
+      "categories": [
+        "research",
+        "drug-discovery",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "85a7c7d3dbf66d32f48a",
+      "title": "Modular self-assembly of giant braided molecular architectures from torus links",
+      "summary": "The structural intricacy of braided handicrafts on the macroscale has inspired scientists to design topologically entangled supramolecular architectures at the molecular level. These three-dimensional braided molecular structures may offer hollow cavities and mechanical rigidity despite their flexible strands. However, building such an architecture at the molecular level poses serious challenges owing to the lack of a clear design methodology.",
+      "url": "https://phys.org/news/2026-12-modular-giant-braided-molecular-architectures.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T13:00:05Z",
+      "categories": [
+        "drug-discovery",
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "d8b75955d47415027781",
+      "title": "Room-temperature process converts surplus sulfur into polymers without a catalyst",
+      "summary": "Sulfur, a byproduct of petroleum refining, is in surplus by approximately 7 million metric tons each year. Polymerization is a feasible way of consuming this excess, but conventional reaction techniques are not environmentally benign, leaving researchers searching for an environmentally friendly way to use up excess sulfur.",
+      "url": "https://phys.org/news/2026-12-room-temperature-surplus-sulfur-polymers.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T05:00:01Z",
+      "categories": [
+        "materials",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    },
+    {
+      "id": "12d80567111ee0824700",
+      "title": "Aluminum catalyst builds unusually long chains in recyclable sulfur-containing plastics",
+      "summary": "Researchers at the University of Bayreuth and the Karlsruhe Institute of Technology (KIT) have discovered a way to produce sulfur-containing plastics with particularly long polymer chains using an aluminum catalyst. This makes these plastics better suited to industrially relevant processing methods. The researchers have published their findings in Angewandte Chemie.",
+      "url": "https://phys.org/news/2026-12-aluminum-catalyst-unusually-chains-recyclable.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-23T03:20:02Z",
+      "categories": [
+        "materials",
+        "research"
+      ],
+      "first_seen_at": "2026-12-31T12:00:32Z",
+      "last_seen_at": "2026-12-31T12:00:32Z",
+      "additional_sources": []
+    }
+  ],
+  "sources_checked": [
+    {
+      "id": "physorg",
+      "name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "checked_at": "2026-12-31T12:00:32Z",
+      "status": "success",
+      "item_count": 30,
+      "error": null,
+      "last_success_at": "2026-12-31T12:00:32Z",
+      "accepted_count": 30
+    }
+  ],
   "notice": "Publisher-provided RSS headlines and summaries. Open the original story for the full article."
 }
