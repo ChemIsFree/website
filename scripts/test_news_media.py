@@ -12,6 +12,10 @@ class NewsMediaTests(unittest.TestCase):
         self.assertFalse(media.allowed_license("CC BY-NC 4.0"))
         self.assertFalse(media.allowed_license("All rights reserved"))
 
+    def test_search_terms_remove_generic_news_words_and_split_hyphenated_terms(self):
+        terms = media.search_terms("Revealing hidden electronic redistribution behind nickel-catalyzed urea oxidation")
+        self.assertEqual(terms, ["nickel", "catalyzed", "urea", "oxidation"])
+
     def test_commons_image_requires_license_and_relevance(self):
         payload = {
             "query": {
