@@ -323,6 +323,11 @@ def collect() -> dict[str, Any]:
             name = item.get("source_name")
             if name and name != existing.get("source_name") and name not in existing["additional_sources"]:
                 existing["additional_sources"].append(name)
+            # If a match is also present in Adzuna, retain its mandatory
+            # attribution even when another provider's record wins deduplication.
+            if item.get("provider") == "adzuna" and item.get("provider_attribution_url"):
+                existing["provider"] = "adzuna"
+                existing["provider_attribution_url"] = item["provider_attribution_url"]
     data["items"] = sorted(deduplicated.values(), key=lambda item: item.get("published_at") or item.get("first_seen_at") or "", reverse=True)
     data["sources_checked"] = existing_status + statuses
     data["generated_at"] = checked_at
