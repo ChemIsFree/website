@@ -1,20 +1,27 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T16:29:30Z",
+  "generated_at": "2026-12-31T16:32:58Z",
   "images": {},
   "attempted": [
     "08a9aaad91aff9c99262",
     "22986ddc92fb08fb97cf",
     "25e546e3b52eca10943b",
     "377618466e944c18c9ee",
+    "38e5f17f0c9371e2dd2d",
+    "5ce02f054663e8126b8d",
     "684bfb8491372b1d0053",
     "6b0a67ea297598cf306e",
+    "928b95f2b052d9aa1114",
     "9593f57125be1f60b20b",
+    "9beb675a498c140f66cd",
+    "b24d046b159a8d0308d6",
     "b27ec20ef9e0251a6a6c",
     "c3aa5403951cf416331b",
     "c4a7772e041e8738b6bc",
     "d4028a256be4e34ea4f2",
+    "ddf2fcf252735d672230",
     "df0351a7be2f77589289"
   ],
+  "search_version": 3,
   "notice": "Images are selected from Wikimedia Commons only when a compatible licence and attribution metadata are available. Each image links to its file page."
 }
