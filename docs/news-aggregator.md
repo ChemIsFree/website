@@ -40,4 +40,4 @@ python scripts/test_news_collector.py
 node --check js/news.js
 ```
 
-The first edition is populated by the first successful scheduled or manually dispatched collection after deployment.
+The first collection is triggered automatically when the collector or source registry is first merged to main. Later collections run on the daily schedule; a manual dispatch is also available in GitHub Actions.
