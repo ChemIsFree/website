@@ -5,6 +5,9 @@ on:
       - main
     paths:
       - 'scripts/collect_news.py'
+      - 'scripts/collect_news_media.py'
+      - 'scripts/test_news_media.py'
+      - 'data/video-sources.json'
       - 'data/news-sources.json'
       - '.github/workflows/collect-news.yml'
   schedule:
@@ -27,11 +30,13 @@ jobs:
           python-version: "3.x"
       - name: Collect permitted publisher RSS feeds
         run: python scripts/collect_news.py
+      - name: Collect licensed Commons images and curated YouTube videos
+        run: python scripts/collect_news_media.py
       - name: Commit updated Chemistry News edition
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/news.json
+          git add data/news.json data/news-media.json data/news-videos.json
           if git diff --cached --quiet; then
             echo "No Chemistry News changes to publish."
           else

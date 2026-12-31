@@ -12,7 +12,15 @@ The collector requests RSS endpoints only. It does not crawl article pages, down
 
 ## Images
 
-Current RSS syndication terms do not establish a blanket right to republish article photographs. ChemIsFree therefore does not download, hotlink or redistribute publisher images. The News page uses original CSS-generated editorial artwork. If a publisher grants image syndication permission, image display must be added source-by-source with the permission basis documented.
+Publisher RSS images remain excluded: Phys.org's general feed permission does not establish a blanket image-republication right. Instead, the media collector searches Wikimedia Commons for a story-specific image and displays it only when it can verify a permissive licence and the required attribution metadata.
+
+- Accepted licences: CC BY, CC BY-SA, CC0 and public-domain declarations.
+- Excluded: CC BY-NC, CC BY-ND, all-rights-reserved, missing or ambiguous licences.
+- Every displayed image links to its Commons file page and shows the creator and licence; the licence label links to the licence deed.
+- The collector uses the Commons thumbnail URL, not a local copy. Stories without a sufficiently relevant licensed image retain the original editorial artwork.
+- Images are matched conservatively against story-title terms. A missing image is not filled with a generic or unrelated stock photograph.
+
+The collector currently processes up to 12 new image candidates per daily run, preserving previously verified matches and removing image records for stories no longer in the edition.
 
 ## Disabled sources awaiting permission or verification
 
@@ -29,17 +37,22 @@ The source registry records possible future sources, but keeps them disabled unt
 
 A publicly accessible feed does not, by itself, grant a right to republish its content. Do not enable a pending source without updating its permission basis.
 
+## YouTube videos
+
+The same daily workflow reads the public Atom feeds for two curated official channels: the American Chemical Society and the Royal Society of Chemistry. Videos are grouped as Science & research or Learn & explore. The page displays the title, channel, upload date and YouTube-provided thumbnail, linking directly to the original upload. ChemIsFree does not download, embed, rehost or alter videos. Channel IDs and feed URLs are maintained in `data/video-sources.json`; only feeds explicitly listed there are collected.
+
 ## Daily workflow
 
 The collect-news workflow runs once every 24 hours. It fetches enabled RSS/Atom feeds with a descriptive user agent and bounded retries, parses headline/summary/original URL/date, filters chemistry-relevant content, categorises stories, deduplicates repeated URLs and matching syndicated headlines, retains recent stories for up to 35 days, and preserves a source's last successful records if that feed fails.
 
-The workflow updates data/news.json. Its commit to main triggers the normal GitHub Pages deployment. The browser provides keyword search, category filters, date sorting and incremental loading. Full articles always open on the publisher's website.
+The workflow updates `data/news.json`, `data/news-media.json` and `data/news-videos.json`. Its commit to main triggers the normal GitHub Pages deployment. The browser provides keyword search, category filters, date sorting and incremental loading. Full articles always open on the publisher's website.
 
 ## Local validation
 
 ```bash
-python -m py_compile scripts/collect_news.py scripts/test_news_collector.py
+python -m py_compile scripts/collect_news.py scripts/test_news_collector.py scripts/collect_news_media.py scripts/test_news_media.py
 python scripts/test_news_collector.py
+python scripts/test_news_media.py
 node --check js/news.js
 ```
 
