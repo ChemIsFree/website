@@ -11,6 +11,9 @@ class NewsCollectorTests(unittest.TestCase):
   item=collect_news.parse_feed(xml)[0];self.assertEqual(item["url"],"https://example.org/polymer");self.assertEqual(item["published_at"],"2026-12-30T11:00:00Z")
  def test_relevance(self):
   self.assertTrue(collect_news.classify("A new enzyme inhibitor","Drug discovery research"));self.assertEqual(collect_news.classify("A new telescope image","Astronomers observe a distant galaxy"),[])
+ def test_source_specific_feed_can_supply_a_default_category(self):
+  self.assertEqual(collect_news.classify("An item with no explicit chemistry keywords","A brief summary.",["research"]),["research"])
+  self.assertEqual(collect_news.classify("An unrelated astronomy story","A distant galaxy."),[])
  def test_categories_include_research_and_are_limited(self):
   categories=collect_news.classify("New molecule made by organic synthesis","Chemistry researchers develop a catalyst.");self.assertIn("research",categories);self.assertLessEqual(len(categories),4)
  def test_unsafe_url_rejected(self):

@@ -1,12 +1,59 @@
 {
   "schema_version": 1,
-  "collection_policy": "Publisher RSS headlines and summaries only; preserve titles and original links; no publisher images or full-text article republication.",
+  "collection_policy": "Publisher RSS headlines and summaries only; preserve titles and original links; no publisher images or full-text article republication. Only source feeds whose terms support this website display are enabled.",
   "sources": [
-    {"id":"sciencedaily","name":"Science Daily","feed_url":"https://www.sciencedaily.com/rss/all.xml","source_url":"https://www.sciencedaily.com/newsfeeds.htm","terms_url":"https://www.sciencedaily.com/terms.htm","enabled":true,"permission_basis":"ScienceDaily explicitly encourages website integration of RSS headlines and brief summaries, requires attribution and a functional original-story link, and prohibits full-text reproduction or alteration of feed content."},
-    {"id":"physorg","name":"Phys.org","feed_url":"https://phys.org/rss-feed/","source_url":"https://phys.org/feeds/","terms_url":"https://phys.org/feeds/","enabled":true,"permission_basis":"Phys.org offers its News Feed Services for free website use and requires credit; feed headlines and links must not be changed."},
-    {"id":"chemistry-world","name":"Chemistry World","feed_url":"https://www.chemistryworld.com/rss","source_url":"https://www.chemistryworld.com/rss","enabled":false,"permission_basis":"Awaiting confirmation of website syndication permission and image/text display scope."},
-    {"id":"cen","name":"Chemical & Engineering News","feed_url":"https://cen.acs.org/feeds/rss/latestnews.xml","source_url":"https://cen.acs.org/static/about/rss_feeds.html","enabled":false,"permission_basis":"RSS feed exists; third-party website display rights and image scope require confirmation."},
-    {"id":"biospace","name":"BioSpace","feed_url":"https://www.biospace.com/rss-feeds","source_url":"https://www.biospace.com/rss-feeds","enabled":false,"permission_basis":"Feed and reuse terms require further review before enabling."},
-    {"id":"chemistryviews","name":"ChemistryViews","feed_url":"https://www.chemistryviews.org/feed/","source_url":"https://www.chemistryviews.org/","enabled":false,"permission_basis":"Feed endpoint and syndication permissions require verification."}
+    {
+      "id": "physorg",
+      "name": "Phys.org",
+      "feed_url": "https://phys.org/rss-feed/chemistry-news/",
+      "source_url": "https://phys.org/feeds/",
+      "terms_url": "https://phys.org/feeds/",
+      "enabled": true,
+      "default_categories": [
+        "research"
+      ],
+      "permission_basis": "Phys.org offers its RSS News Feed Services free for personal and commercial website use; retain Phys.org credit and do not alter feed headlines or links. This is the dedicated Chemistry news feed."
+    },
+    {
+      "id": "sciencedaily",
+      "name": "Science Daily",
+      "feed_url": "https://www.sciencedaily.com/rss/all.xml",
+      "source_url": "https://www.sciencedaily.com/newsfeeds.htm",
+      "terms_url": "https://www.sciencedaily.com/terms.htm",
+      "enabled": false,
+      "permission_basis": "Disabled pending written clarification/consent: ScienceDaily's terms limit stored feed content to approximately 40 items and state that entering feed data into a database or other organisational structure requires prior written consent."
+    },
+    {
+      "id": "chemistry-world",
+      "name": "Chemistry World",
+      "feed_url": "https://www.chemistryworld.com/rss",
+      "source_url": "https://www.chemistryworld.com/rss",
+      "enabled": false,
+      "permission_basis": "Not enabled; no third-party website syndication permission or display scope confirmed."
+    },
+    {
+      "id": "cen",
+      "name": "Chemical & Engineering News",
+      "feed_url": "https://cen.acs.org/feeds/rss/latestnews.xml",
+      "source_url": "https://cen.acs.org/static/about/rss_feeds.html",
+      "enabled": false,
+      "permission_basis": "Not enabled; third-party website display rights and image scope require confirmation."
+    },
+    {
+      "id": "biospace",
+      "name": "BioSpace",
+      "feed_url": "https://www.biospace.com/rss-feeds",
+      "source_url": "https://www.biospace.com/rss-feeds",
+      "enabled": false,
+      "permission_basis": "Not enabled; applicable RSS/content terms require review."
+    },
+    {
+      "id": "chemistryviews",
+      "name": "ChemistryViews",
+      "feed_url": "https://www.chemistryviews.org/feed/",
+      "source_url": "https://www.chemistryviews.org/",
+      "enabled": false,
+      "permission_basis": "Not enabled; feed endpoint and reuse permission require verification."
+    }
   ]
 }
