@@ -89,14 +89,6 @@ def adzuna_url(country: str, app_id: str, app_key: str, page: int = 1) -> str:
     return f"https://api.adzuna.com/v1/api/jobs/{country}/search/{page}?{urlencode(params)}"
 
 
-def jooble_url(country: str, api_key: str, domain_overrides: dict[str, str] | None = None) -> str:
-    domains = {**JOOBLE_DOMAINS, **(domain_overrides or {})}
-    domain = domains.get(country)
-    if not domain:
-        raise ValueError(f"No Jooble regional domain configured for country code: {country}")
-    return f"https://{domain}/api/{api_key}"
-
-
 def normalise_job(provider: str, country: str, raw: dict[str, Any], checked_at: str) -> dict[str, Any] | None:
     if provider == "adzuna":
         title = str(raw.get("title") or "").strip()
@@ -124,7 +116,7 @@ def normalise_job(provider: str, country: str, raw: dict[str, Any], checked_at: 
     if not fields:
         return None
 
-    source_id = f"{provider}-{country}"
+    source_id = f"adzuna-{country}"
     digest = hashlib.sha256(f"{source_id}:{record_id}".encode("utf-8")).hexdigest()[:20]
     return {
         "id": digest,
@@ -154,7 +146,7 @@ def normalise_job(provider: str, country: str, raw: dict[str, Any], checked_at: 
         "status": "open",
         "missing_successes": 0,
         "provider": provider,
-        "provider_attribution_url": provider_url if provider == "adzuna" else None,
+        "provider_attribution_url": provider_url,
     }
 
 
@@ -171,7 +163,7 @@ def process_source(
     checked_at: str,
 ) -> tuple[dict[str, Any], int]:
     source_id = f"{provider}-{country}"
-    source_name = f"{provider.title()} · {COUNTRY_NAMES.get(country, country.upper())}"
+    source_name = f"Adzuna · {COUNTRY_NAMES.get(country, country.upper())}"
     status: dict[str, Any] = {
         "id": source_id, "name": source_name, "adapter": provider,
         "careers_url": "", "checked_at": checked_at, "status": "error",
@@ -208,7 +200,7 @@ def collect() -> dict[str, Any]:
     items = data.get("items", [])
     previous_items = {item["id"]: item for item in items if isinstance(item, dict) and item.get("id")}
     all_previous_status = [item for item in data.get("sources_checked", []) if isinstance(item, dict)]
-    existing_status = [item for item in all_previous_status if not str(item.get("id", "")).startswith("adzuna-") and item.get("id") != "adzuna"]
+    existing_status = [item for item in all_previous_status if not str(item.get("id", "")).startswith(("adzuna-", "jooble-")) and item.get("id") not in ("adzuna", "jooble")]
     previous_status = {item.get("id"): item for item in all_previous_status if item.get("id")}
     checked_at = utc_now()
     statuses: list[dict[str, Any]] = []
@@ -234,19 +226,12 @@ def collect() -> dict[str, Any]:
         statuses.append({"id": "adzuna", "name": "Adzuna", "adapter": "adzuna", "status": "not_configured",
                          "item_count": 0, "checked_at": checked_at, "error": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured."})
 
-    # Deduplicate cross-provider matches by canonical destination while
-    # retaining the additional source names for provenance.
+    # Deduplicate matching Adzuna records by canonical destination.
     deduplicated: dict[str, dict[str, Any]] = {}
     for item in previous_items.values():
         key = item.get("canonical_url") or item.get("id")
         if key not in deduplicated:
             deduplicated[key] = item
-            item.setdefault("additional_sources", [])
-        else:
-            existing = deduplicated[key]
-            name = item.get("source_name")
-            if name and name != existing.get("source_name") and name not in existing["additional_sources"]:
-                existing["additional_sources"].append(name)
     data["items"] = sorted(deduplicated.values(), key=lambda item: item.get("published_at") or item.get("first_seen_at") or "", reverse=True)
     data["sources_checked"] = existing_status + statuses
     data["generated_at"] = checked_at
