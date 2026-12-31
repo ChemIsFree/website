@@ -50,8 +50,9 @@ The workflow updates `data/news.json`, `data/news-media.json` and `data/news-vid
 ## Local validation
 
 ```bash
-python -m py_compile scripts/collect_news.py scripts/test_news_collector.py
+python -m py_compile scripts/collect_news.py scripts/test_news_collector.py scripts/collect_news_media.py scripts/test_news_media.py
 python scripts/test_news_collector.py
+python scripts/test_news_media.py
 node --check js/news.js
 ```
 
