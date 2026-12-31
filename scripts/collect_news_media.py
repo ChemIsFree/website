@@ -50,7 +50,7 @@ def tokens(value):
 
 def allowed_license(short_name):
     value=plain(short_name).lower()
-    return value.startswith("cc by ") or value.startswith("cc0") or "public domain" in value
+    return value.startswith("cc by ") or value.startswith("cc by-sa ") or value.startswith("cc0") or "public domain" in value
 
 def choose_commons_image(story, payload):
     query_tokens=tokens(story.get("title",""))
