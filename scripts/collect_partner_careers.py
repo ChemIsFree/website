@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Collect chemistry-relevant vacancies from Adzuna and Jooble APIs.
+"""Collect chemistry-relevant vacancies from the Adzuna API.
 
-The adapters are opt-in through GitHub Actions secrets. No HTML scraping is
-performed. Adzuna and Jooble are queried only in configured country markets;
-Jooble requires a separate key for each country domain.
+The adapter is opt-in through GitHub Actions secrets. No HTML scraping is
+performed; only configured Adzuna country markets are queried.
 """
 from __future__ import annotations
 
@@ -30,7 +29,6 @@ OUTPUT_PATH = ROOT / "data" / "careers.json"
 TIMEOUT_SECONDS = 35
 USER_AGENT = "ChemIsFree-CareersCollector/1.0 (+https://github.com/ChemIsFree/website)"
 ADZUNA_QUERY = "chemist OR chemistry OR chemical OR pharmaceutical OR medicinal chemistry"
-JOOBLE_QUERY = "chemist chemistry pharmaceutical medicinal chemistry"
 
 ADZUNA_MARKETS = {
     "at": "Austria", "au": "Australia", "be": "Belgium", "br": "Brazil",
@@ -45,21 +43,6 @@ ADZUNA_DOMAINS = {
     "gb": "co.uk", "in": "co.in", "it": "it", "mx": "com.mx",
     "nl": "nl", "nz": "co.nz", "pl": "pl", "ru": "ru",
     "sg": "com.sg", "us": "com", "za": "co.za",
-}
-JOOBLE_DOMAINS = {
-    "us": "jooble.org", "gb": "uk.jooble.org", "uk": "uk.jooble.org",
-    "de": "de.jooble.org", "fr": "fr.jooble.org", "es": "es.jooble.org",
-    "it": "it.jooble.org", "nl": "nl.jooble.org", "be": "be.jooble.org",
-    "at": "at.jooble.org", "ch": "ch.jooble.org", "pl": "pl.jooble.org",
-    "pt": "pt.jooble.org", "ie": "ie.jooble.org", "se": "se.jooble.org",
-    "no": "no.jooble.org", "dk": "dk.jooble.org", "fi": "fi.jooble.org",
-    "gr": "gr.jooble.org", "ro": "ro.jooble.org", "hu": "hu.jooble.org",
-    "cz": "cz.jooble.org", "sk": "sk.jooble.org", "bg": "bg.jooble.org",
-    "hr": "hr.jooble.org", "si": "si.jooble.org", "lt": "lt.jooble.org",
-    "lv": "lv.jooble.org", "ee": "ee.jooble.org", "ua": "ua.jooble.org",
-    "ca": "ca.jooble.org", "au": "au.jooble.org", "in": "in.jooble.org",
-    "za": "za.jooble.org", "br": "br.jooble.org", "mx": "mx.jooble.org",
-    "sg": "sg.jooble.org",
 }
 COUNTRY_NAMES = {
     **ADZUNA_MARKETS, "ch": "Switzerland", "gr": "Greece", "ro": "Romania",
@@ -94,16 +77,6 @@ def fetch_json(url: str, method: str = "GET", body: dict[str, Any] | None = None
     request = Request(url, headers=headers, data=data, method=method)
     with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
         return json.loads(response.read().decode("utf-8"))
-
-
-def json_secret(name: str) -> dict[str, str]:
-    raw = os.getenv(name, "").strip()
-    if not raw:
-        return {}
-    value = json.loads(raw)
-    if not isinstance(value, dict):
-        raise ValueError(f"{name} must be a JSON object.")
-    return {str(key).lower(): str(secret).strip() for key, secret in value.items() if secret}
 
 
 def adzuna_url(country: str, app_id: str, app_key: str, page: int = 1) -> str:
@@ -141,19 +114,6 @@ def normalise_job(provider: str, country: str, raw: dict[str, Any], checked_at: 
         source_url = f"https://www.adzuna.{ADZUNA_DOMAINS[country]}"
         apply_url = url
         employment = str(raw.get("contract_type") or raw.get("contract_time") or "")
-        provider_url = source_url
-    elif provider == "jooble":
-        title = str(raw.get("title") or "").strip()
-        context = " ".join([title, str(raw.get("snippet") or ""), str(raw.get("type") or "")])
-        url = str(raw.get("link") or "").strip()
-        record_id = str(raw.get("id") or url).strip()
-        organisation = str(raw.get("company") or "Employer not specified").strip()
-        location = str(raw.get("location") or "").strip()
-        published = parse_datetime(raw.get("updated"))
-        source_name = f"Jooble · {COUNTRY_NAMES.get(country, country.upper())}"
-        source_url = f"https://{JOOBLE_DOMAINS.get(country, country + '.jooble.org')}"
-        apply_url = url
-        employment = str(raw.get("type") or "")
         provider_url = source_url
     else:
         raise ValueError(f"Unsupported provider: {provider}")
@@ -206,19 +166,6 @@ def adzuna_jobs(country: str, app_id: str, app_key: str) -> list[dict[str, Any]]
     return [job for job in results if isinstance(job, dict)]
 
 
-def jooble_jobs(country: str, api_key: str, domain_overrides: dict[str, str] | None = None) -> list[dict[str, Any]]:
-    payload = fetch_json(
-        jooble_url(country, api_key, domain_overrides),
-        method="POST",
-        body={"keywords": JOOBLE_QUERY, "location": COUNTRY_NAMES.get(country, country.upper()),
-              "page": 1, "ResultOnPage": 50, "companysearch": False},
-    )
-    jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
-    if not isinstance(jobs, list):
-        raise RuntimeError("Jooble returned an unexpected jobs payload.")
-    return [job for job in jobs if isinstance(job, dict)]
-
-
 def process_source(
     provider: str, country: str, fetcher: Any, previous_items: dict[str, dict[str, Any]],
     checked_at: str,
@@ -261,7 +208,7 @@ def collect() -> dict[str, Any]:
     items = data.get("items", [])
     previous_items = {item["id"]: item for item in items if isinstance(item, dict) and item.get("id")}
     all_previous_status = [item for item in data.get("sources_checked", []) if isinstance(item, dict)]
-    existing_status = [item for item in all_previous_status if not str(item.get("id", "")).startswith(("adzuna-", "jooble-")) and item.get("id") not in ("adzuna", "jooble")]
+    existing_status = [item for item in all_previous_status if not str(item.get("id", "")).startswith("adzuna-") and item.get("id") != "adzuna"]
     previous_status = {item.get("id"): item for item in all_previous_status if item.get("id")}
     checked_at = utc_now()
     statuses: list[dict[str, Any]] = []
@@ -287,30 +234,6 @@ def collect() -> dict[str, Any]:
         statuses.append({"id": "adzuna", "name": "Adzuna", "adapter": "adzuna", "status": "not_configured",
                          "item_count": 0, "checked_at": checked_at, "error": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured."})
 
-    jooble_keys = json_secret("JOOBLE_API_KEYS")
-    try:
-        domain_overrides = json_secret("JOOBLE_DOMAIN_OVERRIDES")
-    except Exception:
-        domain_overrides = {}
-    if jooble_keys:
-        for country, key in sorted(jooble_keys.items()):
-            old_status = previous_status.get(f"jooble-{country}", {})
-            try:
-                status, _ = process_source(
-                    "jooble", country,
-                    lambda c=country, k=key: jooble_jobs(c, k, domain_overrides),
-                    previous_items, checked_at,
-                )
-            except Exception as exc:
-                status = {"id": f"jooble-{country}", "name": f"Jooble · {COUNTRY_NAMES.get(country, country.upper())}",
-                          "adapter": "jooble", "careers_url": "", "checked_at": checked_at,
-                          "status": "error", "item_count": 0, "error": str(exc)[:500],
-                          "last_success_at": old_status.get("last_success_at")}
-            statuses.append(status)
-    else:
-        statuses.append({"id": "jooble", "name": "Jooble", "adapter": "jooble", "status": "not_configured",
-                         "item_count": 0, "checked_at": checked_at, "error": "JOOBLE_API_KEYS not configured."})
-
     # Deduplicate cross-provider matches by canonical destination while
     # retaining the additional source names for provenance.
     deduplicated: dict[str, dict[str, Any]] = {}
@@ -324,11 +247,6 @@ def collect() -> dict[str, Any]:
             name = item.get("source_name")
             if name and name != existing.get("source_name") and name not in existing["additional_sources"]:
                 existing["additional_sources"].append(name)
-            # If a match is also present in Adzuna, retain its mandatory
-            # attribution even when another provider's record wins deduplication.
-            if item.get("provider") == "adzuna" and item.get("provider_attribution_url"):
-                existing["provider"] = "adzuna"
-                existing["provider_attribution_url"] = item["provider_attribution_url"]
     data["items"] = sorted(deduplicated.values(), key=lambda item: item.get("published_at") or item.get("first_seen_at") or "", reverse=True)
     data["sources_checked"] = existing_status + statuses
     data["generated_at"] = checked_at
