@@ -41,6 +41,9 @@ class NewsMediaTests(unittest.TestCase):
         self.assertEqual(image["creator"], "A. Chemist")
         payload["query"]["pages"]["1"]["imageinfo"][0]["extmetadata"]["LicenseShortName"]["value"] = "CC BY-NC 4.0"
         self.assertIsNone(media.choose_commons_image(story, payload))
+        payload["query"]["pages"]["1"]["imageinfo"][0]["extmetadata"]["LicenseShortName"]["value"] = "CC BY 4.0"
+        payload["query"]["pages"]["1"]["imageinfo"][0]["extmetadata"]["Artist"]["value"] = ""
+        self.assertIsNone(media.choose_commons_image(story, payload))
 
     def test_youtube_atom_feed(self):
         source = {
