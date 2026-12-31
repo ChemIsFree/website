@@ -151,6 +151,8 @@ def parse_youtube_feed(payload, source):
 
 def collect_videos():
     config=json.loads(VIDEO_SOURCES.read_text(encoding="utf-8"))
+    previous=json.loads(VIDEOS.read_text(encoding="utf-8")) if VIDEOS.exists() else {"items":[]}
+    old_items=previous.get("items",[])
     now=datetime.now(timezone.utc)
     cutoff=now-timedelta(days=VIDEO_RETENTION_DAYS)
     collected={}
@@ -173,6 +175,13 @@ def collect_videos():
             statuses.append({"id":source["id"],"name":source["name"],"status":"error","error":str(exc)[:300]})
     if not any(x["status"]=="success" for x in statuses):
         raise RuntimeError("No configured YouTube channel feed could be retrieved; existing video data was left unchanged.")
+    failed_ids={x["id"] for x in statuses if x["status"]=="error"}
+    for old in old_items:
+        if old.get("channel_id") in failed_ids or old.get("source_id") in failed_ids:
+            try: published=datetime.fromisoformat(old.get("published_at","").replace("Z","+00:00"))
+            except ValueError: continue
+            if published.tzinfo is None: published=published.replace(tzinfo=timezone.utc)
+            if cutoff<=published<=now+timedelta(days=1): collected[old["id"]]=old
     items=sorted(collected.values(),key=lambda x:x.get("published_at",""),reverse=True)[:36]
     result={"schema_version":1,"generated_at":now.replace(microsecond=0).isoformat().replace("+00:00","Z"),"items":items,"sources_checked":statuses,"notice":"Videos are linked to their original YouTube uploads. Thumbnails are served by YouTube; ChemIsFree does not download or rehost video content."}
     VIDEOS.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
