@@ -211,7 +211,7 @@ def jooble_jobs(country: str, api_key: str, domain_overrides: dict[str, str] | N
         jooble_url(country, api_key, domain_overrides),
         method="POST",
         body={"keywords": JOOBLE_QUERY, "location": COUNTRY_NAMES.get(country, country.upper()),
-              "page": "1", "ResultOnPage": 50, "companysearch": "false"},
+              "page": 1, "ResultOnPage": 50, "companysearch": False},
     )
     jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
     if not isinstance(jobs, list):
@@ -310,7 +310,20 @@ def collect() -> dict[str, Any]:
         statuses.append({"id": "jooble", "name": "Jooble", "adapter": "jooble", "status": "not_configured",
                          "item_count": 0, "checked_at": checked_at, "error": "JOOBLE_API_KEYS not configured."})
 
-    data["items"] = sorted(previous_items.values(), key=lambda item: item.get("published_at") or item.get("first_seen_at") or "", reverse=True)
+    # Deduplicate cross-provider matches by canonical destination while
+    # retaining the additional source names for provenance.
+    deduplicated: dict[str, dict[str, Any]] = {}
+    for item in previous_items.values():
+        key = item.get("canonical_url") or item.get("id")
+        if key not in deduplicated:
+            deduplicated[key] = item
+            item.setdefault("additional_sources", [])
+        else:
+            existing = deduplicated[key]
+            name = item.get("source_name")
+            if name and name != existing.get("source_name") and name not in existing["additional_sources"]:
+                existing["additional_sources"].append(name)
+    data["items"] = sorted(deduplicated.values(), key=lambda item: item.get("published_at") or item.get("first_seen_at") or "", reverse=True)
     data["sources_checked"] = existing_status + statuses
     data["generated_at"] = checked_at
     data["notice"] = "Employer vacancies collected from public job-board APIs. Always confirm the application status on the original vacancy page."
