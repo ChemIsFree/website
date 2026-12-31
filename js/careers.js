@@ -68,7 +68,7 @@
     { name: "PhDScanner", domain: "phdscanner.com", description: "Additional discovery route for funded PhD positions.", roles: ["phd"], kind: "site" },
     { name: "PostdocScanner", domain: "postdocscanner.com", description: "Additional discovery route for postdoctoral positions.", roles: ["postdoc"], kind: "site" },
     { name: "Organic Chemistry Portal", domain: "organic-chemistry.org/jobs", description: "Organic and synthetic chemistry job listings.", roles: ["phd", "postdoc", "job", "academic"], kind: "site" },
-    { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" },
+    { name: "LinkedIn Jobs", domain: "linkedin.com/jobs", description: "Broad employer search. Your query and location are passed to LinkedIn; listings remain on LinkedIn.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "linkedin" },\n    { name: "X research posts", domain: "x.com/search", description: "Search public posts from research groups, universities and scientists announcing opportunities.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "x" },\n    { name: "University & research institute careers", domain: "", description: "Discover vacancies published directly on university, laboratory and research-institute websites.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "broad" },
     { name: "Ashby-hosted employer boards", domain: "jobs.ashbyhq.com", description: "Discover other employer vacancies hosted by Ashby; direct aggregation through its public Job Postings API is not supported.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
     { name: "Greenhouse-hosted employer boards", domain: "greenhouse.io", description: "Search company career pages hosted by Greenhouse; third-party aggregation requires permission.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" },
     { name: "Lever-hosted employer boards", domain: "jobs.lever.co", description: "Search other employer career pages hosted by Lever beyond the feeds currently registered with ChemIsFree.", roles: ["phd", "postdoc", "job", "academic", "internship"], kind: "site" }
@@ -132,7 +132,7 @@
     const relevant = EXTERNAL_SOURCES.filter(source => role === "all" || source.roles.includes(role));
     container.innerHTML = relevant.map(source => {
       const href = externalUrl(source, criteria);
-      const note = source.kind === "linkedin" ? "Search on LinkedIn ↗" : "Find indexed matches ↗";
+      const note = source.kind === "linkedin" ? "Search on LinkedIn ↗" : source.kind === "x" ? "Search public posts on X ↗" : "Find matching vacancies ↗";
       return '<a class="careers-external-card" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
         "<strong>" + escapeHtml(source.name) + "</strong>" +
         "<span>" + escapeHtml(source.description) + "</span>" +
