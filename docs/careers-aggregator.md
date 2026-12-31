@@ -17,7 +17,7 @@ A website being publicly visible, having a permissive-looking `robots.txt`, or b
 
 The collector uses the **Lever Postings API** for employer boards whose public pages have been verified, plus opt-in XML adapters for Teamtailor's dedicated job-board partner feed and employer-authorised Personio feeds. The Teamtailor and Personio adapters remain inactive until their access conditions are met. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
 
-The curated Lever employer registry includes the following boards, identified from canonical public job pages:
+The curated Lever employer registry currently includes these 18 boards, identified from canonical public job pages:
 - Tahoe Therapeutics
 - Kimia Therapeutics
 - Psivant Therapeutics
@@ -27,6 +27,15 @@ The curated Lever employer registry includes the following boards, identified fr
 - Retro Biosciences
 - OTI Lumionics
 - GenBio AI
+- Atrium Therapeutics
+- Lexeo Therapeutics
+- Celerion
+- KCAS Bio
+- Prolific Machines
+- Charm Industrial
+- PostEra
+- Rezo Therapeutics
+- Orca Bio
 
 The board registry is an auditable allow-list, not a crawler that discovers arbitrary websites. A registered board may return zero current vacancies; this is a normal result and does not imply the company is no longer monitored. Some boards contain roles outside chemistry; the collector publishes only records that can be classified from public title, department, team or location metadata. Lever listings are paginated so a large employer board is not silently truncated.
 
