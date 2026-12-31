@@ -15,7 +15,7 @@ A website being publicly visible, having a permissive-looking `robots.txt`, or b
 
 ### Automated public API sources
 
-The default automatic collector uses the **Lever Postings API**. Opt-in Adzuna and Jooble API adapters are also implemented, but remain inactive until the required credentials are configured and the account/provider terms permit the intended display. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
+The default automatic collector uses the **Lever Postings API**. An opt-in Adzuna API adapter is also implemented, but remains inactive until the required credentials are configured and the account terms permit the intended display. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
 
 Initial Lever employer boards, identified from canonical public job pages:
 - Tahoe Therapeutics
@@ -40,7 +40,7 @@ Official API / partner references:
 - Ashby Public Job Posting API: https://developers.ashbyhq.com/docs/public-job-posting-api
 - Greenhouse Job Board API: https://docs.greenhouse.io/job-board.html
 
-Keep employer-board collection on the explicit allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Adzuna and Jooble adapters are opt-in and must only be enabled when the relevant API account and terms permit public display.
+Keep employer-board collection on the explicit allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. The Adzuna adapter is opt-in and must only be enabled when the API account and terms permit public display.
 
 ### External search / partner-request sources
 
