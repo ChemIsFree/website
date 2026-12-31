@@ -1,7 +1,26 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T16:35:34Z",
-  "images": {},
+  "generated_at": "2026-12-31T16:38:00Z",
+  "images": {
+    "6b0a67ea297598cf306e": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Nickel%28II%29_oxide_catalyst.jpg/500px-Nickel%28II%29_oxide_catalyst.jpg",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Nickel(II)_oxide_catalyst.jpg",
+      "creator": "Leiem",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Nickel(II) oxide catalyst prepared by sol-gel method (NiO/TiO2-SiO2), shown as a granular dark powder.",
+      "source": "Wikimedia Commons"
+    },
+    "377618466e944c18c9ee": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Milled_Polymer_Surface_20%D1%85.png/960px-Milled_Polymer_Surface_20%D1%85.png",
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Milled_Polymer_Surface_20х.png",
+      "creator": "Aiym Maksatkyzy",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Optical micrograph of a polymer–salt composite showing polymer fragments and heterogeneous microdomains.",
+      "source": "Wikimedia Commons"
+    }
+  },
   "attempted": [
     "08a9aaad91aff9c99262",
     "12b00cb961647447c333",
