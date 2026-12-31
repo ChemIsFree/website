@@ -174,7 +174,8 @@
       "careers_url": "https://www.teamtailor.com/",
       "enabled": true,
       "permission_status": "pending_provider_partner_approval",
-      "notes": "Configure TEAMTAILOR_PARTNER_FEED_URL GitHub Actions secret only after Teamtailor approves ChemIsFree and issues the dedicated job-board XML feed URL."
+      "notes": "Configure TEAMTAILOR_PARTNER_FEED_URL GitHub Actions secret only after Teamtailor approves ChemIsFree and issues the dedicated job-board XML feed URL.",
+      "source_name": "Teamtailor"
     }
   ],
   "employer_authorised_feeds": []
