@@ -71,10 +71,11 @@ def fetch_feed(url):
    error=exc
    if attempt<2:time.sleep(2**attempt)
  raise RuntimeError(f"Unable to retrieve RSS feed: {error}")
-def classify(title,summary):
+def classify(title,summary,default_categories=None):
  text=(title+" "+summary).lower(); scores={k:sum(1 for term in terms if term in text) for k,terms in CATEGORY_TERMS.items()}
  scores={k:v for k,v in scores.items() if v}
- if not scores:return []
+ if not scores:
+  return list(default_categories or [])[:4]
  ordered=sorted(scores,key=lambda k:(-scores[k],k))
  if "research" not in ordered:ordered.append("research")
  return ordered[:4]
@@ -85,6 +86,7 @@ def collect():
  previous=json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"items":[],"sources_checked":[]}
  old_items={x.get("id"):x for x in previous.get("items",[]) if x.get("id")}
  old_sources={x.get("id"):x for x in previous.get("sources_checked",[])}
+ enabled_ids={s.get("id") for s in registry.get("sources",[]) if s.get("enabled")}
  checked=utc_now(); statuses=[]; current={}; successes=0
  for source in registry.get("sources",[]):
   if not source.get("enabled"):continue
@@ -92,7 +94,7 @@ def collect():
   try:
    raw_items=fetch_feed(source["feed_url"]);successes+=1;status["status"]="success";status["item_count"]=len(raw_items);status["last_success_at"]=checked;accepted=0
    for raw in raw_items:
-    categories=classify(raw["title"],raw["summary"])
+    categories=classify(raw["title"],raw["summary"],source.get("default_categories"))
     if not categories:continue
     identifier=item_id(raw["url"]);old=old_items.get(identifier,{})
     current[identifier]={"id":identifier,"title":raw["title"],"summary":raw["summary"],"url":raw["url"],"source_id":source["id"],"source_name":source["name"],"source_url":source.get("source_url",""),"published_at":raw["published_at"] or old.get("published_at"),"categories":categories,"first_seen_at":old.get("first_seen_at") or checked,"last_seen_at":checked}
@@ -109,7 +111,7 @@ def collect():
   if identifier in current:continue
   try:published=datetime.fromisoformat((old.get("published_at") or old.get("first_seen_at")).replace("Z","+00:00"))
   except (AttributeError,ValueError):published=cutoff
-  if published>=cutoff:current[identifier]=old
+  if old.get("source_id") in enabled_ids and published>=cutoff:current[identifier]=old
  # Collapse syndicated copies with identical normalised headlines, retaining the first source's original URL.
  dedup={}
  for item in current.values():
