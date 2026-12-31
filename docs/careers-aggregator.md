@@ -15,7 +15,7 @@ A website being publicly visible, having a permissive-looking `robots.txt`, or b
 
 ### Automated public API sources
 
-The initial automatic collector uses the **Lever Postings API** only. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
+The default automatic collector uses the **Lever Postings API**. Opt-in Adzuna and Jooble API adapters are also implemented, but remain inactive until the required credentials are configured and the account/provider terms permit the intended display. Lever's official documentation describes the endpoint as a public postings API and explicitly states that published job postings are publicly viewable and may be scraped by third parties. It is designed to let organisations build job sites, returns public vacancy records in JSON and supports pagination. ChemIsFree uses the public GET endpoint, not the application-submission API. It stores only concise vacancy metadata and original vacancy/application URLs, not full job descriptions.
 
 Initial Lever employer boards, identified from canonical public job pages:
 - Tahoe Therapeutics
@@ -40,7 +40,7 @@ Official API / partner references:
 - Ashby Public Job Posting API: https://developers.ashbyhq.com/docs/public-job-posting-api
 - Greenhouse Job Board API: https://docs.greenhouse.io/job-board.html
 
-Only use Lever's public published postings in the current allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Any non-Lever adapter must stay disabled until a provider's partner process or written permission explicitly covers independent aggregation.
+Keep employer-board collection on the explicit allow-list. Keep original application links, source provenance and collection dates; do not copy complete job descriptions. Adzuna and Jooble adapters are opt-in and must only be enabled when the relevant API account and terms permit public display.
 
 ### External search / partner-request sources
 
@@ -186,3 +186,48 @@ This is a discovery fallback using **Google domain-restricted searches**; it is 
 ## Differentiation
 
 ChemIsFree's potential distinction is a chemistry-first taxonomy spanning academic and industry roles, clear source provenance, deadline quality, remote/on-site and geographic filters, and direct connection to relevant scientific fields and career-stage guidance. The platform should prefer a smaller current and traceable dataset over a large, stale or unlawfully copied repository.
+
+
+## Adzuna and Jooble API adapters (worldwide configuration)
+
+The partner collector is implemented in \`scripts/collect_partner_careers.py\`. It runs after the Lever collector in the daily GitHub Actions workflow. It uses documented JSON APIs only; it does not scrape the Adzuna or Jooble websites.
+
+### Adzuna
+
+- Configure GitHub Actions repository secrets \`ADZUNA_APP_ID\` and \`ADZUNA_APP_KEY\`.
+- Optional repository variable \`ADZUNA_COUNTRIES\` accepts a comma-separated list of Adzuna market codes. If omitted, the collector queries all country markets listed in its \`ADZUNA_MARKETS\` configuration.
+- The collector makes one bounded search request per configured country per daily run, requests up to 50 results and publishes only records classified as chemistry-relevant.
+- It stores concise metadata and the original Adzuna redirect URL; it does not publish the returned job description.
+- Every displayed Adzuna vacancy carries a linked Adzuna attribution label with a minimum 116 × 23 px display area. Listings are refreshed daily; missing records are marked unverified after one successful miss and withdrawn after two successful consecutive misses.
+- Adzuna's current API terms state that a free key is intended for evaluation. They also state that public, freely accessible job websites may display listings with attribution and Adzuna links without a commercial licence, while ongoing use must still comply with the account's plan. Confirm the appropriate ongoing plan or written confirmation with Adzuna before relying on the evaluation key for production.
+
+Official references:
+- API overview: https://developer.adzuna.com/overview
+- Job search endpoint: https://developer.adzuna.com/docs/search
+- API terms and attribution requirements: https://developer.adzuna.com/docs/terms_of_service
+
+### Jooble
+
+- Configure the GitHub Actions repository secret \`JOOBLE_API_KEYS\` as a JSON object mapping country codes to that country's API key, for example \`{"us":"…","gb":"…","de":"…"}\`. Do not commit keys to the repository.
+- Jooble requires a separate key for each country domain. The key for \`us\` uses \`jooble.org\`; \`gb\` uses \`uk.jooble.org\`; the other default domains are mapped in the collector. Add \`JOOBLE_DOMAIN_OVERRIDES\` as a JSON secret only if Jooble supplies a different regional domain.
+- Each configured country key triggers one request per daily run, well below the currently documented free limit of 100 requests per day per country key. The collector requests up to 50 results and publishes only chemistry-relevant records.
+- Jooble's API terms must permit the intended display and linking on ChemIsFree before adding a country's key. API access alone should not be treated as blanket permission to republish data.
+- The collector retains the Jooble vacancy URL as the destination and stores only concise metadata; it does not republish the returned snippet.
+
+Official references:
+- REST API documentation and per-country keys/limits: https://help.jooble.org/en/support/solutions/articles/60001448238-rest-api-documentation
+- API connection guide: https://help.jooble.org/en/support/solutions/articles/60000922689-how-to-connect-to-the-jooble-rest-api-after-receiving-the-key
+
+### Secrets and activation checklist
+
+| GitHub setting | Required | Purpose |
+|---|---:|---|
+| \`ADZUNA_APP_ID\` secret | Yes for Adzuna | Adzuna app ID |
+| \`ADZUNA_APP_KEY\` secret | Yes for Adzuna | Adzuna app key |
+| \`ADZUNA_COUNTRIES\` variable | No | Optional market override; default is the configured worldwide Adzuna market list |
+| \`JOOBLE_API_KEYS\` secret | Yes for Jooble | JSON map of country codes to country-specific keys |
+| \`JOOBLE_DOMAIN_OVERRIDES\` secret | No | JSON map for any provider-supplied non-default Jooble domains |
+
+If credentials are absent, the workflow reports the adapter as \`not_configured\` and continues with the existing Lever collection. Failed country requests do not cause previously collected vacancies to be marked closed. The data status on the Careers page distinguishes configured feeds from adapters awaiting credentials.
+
+The word “worldwide” describes the geographic target, not a guarantee of complete global coverage. Adzuna is limited to the country markets supported by its API; Jooble coverage is limited to the countries for which ChemIsFree has obtained valid regional keys. Search-engine discovery links and community submissions remain important coverage paths.
