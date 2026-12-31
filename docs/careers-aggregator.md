@@ -190,12 +190,12 @@ ChemIsFree's potential distinction is a chemistry-first taxonomy spanning academ
 
 ## Adzuna and Jooble API adapters (worldwide configuration)
 
-The partner collector is implemented in \`scripts/collect_partner_careers.py\`. It runs after the Lever collector in the daily GitHub Actions workflow. It uses documented JSON APIs only; it does not scrape the Adzuna or Jooble websites.
+The partner collector is implemented in `scripts/collect_partner_careers.py`. It runs after the Lever collector in the daily GitHub Actions workflow. It uses documented JSON APIs only; it does not scrape the Adzuna or Jooble websites.
 
 ### Adzuna
 
-- Configure GitHub Actions repository secrets \`ADZUNA_APP_ID\` and \`ADZUNA_APP_KEY\`.
-- Optional repository variable \`ADZUNA_COUNTRIES\` accepts a comma-separated list of Adzuna market codes. If omitted, the collector queries all country markets listed in its \`ADZUNA_MARKETS\` configuration.
+- Configure GitHub Actions repository secrets `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`.
+- Optional repository variable `ADZUNA_COUNTRIES` accepts a comma-separated list of Adzuna market codes. If omitted, the collector queries all country markets listed in its `ADZUNA_MARKETS` configuration.
 - The collector makes one bounded search request per configured country per daily run, requests up to 50 results and publishes only records classified as chemistry-relevant.
 - It stores concise metadata and the original Adzuna redirect URL; it does not publish the returned job description.
 - Every displayed Adzuna vacancy carries a linked Adzuna attribution label with a minimum 116 × 23 px display area. Listings are refreshed daily; missing records are marked unverified after one successful miss and withdrawn after two successful consecutive misses.
@@ -208,8 +208,8 @@ Official references:
 
 ### Jooble
 
-- Configure the GitHub Actions repository secret \`JOOBLE_API_KEYS\` as a JSON object mapping country codes to that country's API key, for example \`{"us":"…","gb":"…","de":"…"}\`. Do not commit keys to the repository.
-- Jooble requires a separate key for each country domain. The key for \`us\` uses \`jooble.org\`; \`gb\` uses \`uk.jooble.org\`; the other default domains are mapped in the collector. Add \`JOOBLE_DOMAIN_OVERRIDES\` as a JSON secret only if Jooble supplies a different regional domain.
+- Configure the GitHub Actions repository secret `JOOBLE_API_KEYS` as a JSON object mapping country codes to that country's API key, for example `{"us":"…","gb":"…","de":"…"}`. Do not commit keys to the repository.
+- Jooble requires a separate key for each country domain. The key for `us` uses `jooble.org`; `gb` uses `uk.jooble.org`; the other default domains are mapped in the collector. Add `JOOBLE_DOMAIN_OVERRIDES` as a JSON secret only if Jooble supplies a different regional domain.
 - Each configured country key triggers one request per daily run, well below the currently documented free limit of 100 requests per day per country key. The collector requests up to 50 results and publishes only chemistry-relevant records.
 - Jooble's API terms must permit the intended display and linking on ChemIsFree before adding a country's key. API access alone should not be treated as blanket permission to republish data.
 - The collector retains the Jooble vacancy URL as the destination and stores only concise metadata; it does not republish the returned snippet.
@@ -222,12 +222,12 @@ Official references:
 
 | GitHub setting | Required | Purpose |
 |---|---:|---|
-| \`ADZUNA_APP_ID\` secret | Yes for Adzuna | Adzuna app ID |
-| \`ADZUNA_APP_KEY\` secret | Yes for Adzuna | Adzuna app key |
-| \`ADZUNA_COUNTRIES\` variable | No | Optional market override; default is the configured worldwide Adzuna market list |
-| \`JOOBLE_API_KEYS\` secret | Yes for Jooble | JSON map of country codes to country-specific keys |
-| \`JOOBLE_DOMAIN_OVERRIDES\` secret | No | JSON map for any provider-supplied non-default Jooble domains |
+| `ADZUNA_APP_ID` secret | Yes for Adzuna | Adzuna app ID |
+| `ADZUNA_APP_KEY` secret | Yes for Adzuna | Adzuna app key |
+| `ADZUNA_COUNTRIES` variable | No | Optional market override; default is the configured worldwide Adzuna market list |
+| `JOOBLE_API_KEYS` secret | Yes for Jooble | JSON map of country codes to country-specific keys |
+| `JOOBLE_DOMAIN_OVERRIDES` secret | No | JSON map for any provider-supplied non-default Jooble domains |
 
-If credentials are absent, the workflow reports the adapter as \`not_configured\` and continues with the existing Lever collection. Failed country requests do not cause previously collected vacancies to be marked closed. The data status on the Careers page distinguishes configured feeds from adapters awaiting credentials.
+If credentials are absent, the workflow reports the adapter as `not_configured` and continues with the existing Lever collection. Failed country requests do not cause previously collected vacancies to be marked closed. The data status on the Careers page distinguishes configured feeds from adapters awaiting credentials.
 
 The word “worldwide” describes the geographic target, not a guarantee of complete global coverage. Adzuna is limited to the country markets supported by its API; Jooble coverage is limited to the countries for which ChemIsFree has obtained valid regional keys. Search-engine discovery links and community submissions remain important coverage paths.
