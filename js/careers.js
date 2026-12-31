@@ -293,8 +293,8 @@
     $("#careers-results-count").textContent = results.length + (results.length === 1 ? " vacancy" : " vacancies");
     if (!results.length) {
       const message = allJobs.length
-        ? "No collected vacancies match these filters. Broaden the keywords or location, or use the external searches below to check the original platforms."
-        : "The employer-feed collector has not published any verified vacancies yet. You can still search the specialist platforms below using the same keywords and location.";
+        ? "No collected vacancies match these filters. Broaden the keywords or location, or use the source links above to check the original platforms."
+        : "The employer-feed collector has not published any verified vacancies yet. You can still search the specialist platforms above using the same keywords and location.";
       container.innerHTML = '<div class="careers-empty"><h3>No matching collected vacancies</h3><p>' + escapeHtml(message) + "</p></div>";
       return;
     }
@@ -333,7 +333,7 @@
       if (generated) {
         $("#careers-data-status").textContent = "Last collection: " + generated + " · " + okCount + " of " + sourceCount + " registered feeds checked successfully.";
       } else {
-        $("#careers-data-status").textContent = "No automated collection has been published yet. External searches are ready below.";
+        $("#careers-data-status").textContent = "No automated collection has been published yet. External source links are available above.";
       }
     } catch (error) {
       allJobs = [];
