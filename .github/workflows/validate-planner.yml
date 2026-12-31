@@ -88,8 +88,9 @@ jobs:
       - name: Validate Chemistry News RSS collector
         working-directory: website
         run: |
-          python -m py_compile scripts/collect_news.py scripts/test_news_collector.py
+          python -m py_compile scripts/collect_news.py scripts/test_news_collector.py scripts/collect_news_media.py scripts/test_news_media.py
           python scripts/test_news_collector.py
+          python scripts/test_news_media.py
 
       - name: Test concise catalogue data and filter contract
         working-directory: website
