@@ -188,9 +188,9 @@ This is a discovery fallback using **Google domain-restricted searches**; it is 
 ChemIsFree's potential distinction is a chemistry-first taxonomy spanning academic and industry roles, clear source provenance, deadline quality, remote/on-site and geographic filters, and direct connection to relevant scientific fields and career-stage guidance. The platform should prefer a smaller current and traceable dataset over a large, stale or unlawfully copied repository.
 
 
-## Adzuna and Jooble API adapters (worldwide configuration)
+## Adzuna API adapter (worldwide configuration)
 
-The partner collector is implemented in `scripts/collect_partner_careers.py`. It runs after the Lever collector in the daily GitHub Actions workflow. It uses documented JSON APIs only; it does not scrape the Adzuna or Jooble websites.
+The Adzuna collector is implemented in `scripts/collect_partner_careers.py`. It runs after the Lever collector in the daily GitHub Actions workflow. It uses Adzuna's documented JSON API; it does not scrape the Adzuna website.
 
 ### Adzuna
 
@@ -206,18 +206,6 @@ Official references:
 - Job search endpoint: https://developer.adzuna.com/docs/search
 - API terms and attribution requirements: https://developer.adzuna.com/docs/terms_of_service
 
-### Jooble
-
-- Configure the GitHub Actions repository secret `JOOBLE_API_KEYS` as a JSON object mapping country codes to that country's API key, for example `{"us":"…","gb":"…","de":"…"}`. Do not commit keys to the repository.
-- Jooble requires a separate key for each country domain. The key for `us` uses `jooble.org`; `gb` uses `uk.jooble.org`; the other default domains are mapped in the collector. Add `JOOBLE_DOMAIN_OVERRIDES` as a JSON secret only if Jooble supplies a different regional domain.
-- Each configured country key triggers one request per daily run, well below the currently documented free limit of 100 requests per day per country key. The collector requests up to 50 results and publishes only chemistry-relevant records.
-- Jooble's API terms must permit the intended display and linking on ChemIsFree before adding a country's key. API access alone should not be treated as blanket permission to republish data.
-- The collector retains the Jooble vacancy URL as the destination and stores only concise metadata; it does not republish the returned snippet.
-
-Official references:
-- REST API documentation and per-country keys/limits: https://help.jooble.org/en/support/solutions/articles/60001448238-rest-api-documentation
-- API connection guide: https://help.jooble.org/en/support/solutions/articles/60000922689-how-to-connect-to-the-jooble-rest-api-after-receiving-the-key
-
 ### Secrets and activation checklist
 
 | GitHub setting | Required | Purpose |
@@ -225,9 +213,7 @@ Official references:
 | `ADZUNA_APP_ID` secret | Yes for Adzuna | Adzuna app ID |
 | `ADZUNA_APP_KEY` secret | Yes for Adzuna | Adzuna app key |
 | `ADZUNA_COUNTRIES` variable | No | Optional market override; default is the configured worldwide Adzuna market list |
-| `JOOBLE_API_KEYS` secret | Yes for Jooble | JSON map of country codes to country-specific keys |
-| `JOOBLE_DOMAIN_OVERRIDES` secret | No | JSON map for any provider-supplied non-default Jooble domains |
 
-If credentials are absent, the workflow reports the adapter as `not_configured` and continues with the existing Lever collection. Failed country requests do not cause previously collected vacancies to be marked closed. The data status on the Careers page distinguishes configured feeds from adapters awaiting credentials.
+If Adzuna credentials are absent, the workflow reports the adapter as `not_configured` and continues with the existing Lever collection. Failed country requests do not cause previously collected vacancies to be marked closed. The data status on the Careers page distinguishes configured feeds from the Adzuna adapter awaiting credentials.
 
-The word “worldwide” describes the geographic target, not a guarantee of complete global coverage. Adzuna is limited to the country markets supported by its API; Jooble coverage is limited to the countries for which ChemIsFree has obtained valid regional keys. Search-engine discovery links and community submissions remain important coverage paths.
+The word “worldwide” describes the geographic target, not a guarantee of complete global coverage. Adzuna is limited to the country markets supported by its API. Search-engine discovery links and community submissions remain important coverage paths.
