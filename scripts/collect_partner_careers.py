@@ -267,7 +267,7 @@ def collect() -> dict[str, Any]:
 
     app_id, app_key = os.getenv("ADZUNA_APP_ID", "").strip(), os.getenv("ADZUNA_APP_KEY", "").strip()
     if app_id and app_key:
-        markets = [code.strip().lower() for code in os.getenv("ADZUNA_COUNTRIES", ",".join(ADZUNA_MARKETS)).split(",") if code.strip()]
+        markets = [code.strip().lower() for code in (os.getenv("ADZUNA_COUNTRIES") or ",".join(ADZUNA_MARKETS)).split(",") if code.strip()]
         for country in markets:
             old_status = previous_status.get(f"adzuna-{country}", {})
             try:
