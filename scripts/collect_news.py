@@ -29,8 +29,8 @@ class VisibleText(HTMLParser):
   if data.strip(): self.parts.append(data.strip())
 def visible_text(value):
  parser=VisibleText()
- try: parser.feed(value); return re.sub(r"\\s+"," "," ".join(parser.parts)).strip()
- except Exception: return re.sub(r"\\s+"," ",re.sub(r"<[^>]*>"," ",html.unescape(value))).strip()
+ try: parser.feed(value); return re.sub(r"\s+"," "," ".join(parser.parts)).strip()
+ except Exception: return re.sub(r"\s+"," ",re.sub(r"<[^>]*>"," ",html.unescape(value))).strip()
 def utc_now(): return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z")
 def local_name(tag): return tag.rsplit("}",1)[-1].lower()
 def child_text(node,*names):
@@ -120,7 +120,7 @@ def collect():
    if name and name!=dedup[key]["source_name"] and name not in dedup[key]["additional_sources"]:dedup[key]["additional_sources"].append(name)
  items=list(dedup.values());items.sort(key=lambda x:x.get("published_at") or x.get("first_seen_at") or "",reverse=True)
  result={"schema_version":1,"generated_at":checked,"items":items,"sources_checked":statuses,"notice":"Publisher-provided RSS headlines and summaries. Open the original story for the full article."}
- temporary=OUTPUT.with_suffix(".json.tmp");temporary.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8");temporary.replace(OUTPUT);return result
+ temporary=OUTPUT.with_suffix(".json.tmp");temporary.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");temporary.replace(OUTPUT);return result
 if __name__=="__main__":
  try:
   result=collect();good=sum(x["status"]=="success" for x in result["sources_checked"])
