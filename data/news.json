@@ -1,7 +1,40 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T16:35:14Z",
+  "generated_at": "2027-01-01T13:43:05Z",
   "items": [
+    {
+      "id": "2990a0b5f87d1db90e83",
+      "title": "Rethinking AC electrosynthesis: Direct current can be just as selective and more efficient",
+      "summary": "For more than a century, chemists who use electricity to drive chemical reactions have relied primarily on direct current (DC), in which electricity flows in one direction and each electrode maintains a fixed role. More recently, alternating current (AC), which periodically reverses direction, has attracted attention for its potential to control chemical reactions more precisely.",
+      "url": "https://phys.org/news/2026-12-rethinking-ac-electrosynthesis-current-efficient.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2027-01-01T13:20:01Z",
+      "categories": [
+        "research",
+        "synthesis"
+      ],
+      "first_seen_at": "2027-01-01T13:43:05Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
+      "additional_sources": []
+    },
+    {
+      "id": "3c672377f4f1e4a339da",
+      "title": "Eggs survive a 4-story drop with less than half an inch of gel-soaked sponge",
+      "summary": "Impact protection is important for things like packaging for fragile goods, sports equipment, workwear and many industrial applications. And although these materials have improved over the years, hard-enough impacts still cause damage.",
+      "url": "https://phys.org/news/2026-12-eggs-survive-story-inch-gel.html",
+      "source_id": "physorg",
+      "source_name": "Phys.org",
+      "source_url": "https://phys.org/feeds/",
+      "published_at": "2026-12-31T17:20:03Z",
+      "categories": [
+        "research"
+      ],
+      "first_seen_at": "2027-01-01T13:43:05Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
+      "additional_sources": []
+    },
     {
       "id": "25e546e3b52eca10943b",
       "title": "How deep can it go? New model follows 'bottomless' grooves in freezing materials",
@@ -15,7 +48,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T16:29:22Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -32,7 +65,7 @@
         "materials"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -48,7 +81,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -64,7 +97,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -82,7 +115,7 @@
         "drug-discovery"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -100,7 +133,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -116,7 +149,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -133,7 +166,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -149,7 +182,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -165,7 +198,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -182,7 +215,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -199,7 +232,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -216,7 +249,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -234,7 +267,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -251,7 +284,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -269,7 +302,7 @@
         "drug-discovery"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -285,7 +318,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -301,7 +334,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -318,7 +351,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -334,7 +367,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -351,7 +384,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -368,7 +401,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -386,7 +419,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -403,7 +436,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -421,7 +454,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -437,7 +470,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -453,7 +486,7 @@
         "research"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -471,7 +504,7 @@
         "synthesis"
       ],
       "first_seen_at": "2026-12-31T12:00:32Z",
-      "last_seen_at": "2026-12-31T16:35:14Z",
+      "last_seen_at": "2027-01-01T13:43:05Z",
       "additional_sources": []
     },
     {
@@ -532,11 +565,11 @@
       "id": "physorg",
       "name": "Phys.org",
       "source_url": "https://phys.org/feeds/",
-      "checked_at": "2026-12-31T16:35:14Z",
+      "checked_at": "2027-01-01T13:43:05Z",
       "status": "success",
       "item_count": 30,
       "error": null,
-      "last_success_at": "2026-12-31T16:35:14Z",
+      "last_success_at": "2027-01-01T13:43:05Z",
       "accepted_count": 30
     }
   ],
