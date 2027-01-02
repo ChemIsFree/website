@@ -1,7 +1,8 @@
-import sys, unittest
+import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import collect_news
+ROOT=Path(__file__).resolve().parents[1]
 class NewsCollectorTests(unittest.TestCase):
  def test_rss_parsing_preserves_title_and_link(self):
   xml=b"""<rss><channel><item><title>New catalyst advances green synthesis</title><link>https://example.org/story?id=1</link><description><![CDATA[Researchers report a new catalyst for organic synthesis.]]></description><pubDate>Wed, 30 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"""
@@ -18,4 +19,13 @@ class NewsCollectorTests(unittest.TestCase):
   categories=collect_news.classify("New molecule made by organic synthesis","Chemistry researchers develop a catalyst.");self.assertIn("research",categories);self.assertLessEqual(len(categories),4)
  def test_unsafe_url_rejected(self):
   self.assertEqual(collect_news.parse_feed(b"""<rss><channel><item><title>Not a story</title><link>javascript:alert(1)</link></item></channel></rss>"""),[])
+ def test_new_publishers_are_registered_but_not_automatically_collected(self):
+  registry=json.loads((ROOT/"data/news-sources.json").read_text(encoding="utf-8"))
+  by_id={s["id"]:s for s in registry["sources"]}
+  expected={"cen","chemistry-world","nature-chemistry","harvard-chemistry"}
+  self.assertTrue(expected.issubset(by_id))
+  for source_id in expected:self.assertFalse(by_id[source_id]["enabled"],source_id+" must remain disabled pending rights/endpoint confirmation")
+  self.assertEqual(by_id["cen"]["feed_url"],"https://cen.acs.org/feeds/rss/latestnews.xml")
+  self.assertEqual(by_id["nature-chemistry"]["feed_url"],"https://www.nature.com/subjects/chemistry.rss")
+  self.assertNotIn("feed_url",by_id["harvard-chemistry"])
 if __name__=="__main__":unittest.main()

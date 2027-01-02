@@ -10,6 +10,17 @@ ChemIsFree's Chemistry News page is a static editorial interface backed by a dai
 
 The collector requests RSS endpoints only. It does not crawl article pages, download images, or republish full articles. Titles, summaries and original URLs are retained from feeds. Stories are categorised for filtering, but publisher-supplied titles and summaries are not rewritten.
 
+## Additional publisher sources
+
+The News page links directly to four additional chemistry news sources:
+
+- [Chemical & Engineering News (C&EN)](https://cen.acs.org/static/about/rss_feeds.html) publishes an official latest-news RSS feed and subject-specific feeds. The general feed endpoint is recorded in `data/news-sources.json`, but collection remains disabled until C&EN confirms third-party website display rights.
+- [Chemistry World](https://www.chemistryworld.com/rss) provides feeds for news, research, business, careers and other sections. Its [permissions guidance](https://www.chemistryworld.com/permissions) asks publishers to obtain permission before reproducing content and invites broader content-sharing partnerships. The feed is registered but disabled pending written permission.
+- [Nature Portfolio Chemistry](https://www.nature.com/subjects/chemistry) provides an official [Chemistry RSS feed](https://www.nature.com/subjects/chemistry.rss). Nature Portfolio content has differing article-level licences and reuse restrictions. The feed is registered but disabled until a suitable display basis is confirmed; no Nature images or article summaries are copied.
+- [Harvard Department of Chemistry and Chemical Biology](https://www.chemistry.harvard.edu/news) has a public news page. No official RSS feed was confirmed during implementation, so ChemIsFree links to the page rather than scraping it.
+
+These sources are deliberately not included in the automated collector yet. Public RSS availability does not, by itself, grant a right to republish feed data. Before enabling a feed, obtain written permission or confirm that the publisher's documented terms expressly allow this specific public website use. If approved, keep the display to the minimum permitted metadata, preserve attribution and original links, and do not republish full article text or publisher images without separate rights.
+
 ## Images
 
 Publisher RSS images remain excluded: Phys.org's general feed permission does not establish a blanket image-republication right. Instead, the media collector searches Wikimedia Commons for a story-specific image and displays it only when it can verify a permissive licence and the required attribution metadata.
@@ -25,13 +36,6 @@ The collector currently processes up to 12 new image candidates per daily run, p
 ## Disabled sources awaiting permission or verification
 
 - Science Daily — disabled because its [RSS terms](https://www.sciencedaily.com/terms.htm) state that storing feed content in a database or other organisational structure requires prior written consent, and limit stored content to approximately 40 headlines/summaries. Written clarification/consent is needed before ChemIsFree stores these records in its daily JSON edition.
-
-## Sources awaiting permission or verification
-
-The source registry records possible future sources, but keeps them disabled until terms or written permission are confirmed:
-
-- Chemistry World — partnership/syndication enquiry required.
-- Chemical & Engineering News — confirm third-party website display rights and image scope.
 - BioSpace — review the applicable RSS/content terms.
 - ChemistryViews — verify the feed endpoint and reuse permission.
 
