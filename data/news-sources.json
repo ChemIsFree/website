@@ -9,9 +9,7 @@
       "source_url": "https://phys.org/feeds/",
       "terms_url": "https://phys.org/feeds/",
       "enabled": true,
-      "default_categories": [
-        "research"
-      ],
+      "default_categories": ["research"],
       "permission_basis": "Phys.org offers its RSS News Feed Services free for personal and commercial website use; retain Phys.org credit and do not alter feed headlines or links. This is the dedicated Chemistry news feed."
     },
     {
@@ -24,20 +22,42 @@
       "permission_basis": "Disabled pending written clarification/consent: ScienceDaily's terms limit stored feed content to approximately 40 items and state that entering feed data into a database or other organisational structure requires prior written consent."
     },
     {
-      "id": "chemistry-world",
-      "name": "Chemistry World",
-      "feed_url": "https://www.chemistryworld.com/rss",
-      "source_url": "https://www.chemistryworld.com/rss",
-      "enabled": false,
-      "permission_basis": "Not enabled; no third-party website syndication permission or display scope confirmed."
-    },
-    {
       "id": "cen",
       "name": "Chemical & Engineering News",
       "feed_url": "https://cen.acs.org/feeds/rss/latestnews.xml",
       "source_url": "https://cen.acs.org/static/about/rss_feeds.html",
+      "terms_url": "https://cen.acs.org/static/about/rss_feeds.html",
       "enabled": false,
-      "permission_basis": "Not enabled; third-party website display rights and image scope require confirmation."
+      "permission_status": "pending",
+      "permission_basis": "C&EN publishes official RSS feeds, including a latest-news feed and subject feeds. Disabled until C&EN confirms that ChemIsFree may retain and display feed headlines/summaries in its public website; RSS availability alone is not treated as a republication licence."
+    },
+    {
+      "id": "chemistry-world",
+      "name": "Chemistry World",
+      "feed_url": "https://www.chemistryworld.com/rss",
+      "source_url": "https://www.chemistryworld.com/rss",
+      "terms_url": "https://www.chemistryworld.com/permissions",
+      "enabled": false,
+      "permission_status": "permission_required",
+      "permission_basis": "Chemistry World offers RSS feeds, but its permissions guidance says reproduction requires permission and invites broader content-sharing partnerships. Keep disabled until written syndication/display permission is obtained."
+    },
+    {
+      "id": "nature-chemistry",
+      "name": "Nature Portfolio — Chemistry",
+      "feed_url": "https://www.nature.com/subjects/chemistry.rss",
+      "source_url": "https://www.nature.com/subjects/chemistry",
+      "terms_url": "https://www.nature.com/info/terms-of-use",
+      "enabled": false,
+      "permission_status": "pending",
+      "permission_basis": "Nature provides an official Chemistry subject RSS feed. Content-level licences vary across Nature Portfolio publications and article types; disabled until an acceptable metadata/headline display basis is confirmed. Do not copy article images or assume summaries are reusable."
+    },
+    {
+      "id": "harvard-chemistry",
+      "name": "Harvard Chemistry",
+      "source_url": "https://www.chemistry.harvard.edu/news",
+      "enabled": false,
+      "permission_status": "link_only_pending_feed",
+      "permission_basis": "Public Harvard Department of Chemistry and Chemical Biology news page. No official RSS endpoint was confirmed; keep as a discovery link only until Harvard confirms an RSS/API or permitted metadata access."
     },
     {
       "id": "biospace",
